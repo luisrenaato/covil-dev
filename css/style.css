@@ -459,3 +459,14 @@ input,select,textarea{border-radius:10px}
  width:min(330px,calc(100vw - 28px));max-width:330px;padding:9px 12px;font-size:.78rem;gap:10px;z-index:65}
 .banner-cookies p{font-size:.76rem}
 @media (max-width:760px){.banner-cookies{bottom:calc(150px + env(safe-area-inset-bottom));left:10px;width:min(300px,calc(100vw - 20px))}}
+
+/* ===== Doom sem glitch: palco 4:3 exato, sem esticar o canvas ===== */
+.doom-caixa{background:#000}
+#doom-player{width:min(100%,calc((100dvh - 210px)*4/3));height:auto;aspect-ratio:4/3;min-height:0;margin:0 auto;background:#000;overflow:hidden}
+#doom-player>*{width:100%;height:100%;background:#000}
+#doom-player canvas{display:block;width:100%!important;height:100%!important;background:#000;image-rendering:pixelated;image-rendering:crisp-edges;outline:none}
+.jogo-overlay:fullscreen{padding:0;background:#000}
+.jogo-overlay:fullscreen .doom-caixa{width:100%;height:100%;max-height:none;overflow:hidden;border:0;box-shadow:none;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0}
+.jogo-overlay:fullscreen #doom-player{flex:none;width:min(100vw,calc(100dvh*4/3));height:auto;aspect-ratio:4/3;min-height:0}
+.jogo-overlay:fullscreen .jogo-topo,.jogo-overlay:fullscreen .meta{display:none}
+@media (max-width:760px){#doom-player{width:100%;height:auto;min-height:0}}
