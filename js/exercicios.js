@@ -7,10 +7,11 @@ export async function carregarExercicios() {
   if (cache) return cache;
   try {
     const resposta = await fetch("data/exercicios.json");
+    if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
     const dados = await resposta.json();
     cache = dados.exercicios ?? {};
   } catch {
-    cache = {};
+    return {}; // falha não fica em cache: próxima abertura tenta de novo
   }
   return cache;
 }

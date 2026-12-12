@@ -13,11 +13,21 @@ function celula(valor) {
   return { texto: valor ?? "", link: null };
 }
 
+async function buscarJson(arquivo) {
+  const controle = new AbortController();
+  const limite = setTimeout(() => controle.abort(), 10000);
+  try {
+    const resposta = await fetch(arquivo, { signal: controle.signal });
+    if (!resposta.ok) throw new Error(`${arquivo}: HTTP ${resposta.status}`);
+    return await resposta.json();
+  } finally { clearTimeout(limite); }
+}
+
 export async function carregarTopicos() {
   const topicos = [];
-  for (const bloco of BLOCOS) {
-    const resposta = await fetch(bloco.arquivo);
-    const dados = await resposta.json();
+  const todos = await Promise.all(BLOCOS.map((b) => buscarJson(b.arquivo)));
+  BLOCOS.forEach((bloco, indiceBloco) => {
+    const dados = todos[indiceBloco];
     dados.linhas.slice(3).forEach((linha, i) => {
       const [area, ordem, titulo, estudar, video, material, doc, nivel, prioridade, , , porque] = linha;
       // Ignora linhas de resumo no fim da planilha (sem ordem numérica).
@@ -37,6 +47,6 @@ export async function carregarTopicos() {
         porque: String(porque ?? ""),
       });
     });
-  }
+  });
   return topicos;
 }

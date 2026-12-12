@@ -113,7 +113,7 @@ function renderTopicos() {
     (!area || t.area === area));
   if (!lista.length) { $("lista-topicos").innerHTML = vazio("Nada por aqui. Ajusta o filtro e volta pro covil."); return; }
   $("lista-topicos").innerHTML = lista.map((t) => {
-    const s = estado.topico(t.id);
+    const s = estadoTopico(t.id);
     const exercicios = exerciciosDoTopico(t, mapaExercicios);
     const feitosEx = exercicios.filter((_, i) => s.exercicios[i]).length;
     return `<button class="linha-topico ${s.feito ? "feito" : ""}" data-id="${t.id}">
@@ -128,6 +128,16 @@ function renderTopicos() {
 }
 
 /* ---------- tela do tópico: material + atividade dentro do app ---------- */
+let exerciciosPromise = null;
+function garantirExercicios() {
+  exerciciosPromise ??= carregarExercicios().then((mapa) => {
+    mapaExercicios = mapa;
+    if (topicoAberto) renderTopicoAberto();
+    return mapa;
+  });
+  return exerciciosPromise;
+}
+
 function abrirTopico(id) {
   topicoAberto = topicos.find((t) => t.id === id) ?? null;
   if (!topicoAberto) return;
@@ -137,6 +147,7 @@ function abrirTopico(id) {
   $("secao-pratica").hidden = true;
   $("secao-topico").hidden = false;
   renderTopicoAberto();
+  garantirExercicios();
   window.scrollTo({ top: 0 });
 }
 
@@ -515,6 +526,7 @@ $("btn-perfil").addEventListener("click", () => {
   $("perfil").hidden = !abrir;
   $("btn-perfil").setAttribute("aria-expanded", String(abrir));
   if (abrir) {
+    garantirExercicios().then(() => { if (!$("perfil").hidden) renderPerfil(); });
     renderPerfil();
     document.querySelectorAll("#perfil [data-no]").forEach((el) =>
       el.addEventListener("click", () => { $("perfil").hidden = true; abrirTopico(el.dataset.no); }));
@@ -565,6 +577,7 @@ async function enviarAoCaco(pergunta) {
   estado.cacoMensagens.push({ autor: "eu", texto });
   estado.cacoMensagens.push({ autor: "caco", texto: "…" });
   salvar(); renderCaco();
+  await garantirExercicios();
   const { resposta } = await perguntarAoCaco(texto, topicos, estado, DESAFIOS, mapaExercicios);
   estado.cacoMensagens[estado.cacoMensagens.length - 1] = { autor: "caco", texto: resposta };
   estado.cacoMensagens = estado.cacoMensagens.slice(-60);
@@ -622,7 +635,20 @@ $("btn-criar-card").addEventListener("click", () => {
 onSyncChange?.((ativo) => {
   $("sync-status").textContent = ativo ? "Sincronizado com o backend do covil." : "";
 });
-[topicos, mapaExercicios] = await Promise.all([carregarTopicos(), carregarExercicios()]);
-renderTudo();
-const sincronizado = await sincronizarEstado(estado).catch(() => null);
-if (sincronizado) { estado = sincronizado; renderTudo(); }
+async function iniciar() {
+  $("lista-topicos").innerHTML = `<p class="meta carregando">Carregando tópicos…</p>`;
+  try {
+    topicos = await carregarTopicos();
+  } catch (erro) {
+    $("lista-topicos").innerHTML = `<div class="vazio"><img src="assets/caco.png" alt="Caco">
+      <p>Não consegui carregar os tópicos (${escapar(erro.message)}). Confere a conexão e tenta de novo.</p>
+      <button class="primario" id="btn-retry-topicos">Tentar de novo</button></div>`;
+    $("btn-retry-topicos").addEventListener("click", iniciar);
+    return;
+  }
+  renderTudo();
+  sincronizarEstado(estado).then((sincronizado) => {
+    if (sincronizado) { estado = sincronizado; renderTudo(); }
+  }).catch(() => null);
+}
+iniciar();
