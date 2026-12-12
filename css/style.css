@@ -470,3 +470,8 @@ input,select,textarea{border-radius:10px}
 .jogo-overlay:fullscreen #doom-player{flex:none;width:min(100vw,calc(100dvh*4/3));height:auto;aspect-ratio:4/3;min-height:0}
 .jogo-overlay:fullscreen .jogo-topo,.jogo-overlay:fullscreen .meta{display:none}
 @media (max-width:760px){#doom-player{width:100%;height:auto;min-height:0}}
+
+/* ===== Doom anti-glitch: nao forcar altura do canvas (js-dos calcula 4:3) ===== */
+#doom-player{aspect-ratio:4/3}
+#doom-player canvas{width:100%!important;height:auto!important;max-height:100%;object-fit:contain}
+#doom-player>*{height:auto;max-height:100%}
