@@ -122,6 +122,27 @@ function mapaTrilhaHtml() {
   }).join("");
 }
 
+
+/* ---------- Freedoom: recompensa grande (jogo completo gratuito) ---------- */
+const FREEDOOM_URL = "https://doom.spipu.net/";
+function freedoomHtml() {
+  return `<section class="freedoom-cartao" aria-label="Freedoom completo">
+    <button class="btn-freedoom" data-freedoom>▶ JOGAR FREEDOOM COMPLETO</button>
+    <p><b>A recompensa grande do covil:</b> jogo completo e gratuito estilo Doom clássico (motor Doom, conteúdo livre do projeto Freedoom, licença BSD), direto no navegador. Não é o Doom comercial nem usa arte dele: é o Freedoom, feito pra ser livre. As mini-fases temáticas continuam como treino do assunto.</p>
+    <p class="meta">Controles: WASD/setas anda · mouse vira · Ctrl/clique atira · Espaço abre porta · Shift corre. No celular, controles na tela.</p>
+  </section>`;
+}
+function ligarFreedoom(raiz = document) {
+  raiz.querySelectorAll("[data-freedoom]").forEach((b) =>
+    b.addEventListener("click", abrirFreedoom));
+}
+function abrirFreedoom() {
+  const frame = $("freedoom-frame");
+  if (!frame.src) frame.src = FREEDOOM_URL;
+  $("freedoom-overlay").hidden = false;
+}
+$("freedoom-fechar")?.addEventListener("click", () => { $("freedoom-overlay").hidden = true; });
+
 /* ---------- lobby de áreas -> página da área -> página da aula ---------- */
 function cartaoLink(rotulo, celula) {
   if (!celula?.link || !/^https:\/\//i.test(celula.link)) return "";
@@ -148,7 +169,8 @@ function renderLobby() {
     return;
   }
   const bonus = areasConcluidas().length;
-  $("lista-areas").innerHTML = (bonus ? `<button class="fase-bonus" id="btn-fase-bonus">🎮 FASE BÔNUS DESBLOQUEADA — ${bonus} área(s) concluída(s). Jogar mini Doom do covil</button>` : "")
+  $("lista-areas").innerHTML = freedoomHtml()
+    + (bonus ? `<button class="fase-bonus" id="btn-fase-bonus">🎮 TREINO TEMÁTICO DESBLOQUEADO — ${bonus} área(s) concluída(s). Jogar mini-fase do assunto</button>` : "")
     + `<div class="lista-areas">${grupos.map((grupo, i) => {
     const p = progresso(grupo.itens);
     const proxima = grupo.itens.find((t) => !estado.topicos[t.id]?.feito);
@@ -163,6 +185,7 @@ function renderLobby() {
   document.querySelectorAll(".cartao-area").forEach((el) =>
     el.addEventListener("click", () => abrirArea(el.dataset.bloco, el.dataset.area)));
   $("btn-fase-bonus")?.addEventListener("click", () => abrirJogo(areasConcluidas()[0]?.area ?? ""));
+  ligarFreedoom($("lista-areas"));
 }
 
 let rolagemLobby = 0;
@@ -209,7 +232,7 @@ function renderAreaAberta() {
     <h2>${escapar(grupo.area)}</h2>
     <p class="meta">${p.feitos} de ${p.total} aulas concluídas · ${p.pct}%</p>
     <div class="barra barra-area"><i style="width:${p.pct}%"></i></div>
-    ${p.feitos === p.total ? `<button class="fase-bonus" id="btn-fase-bonus-area">🎮 Área concluída! Fase bônus desbloqueada — jogar</button>` : ""}
+    ${p.feitos === p.total ? freedoomHtml() + `<button class="fase-bonus" id="btn-fase-bonus-area">🎮 Área concluída! Treino temático desbloqueado — jogar mini-fase</button>` : ""}
     <div class="lista-aulas">
     ${grupo.itens.map((t, k) => {
       const s = estadoTopico(t.id);
@@ -226,6 +249,7 @@ function renderAreaAberta() {
     </nav>
   </article>`;
   $("btn-fase-bonus-area")?.addEventListener("click", () => abrirJogo(grupo.area));
+  ligarFreedoom($("area-aberta"));
   $("btn-voltar-lobby").addEventListener("click", voltarParaLobby);
   $("btn-voltar-lobby-fim").addEventListener("click", voltarParaLobby);
   document.querySelectorAll("#area-aberta .linha-topico").forEach((el) =>
@@ -750,6 +774,7 @@ function aplicarAvatar() {
   if (badge) badge.textContent = estado.avatar?.acessorio ?? "";
 }
 function ligarPerfil() {
+  ligarFreedoom($("perfil"));
   $("btn-fase-bonus-perfil")?.addEventListener("click", () => abrirJogo(areasConcluidas()[0]?.area ?? ""));
   document.querySelectorAll("[data-jogar-area]").forEach((b)=>
     b.addEventListener("click", () => abrirJogo(b.dataset.jogarArea)));
@@ -769,7 +794,8 @@ function renderPerfil() {
     <p class="meta">Nível ${s.nivel} · ${titulo} · ${s.xp} XP · ofensiva de ${s.ofensiva} dia(s) · ${s.diasAtivos} dias ativos</p>
     <div class="barra"><i style="width:${s.progressoNivel}%"></i></div>
     ${s.diasProva >= 0 ? `<p class="meta">Prova do TCE-GO em 17/01/2027: faltam ${s.diasProva} dias.</p>` : ""}
-    ${areasConcluidas().length ? `<button class="fase-bonus" id="btn-fase-bonus-perfil">🎮 Fase bônus desbloqueada (${areasConcluidas().length} área(s) concluída(s)) — jogar mini Doom</button>` : `<p class="meta">🎮 Conclui uma área inteira pra desbloquear a fase bônus jogável.</p>`}
+    ${freedoomHtml()}
+    ${areasConcluidas().length ? `<button class="fase-bonus" id="btn-fase-bonus-perfil">🎮 Treino temático desbloqueado (${areasConcluidas().length} área(s) concluída(s)) — jogar mini-fase</button>` : `<p class="meta">🎮 Conclui uma área inteira pra desbloquear a mini-fase temática dela. O Freedoom completo já tá liberado aí em cima.</p>`}
     <h3>Meu avatar</h3>
     <div class="avatar-editor">
       <span class="avatar-preview" style="--avatar-cor:${escapar(estado.avatar?.cor ?? "#b81f2d")}">

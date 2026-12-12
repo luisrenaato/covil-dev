@@ -25,7 +25,8 @@ A trilha é dividida em três blocos separados, cada um com seu progresso própr
 - Lobby limpo: continuar estudando discreto, blocos e as opções de área compactas, com o progresso de cada área. Clicar numa área redireciona para a página só daquela área, com o título em cima e as aulas embaixo em lista organizada. Mapa em trilha, fase, dias de estudo, XP, ofensiva e conquistas ficam dentro do Perfil.
 - Página da aula ao clicar numa aula: título em cima e conteúdo em coluna organizada, vídeo-aula, depois livro/material de consulta e documentação, depois a atividade respondida dentro do app (correção e feedback imediatos, código manual com testes quando o tópico pede, avaliação do Caco sugerindo a confiança com o porquê) e por fim confiança, status e notas. Dá pra ir pra próxima aula ou voltar pra área e pro lobby.
 - Interface do DOOM clássico: HUD inferior (HEALTH progresso, ARMOR confiança, AMMO flashcards do dia, ARMS desafios), ambientes pixelados por área e prática de código gamificada, com execução visualizada passo a passo e testes como inimigos da fase.
-- Concluir uma área desbloqueia uma fase bônus jogável temática do assunto (fila FIFO, pilha LIFO, lógica, busca, ordenação, strings): mini raycasting em canvas, touch e teclado, tudo original. Perfil mostra fases já feitas e avatar customizável (cor e acessório).
+- Concluir uma área desbloqueia uma mini-fase temática do assunto (fila FIFO, pilha LIFO, lógica, busca, ordenação, strings): mini raycasting em canvas, touch e teclado, tudo original, como treino. Perfil mostra fases já feitas e avatar customizável (cor e acessório).
+- **Freedoom completo, a recompensa grande:** botão bem visível "JOGAR FREEDOOM COMPLETO" no lobby, no Perfil e na área concluída, abrindo o jogo completo e gratuito estilo Doom clássico no navegador (embutido, com opção de nova aba).
 - Segurança levada a sério sem promessa mágica: veja [SECURITY.md](SECURITY.md).
 - O Caco, mascote e agente do covil: chat que acompanha seu desempenho real, recomenda o próximo passo, monta o plano do dia, aponta onde você está travado, te testa com exercício e tira dúvidas da trilha, mais a aba Desempenho com estatísticas por bloco e área, evolução e pontos fracos.
 
@@ -112,3 +113,7 @@ Achou um recurso gratuito melhor, um link quebrado ou um tópico faltando? Abra 
 ## 📄 Licença
 
 MIT. Use, copie, adapte e compartilhe.
+
+## 🎮 Freedoom (créditos e licença)
+
+A recompensa grande do Covil Dev é o [Freedoom](https://freedoom.github.io/): jogo completo e gratuito no motor Doom, com conteúdo livre criado pelo projeto Freedoom e distribuído sob licença BSD. Não é o Doom comercial, não usa WAD nem arte da id Software e não tem afiliação com ela. O player web embutido/aberto é o [Spipu-Doom](https://doom.spipu.net/), que carrega o Freedoom (Phase 1/2) gratuito no navegador; se o quadro embutido não carregar, o app oferece abrir em nova aba. Controles: WASD/setas anda, mouse vira, Ctrl/clique atira, Espaço usa/abre, Shift corre, 1–7 troca de arma, Esc menu; no celular, controles na tela do jogo.

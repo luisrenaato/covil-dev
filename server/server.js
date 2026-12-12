@@ -30,7 +30,8 @@ const LIMITE_CONTEXTO = 8000; // caracteres das estatísticas enviadas
 /* ---------------- segurança ---------------- */
 // Headers em toda resposta. CSP pensada para este app: scripts/estilos só
 // do próprio site (+ Google Fonts e o CDN do Pyodide, que a prática usa),
-// sem iframe de terceiros (frame-ancestors) e sem objetos embutidos.
+// ninguém embute este app (frame-ancestors), sem objetos embutidos, e o
+// único iframe permitido é o player do Freedoom (frame-src).
 const HEADERS_SEGURANCA = {
   "Content-Security-Policy": [
     "default-src 'self'",
@@ -40,6 +41,7 @@ const HEADERS_SEGURANCA = {
     "img-src 'self' data:",
     "connect-src 'self' https://text.pollinations.ai https://api.llm7.io https://cdn.jsdelivr.net",
     "worker-src 'self' blob:",
+    "frame-src https://doom.spipu.net",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
