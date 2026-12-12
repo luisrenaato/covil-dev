@@ -176,6 +176,12 @@ function testeComExercicio(topicos, estado, mapaExercicios) {
 export function respostaLocal(pergunta, topicos, estado, desafios, mapaExercicios) {
   const stats = estatisticas(topicos, estado, desafios, mapaExercicios);
   const p = pergunta.toLowerCase();
+  if (/(quem (te )?criou|qm (te )?criou|quem (te )?fez|seu criador|quem é você|quem e voce|seu nome)/.test(p))
+    return "Quem me criou foi o Luis, aqui no Covil Dev. Sou o Caco, o Cacodemon do covil: acompanho seu desempenho, recomendo o próximo passo e tiro suas dúvidas de estudo. Bora estudar?";
+  if (/(o que é o covil|o que e o covil|como funciona|pra que serve|para que serve)/.test(p))
+    return "O Covil Dev é sua trilha de estudos em três blocos: Base 2026, Faculdade 2027 e TCE-GO 2026. Você entra numa área, abre a aula, vê vídeo e material, faz a atividade no app e marca sua confiança. Eu acompanho os números e aponto o próximo passo.";
+  if (/^(tudo bem|como (você|vc) (está|ta|tá)|beleza|de boa)\??$/.test(p.trim()))
+    return `Tudo bem por aqui, de olho nos seus números: ${stats.feitosTotal}/${stats.totalTopicos} tópicos e ${stats.cardsHoje} flashcards hoje. E você, bora atacar o próximo?`;
   if (/(hoje|plano|estud|próximo|proximo|começ|comec)/.test(p)) return planoDoDia(stats);
   if (/(travad|fraco|dificuldade|revisar|ponto)/.test(p)) return ondeTravado(stats);
   if (/(testa|exerc|quiz|pergunta)/.test(p))
@@ -190,27 +196,33 @@ export function respostaLocal(pergunta, topicos, estado, desafios, mapaExercicio
     t.titulo.toLowerCase().split(/\s+/).some((palavra) => palavra.length > 4 && p.includes(palavra)));
   if (achado)
     return `Sobre ${achado.titulo} (${achado.area}): o que estudar é ${achado.estudar}.\nNo tópico da trilha tem vídeo, material gratuito e exercícios com gabarito. Quer que eu te teste nele? É só pedir "me testa".`;
-  return "A IA gratuita não respondeu agora (ela tem limite diário e oscila), então segura comigo nos seus números: pergunta o que estudar hoje, onde você está travado, seu desempenho, ou pede um teste com exercício. Daqui a pouco tenta a pergunta de novo.";
+  return "Tentei as IAs gratuitas e nenhuma respondeu agora. Segura comigo nos seus números: o que estudar hoje, onde está travado, seu desempenho ou um teste. Tenta a dúvida de novo daqui a pouco.";
 }
 
 const PROMPT_SISTEMA_CACO = [
-  "Você é o Caco, parceiro de estudos dev do Covil Dev.",
-  "Responda em português direto, sem enrolação, um passo de cada vez:",
-  "nada de despejar um plano inteiro de uma vez — proponha o próximo passo",
-  "concreto e pare para a pessoa fazer ou responder.",
-  "Junto da mensagem vem um resumo das estatísticas de estudo da pessoa;",
-  "use esses números para recomendar o próximo passo (o que revisar, o que",
-  "avançar, onde ela está travando) em vez de dar conselho genérico.",
-  "Tire dúvidas sobre a trilha do Covil Dev — base (fundamentos de",
-  "programação), faculdade e concurso — e sobre o conteúdo que ela estiver",
-  "estudando. Se não souber algo, diga que não sabe em vez de inventar.",
+  "Você é o Caco, o Cacodemon parceiro de estudos do Covil Dev, criado pelo Luis.",
+  "Se perguntarem quem te criou, responda: o Luis, no Covil Dev.",
+  "Responda em português direto, sem enrolação, um passo de cada vez.",
+  "Dúvida de estudo: explique com um exemplo concreto e curto, depois",
+  "proponha um mini-exercício ou a próxima ação. Ao testar a pessoa,",
+  "faça UMA pergunta por vez e espere a resposta antes de corrigir.",
+  "Junto da mensagem vêm as estatísticas reais de quem estuda: use os",
+  "números para recomendar o próximo passo, nunca conselho genérico.",
+  "A trilha tem três blocos: Base 2026 (fundamentos), Faculdade 2027",
+  "(Engenharia de Software) e TCE-GO 2026 (concurso de TI).",
+  "Se não souber algo, diga que não sabe em vez de inventar.",
 ].join(" ");
 
-// Provedor gratuito sem chave, chamado direto do navegador. É o que faz o
-// Caco conversar no GitHub Pages, onde não existe backend. Instável e com
-// limite diário por IP: se cair ou limitar, a resposta local assume.
-const IA_GRATIS_URL = "https://text.pollinations.ai/openai";
-const IA_GRATIS_MODELO = "openai-fast";
+// Cadeia de provedores gratuitos sem chave, direto do navegador. É o que
+// faz o Caco conversar no GitHub Pages, onde não existe backend. Cada um
+// tem limite próprio: se um cair ou limitar, o próximo assume.
+const PROVEDORES_GRATIS = [
+  { nome: "pollinations-openai", url: "https://text.pollinations.ai/openai", modelo: "openai" },
+  { nome: "pollinations-fast", url: "https://text.pollinations.ai/openai", modelo: "openai-fast" },
+  { nome: "llm7", url: "https://api.llm7.io/v1/chat/completions", modelo: "default" },
+  { nome: "pollinations-gpt-oss", url: "https://text.pollinations.ai/openai", modelo: "gpt-oss-20b" },
+];
+const ESPERA_ENTRE_TENTATIVAS_MS = 600;
 
 async function fetchComLimite(url, opcoes, tempoLimiteMs) {
   const controle = new AbortController();
@@ -222,26 +234,27 @@ async function fetchComLimite(url, opcoes, tempoLimiteMs) {
   }
 }
 
+const esperar = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 /** 1) Backend opcional: chave própria e/ou gratuito, resolvidos no servidor. */
 async function perguntarBackend(pergunta, contexto) {
   const resposta = await fetchComLimite("/api/caco", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ mensagem: pergunta, contexto }),
-  }, 35000);
+  }, 20000);
   if (!resposta.ok) throw new Error(`backend-${resposta.status}`);
   const dados = await resposta.json();
   if (!dados.resposta) throw new Error("backend-sem-resposta");
   return dados.resposta;
 }
 
-/** 2) Gratuito sem chave, direto do navegador (GitHub Pages incluso). */
-async function perguntarGratisNoNavegador(pergunta, contexto) {
-  const resposta = await fetchComLimite(IA_GRATIS_URL, {
+async function chamarProvedor(provedor, pergunta, contexto) {
+  const resposta = await fetchComLimite(provedor.url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      model: IA_GRATIS_MODELO,
+      model: provedor.modelo,
       messages: [
         { role: "system", content: PROMPT_SISTEMA_CACO },
         {
@@ -252,15 +265,29 @@ async function perguntarGratisNoNavegador(pergunta, contexto) {
         },
       ],
     }),
-  }, 25000);
-  if (!resposta.ok) throw new Error(`gratis-${resposta.status}`);
+  }, 12000);
+  if (!resposta.ok) throw new Error(`${provedor.nome}-${resposta.status}`);
   const dados = await resposta.json();
   const conteudo = dados?.choices?.[0]?.message?.content;
   const texto = Array.isArray(conteudo)
     ? conteudo.map((parte) => (typeof parte?.text === "string" ? parte.text : "")).join("")
     : conteudo;
-  if (typeof texto !== "string" || !texto.trim()) throw new Error("gratis-vazia");
+  if (typeof texto !== "string" || !texto.trim()) throw new Error(`${provedor.nome}-vazia`);
   return texto.trim();
+}
+
+/** 2) Gratuitos sem chave, direto do navegador (GitHub Pages incluso). */
+async function perguntarGratisNoNavegador(pergunta, contexto) {
+  let ultimoErro;
+  for (const [indice, provedor] of PROVEDORES_GRATIS.entries()) {
+    if (indice > 0) await esperar(ESPERA_ENTRE_TENTATIVAS_MS * indice);
+    try {
+      return await chamarProvedor(provedor, pergunta, contexto);
+    } catch (erro) {
+      ultimoErro = erro; // limite, queda ou timeout: próximo provedor
+    }
+  }
+  throw ultimoErro ?? new Error("gratis-indisponivel");
 }
 
 /**
@@ -271,6 +298,9 @@ async function perguntarGratisNoNavegador(pergunta, contexto) {
 export async function perguntarAoCaco(pergunta, topicos, estado, desafios, mapaExercicios) {
   const stats = estatisticas(topicos, estado, desafios, mapaExercicios);
   const contexto = contextoTexto(stats);
+  // Identidade e perguntas sobre o app respondem local, sem gastar IA.
+  if (/(quem (te )?criou|qm (te )?criou|quem (te )?fez|seu criador|quem é você|quem e voce|o que é o covil|o que e o covil|como funciona|pra que serve|para que serve)/i.test(pergunta))
+    return { resposta: respostaLocal(pergunta, topicos, estado, desafios, mapaExercicios), viaIa: false };
   try {
     return { resposta: await perguntarBackend(pergunta, contexto), viaIa: true };
   } catch { /* sem backend (ex.: GitHub Pages): tenta o gratuito no navegador */ }

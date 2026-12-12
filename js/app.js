@@ -1,12 +1,12 @@
 // Covil Dev — app principal: tópicos, flashcards e prática.
 // Sem framework, sem build: abre com qualquer servidor estático.
-import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212b";
-import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange } from "./estado.js?v=20261212b";
-import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212b";
-import { gerarCards, filaDoDia, avaliar } from "./flashcards.js?v=20261212b";
-import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212b";
-import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212b";
-import { gerarAtividade, corrigirResposta, avaliarNivel } from "./atividade.js?v=20261212b";
+import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212c";
+import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange } from "./estado.js?v=20261212c";
+import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212c";
+import { gerarCards, filaDoDia, avaliar } from "./flashcards.js?v=20261212c";
+import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212c";
+import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212c";
+import { gerarAtividade, corrigirResposta, avaliarNivel } from "./atividade.js?v=20261212c";
 
 let estado = carregarEstado();
 let mapaExercicios = {};

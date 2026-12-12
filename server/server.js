@@ -23,7 +23,7 @@ const ARQUIVO_ESTADO = path.join(__dirname, "estado.json");
 const LIMITE_CORPO = 2 * 1024 * 1024; // ~2 MB, folga de sobra para o estado
 const PORTA = Number(process.env.PORT) || 8000;
 const TEMPO_LIMITE_IA_MS = 30 * 1000; // teto de espera pela IA com chave
-const TEMPO_LIMITE_GRATIS_MS = 20 * 1000; // teto do provedor gratuito sem chave
+const TEMPO_LIMITE_GRATIS_MS = 12 * 1000; // teto por provedor gratuito sem chave
 
 const TIPOS = {
   ".html": "text/html; charset=utf-8",
@@ -138,16 +138,17 @@ function receberEstado(req, res) {
 /* ---------------- agente Caco (IA opcional) ---------------- */
 
 const PROMPT_SISTEMA_CACO = [
-  "Você é o Caco, parceiro de estudos dev do Covil Dev.",
-  "Responda em português direto, sem enrolação, um passo de cada vez:",
-  "nada de despejar um plano inteiro de uma vez — proponha o próximo passo",
-  "concreto e pare para a pessoa fazer ou responder.",
-  "Junto da mensagem vem um resumo das estatísticas de estudo da pessoa;",
-  "use esses números para recomendar o próximo passo (o que revisar, o que",
-  "avançar, onde ela está travando) em vez de dar conselho genérico.",
-  "Tire dúvidas sobre a trilha do Covil Dev — base (fundamentos de",
-  "programação), faculdade e concurso — e sobre o conteúdo que ela estiver",
-  "estudando. Se não souber algo, diga que não sabe em vez de inventar.",
+  "Você é o Caco, o Cacodemon parceiro de estudos do Covil Dev, criado pelo Luis.",
+  "Se perguntarem quem te criou, responda: o Luis, no Covil Dev.",
+  "Responda em português direto, sem enrolação, um passo de cada vez.",
+  "Dúvida de estudo: explique com um exemplo concreto e curto, depois",
+  "proponha um mini-exercício ou a próxima ação. Ao testar a pessoa,",
+  "faça UMA pergunta por vez e espere a resposta antes de corrigir.",
+  "Junto da mensagem vêm as estatísticas reais de quem estuda: use os",
+  "números para recomendar o próximo passo, nunca conselho genérico.",
+  "A trilha tem três blocos: Base 2026 (fundamentos), Faculdade 2027",
+  "(Engenharia de Software) e TCE-GO 2026 (concurso de TI).",
+  "Se não souber algo, diga que não sabe em vez de inventar.",
 ].join(" ");
 
 // Configuração lida do ambiente a cada chamada. A chave nunca aparece no
@@ -161,8 +162,17 @@ function configIa() {
     // Instável/limitado por natureza: é o plano B, não a base. Desliga com
     // COVIL_IA_GRATIS=0. URL/modelo sobrescrevíveis para trocar de provedor.
     gratisLigado: process.env.COVIL_IA_GRATIS !== "0",
-    gratisUrl: process.env.COVIL_IA_GRATIS_URL || "https://text.pollinations.ai/openai",
-    gratisModelo: process.env.COVIL_IA_GRATIS_MODELO || "openai-fast",
+    // Cadeia de provedores gratuitos sem chave, cada um com limite próprio.
+    // COVIL_IA_GRATIS_URL/MODELO, se definidos, entram na frente da cadeia.
+    provedoresGratis: [
+      ...(process.env.COVIL_IA_GRATIS_URL
+        ? [{ url: process.env.COVIL_IA_GRATIS_URL, modelo: process.env.COVIL_IA_GRATIS_MODELO || "openai" }]
+        : []),
+      { url: "https://text.pollinations.ai/openai", modelo: "openai" },
+      { url: "https://text.pollinations.ai/openai", modelo: "openai-fast" },
+      { url: "https://api.llm7.io/v1/chat/completions", modelo: "default" },
+      { url: "https://text.pollinations.ai/openai", modelo: "gpt-oss-20b" },
+    ],
   };
 }
 
@@ -246,16 +256,19 @@ function receberCaco(req, res) {
       }
     }
 
-    // 2) Provedor gratuito sem chave: instável/limitado, mas zero cadastro.
+    // 2) Cadeia gratuita sem chave: um provedor cai/limita, o próximo assume.
     if (config.gratisLigado) {
-      try {
-        const resposta = await chamarChat({
-          url: config.gratisUrl, modelo: config.gratisModelo, chave: "",
-          mensagens, tempoLimiteMs: TEMPO_LIMITE_GRATIS_MS,
-        });
-        return responderJson(res, 200, { resposta, modo: "gratis" });
-      } catch {
-        // Sem drama: o frontend cai nas respostas locais do Caco.
+      for (const [indice, provedor] of config.provedoresGratis.entries()) {
+        if (indice > 0) await new Promise((r) => setTimeout(r, 600 * indice));
+        try {
+          const resposta = await chamarChat({
+            url: provedor.url, modelo: provedor.modelo, chave: "",
+            mensagens, tempoLimiteMs: TEMPO_LIMITE_GRATIS_MS,
+          });
+          return responderJson(res, 200, { resposta, modo: "gratis" });
+        } catch {
+          // Próximo provedor da cadeia.
+        }
       }
     }
 

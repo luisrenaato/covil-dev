@@ -69,7 +69,7 @@ COVIL_IA_MODELO=gemini-2.5-flash \
 node server/server.js
 ```
 
-2. **Gratuito sem chave** — sem cadastro nem token, via provedor gratuito Pollinations. Funciona direto do navegador, inclusive no GitHub Pages, sem backend nenhum; com o backend rodando, ele também tenta esse modo. Aviso honesto: é instável e limitado (limite diário por IP), pode cair ou limitar a qualquer hora; para o dia a dia, a chave do Gemini é o caminho confiável.
+2. **Gratuito sem chave** — sem cadastro nem token, via cadeia de provedores gratuitos (Pollinations em modelos diferentes e LLM7): se um cair ou limitar, o próximo assume automaticamente. Funciona direto do navegador, inclusive no GitHub Pages, sem backend nenhum; com o backend rodando, ele também tenta esse modo. Aviso honesto: é instável e limitado (limite diário por IP), pode cair ou limitar a qualquer hora; para o dia a dia, a chave do Gemini é o caminho confiável.
 3. **Respostas locais** — se os provedores falharem, ele responde a partir dos seus dados locais: o que estudar hoje, onde você está travado, seu desempenho e testes com exercício.
 
 Nos modos com IA, o frontend manda apenas a pergunta e um resumo das suas estatísticas; a chave, quando existe, fica só no servidor. Detalhes e variáveis em `server/README.md`.

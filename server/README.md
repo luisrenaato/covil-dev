@@ -41,8 +41,9 @@ ordem:
    `COVIL_IA_URL=https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`
    e `COVIL_IA_MODELO=gemini-2.5-flash`.
 2. **Gratuito sem chave** (`modo: "gratis"`) — sem cadastro nem token: o
-   servidor chama o provedor gratuito Pollinations
-   (`https://text.pollinations.ai/openai`). Aviso honesto: esse modo é
+   servidor chama uma cadeia de provedores gratuitos (Pollinations em
+   modelos diferentes e LLM7), trocando automaticamente quando um cai
+   ou limita. Aviso honesto: esse modo é
    **instável e limitado** — pode cair, demorar ou limitar o uso a qualquer
    hora, e a qualidade varia. Serve para usar sem criar nada; para depender
    dele no dia a dia, a chave do Gemini é o caminho confiável. Desliga com
