@@ -22,7 +22,8 @@ A trilha é dividida em três blocos separados, cada um com seu progresso própr
 - Flashcards estilo Anki, com repetição espaçada e fila de revisão do dia.
 - Desafios de prática para codar na mão no editor, com exigências de linguagem e restrições, testes automáticos quando a linguagem roda no navegador e gabarito para autocorreção honesta quando não roda.
 - Acompanhamento de progresso, status, confiança de 0 a 10 e notas livres por tópico.
-- Home limpa de organização: card de continuar estudando, blocos com progresso próprio, mapa em trilha com nós clicáveis, busca e filtros. XP, ofensiva e conquistas ficam atrás do botão Perfil, sem poluir a tela.
+- Home limpa, só tópicos: continuar estudando discreto, blocos, busca/filtros e a lista compacta de tópicos. Mapa em trilha, fase, dias de estudo, XP, ofensiva e conquistas ficam dentro do Perfil.
+- Tela do tópico ao clicar: o que estudar, vídeo da aula, livro/material de apoio, documentação, status, confiança, notas e a atividade respondida dentro do app, com correção e feedback imediatos, questão de código manual com testes quando o tópico pede, e avaliação do Caco sugerindo a confiança a partir do desempenho, com o porquê.
 - O Caco, mascote e agente do covil: chat que acompanha seu desempenho real, recomenda o próximo passo, monta o plano do dia, aponta onde você está travado, te testa com exercício e tira dúvidas da trilha, mais a aba Desempenho com estatísticas por bloco e área, evolução e pontos fracos.
 
 ## 🆓 Tudo gratuito e reconhecido
@@ -74,7 +75,8 @@ O app declara `manifest.webmanifest` e os ícones do Caco (`assets/icone-180.png
 - `index.html` — página única do app: home de organização, abas Tópicos, Flashcards e Prática, Perfil e o painel do Caco.
 - `manifest.webmanifest` — nome, cores e ícones para instalar como aplicativo.
 - `css/style.css` — estética Doom com intuito dev: preto, vinho sangue, chanfros estilo HUD, nós octogonais e grade de circuito, mobile-first.
-- `js/app.js` — interface, mapa em trilha, perfil e painel do Caco.
+- `js/app.js` — interface: home só de tópicos, tela do tópico, perfil com mapa/dias e painel do Caco.
+- `js/atividade.js` — atividade dentro do app: correção imediata e avaliação de nível/confiança pelo Caco.
 - `js/dados.js` — carrega os 151 tópicos de `data/*.json`.
 - `js/estado.js` — persistência em `localStorage` e sincronização opcional com o backend.
 - `js/exercicios.js` — exercícios específicos por tópico, de `data/exercicios.json`.

@@ -21,7 +21,6 @@
   <div class="progresso-geral" id="progresso-geral"></div>
   <button class="btn-perfil" id="btn-perfil" aria-expanded="false">Perfil</button>
 </header>
-<p class="contagem-tce" id="contagem-tce"></p>
 <p class="sync-status" id="sync-status"></p>
 
 <nav class="abas" id="abas" aria-label="Seções do app">
@@ -46,8 +45,12 @@
       </select>
       <select id="filtro-area" aria-label="Filtrar por área"></select>
     </div>
-    <div class="trilha" id="trilha"></div>
     <div id="lista-topicos"></div>
+  </section>
+
+  <!-- ===== Tela do tópico: material + atividade dentro do app ===== -->
+  <section id="secao-topico" hidden>
+    <div id="topico-aberto"></div>
   </section>
 
   <!-- ===== Flashcards ===== -->

@@ -222,3 +222,53 @@ footer{text-align:center;color:var(--muted);padding:24px 16px 96px;font-size:.9r
 .evolucao i{display:block;width:100%;background:var(--vinho);clip-path:var(--chanfro-pequeno)}
 .evolucao small{color:var(--muted);font-size:.7rem}
 .sync-status:empty{display:none}
+
+/* ===== Home limpa: só tópicos, compacta ===== */
+.topo{padding:10px 16px 2px;gap:10px}
+.logo img{width:44px;height:44px}
+.topo h1{font-size:1.25rem}
+.terminal{font-size:.75rem}
+.progresso-geral{font-size:.8rem}
+.progresso-geral .barra{display:none}
+.abas{margin-top:8px}
+.abas button{padding:9px}
+main{padding:12px 16px}
+.blocos{gap:8px;margin-bottom:10px}
+.bloco{padding:9px 12px}
+.bloco b{font-size:.88rem}
+.bloco .barra{height:6px;margin-top:5px}
+.continuar{border:0;background:transparent;clip-path:none;padding:0;margin-bottom:10px;display:block}
+.continuar-linha{display:flex;gap:10px;align-items:center;width:100%;text-align:left;
+  background:var(--superficie);border:1px solid var(--borda);border-left:4px solid var(--sangue);
+  clip-path:var(--chanfro-pequeno);padding:10px 14px}
+.continuar-linha b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.continuar-linha:hover{border-color:var(--sangue)}
+.filtros{margin-bottom:10px}
+.filtros input,.filtros select{padding:8px 10px}
+.linha-topico{display:flex;gap:12px;align-items:center;width:100%;text-align:left;
+  background:var(--superficie);border:1px solid var(--borda);
+  clip-path:var(--chanfro-pequeno);padding:9px 14px;margin-bottom:7px}
+.linha-topico:hover{border-color:var(--sangue)}
+.linha-topico.feito{opacity:.65}
+.linha-topico .no{width:32px;height:32px;font-size:.75rem}
+.linha-texto{flex:1;min-width:0}
+.linha-texto b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.linha-texto small{color:var(--muted)}
+/* ===== Tela do tópico + atividade ===== */
+.tela-topico h2{margin:6px 0}
+.tela-topico h3{margin:18px 0 6px;text-transform:uppercase;letter-spacing:.6px;font-size:.95rem}
+.questao{border:1px solid var(--borda);background:#000;clip-path:var(--chanfro-pequeno);
+  padding:14px;margin-bottom:12px}
+.questao textarea.resposta{width:100%;min-height:90px;background:var(--superficie);
+  border:1px solid var(--borda);clip-path:var(--chanfro-pequeno);padding:10px}
+.questao textarea.codigo{min-height:160px}
+.questao .gabarito{margin-left:0}
+.avaliacao-caco{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--sangue);
+  background:var(--superficie2);clip-path:var(--chanfro);padding:16px;margin-top:6px}
+.avaliacao-caco img{width:64px;height:64px;flex:none}
+.avaliacao-caco p{margin:6px 0}
+/* ===== Mapa e dias: só no Perfil ===== */
+.mapa-bloco{margin:10px 0}
+.mapa-bloco small{color:var(--muted)}
+.mapa-bloco .trilha{border:0;background:transparent;clip-path:none;padding:8px 0 2px;margin:0}
+.perfil h3{margin:18px 0 4px;text-transform:uppercase;letter-spacing:.6px;font-size:.95rem}
