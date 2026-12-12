@@ -23,11 +23,17 @@ const padrao = {
   pratica: {},      // id -> {codigo, resolvido, tentativas, autoavaliacao}
   historico: {},    // "2026-12-11" -> nº de ações de estudo no dia (ofensiva/evolução)
   cacoMensagens: [],// conversa com o Caco: {autor: "eu"|"caco", texto}
+  simulados: [],    // tentativas de simulado TCE (histórico)
+  bancoErros: {},   // questão -> {erros, acertos, ultimaRevisao, topicoId, area}
+  discursivas: [],  // treinos discursivos com rubrica
+  simuladoEmAndamento: null, // autosave do simulado (respostas + tempo)
+  cronogramaFeitos: {}, // data ISO -> plano do dia cumprido
   avatar: { cor: "#b81f2d", acessorio: "" }, // cor do covil + acessório (legado)
   // Personagem do perfil: aparece no HUD e na recompensa/Doom.
   perfil: { nickname: "", personagem: "feliz", cor: "#b81f2d", acessorio: "", foto: "" },
   // Configurações do app: tema branco/preto + HUD e iluminação do Doom.
-  configuracoes: { tema: "preto", doomHud: "completo", doomBrilho: 100 },
+  configuracoes: { tema: "preto", doomHud: "completo", doomBrilho: 100, modoFoco: false,
+    tamanhoFonte: "normal", movimento: "auto" },
 };
 
 /* ---------- sinal de sincronização para a UI ---------- */
@@ -57,11 +63,31 @@ function definirBackendAtivo(ativo) {
 
 /* ---------- leitura/escrita local (síncrona) ---------- */
 
+
+function sanearSimuladoEmAndamento(valor) {
+  if (!valor || typeof valor !== "object") return null;
+  const sim = valor.sim;
+  if (!sim || !Array.isArray(sim.questoes) || !sim.questoes.length) return null;
+  if (!Array.isArray(valor.respostas)) return null;
+  if (!sim.questoes.every((q) => q && typeof q.enunciado === "string"
+      && Array.isArray(q.alternativas) && q.alternativas.length >= 2)) return null;
+  return { ...valor,
+    respostas: sim.questoes.map((q, i) =>
+      Number.isInteger(valor.respostas[i])
+        && valor.respostas[i] >= 0 && valor.respostas[i] < q.alternativas.length
+        ? valor.respostas[i] : null),
+    decorridoSegundos: Number.isFinite(Number(valor.decorridoSegundos))
+      ? Math.max(0, Number(valor.decorridoSegundos)) : 0,
+    revisao: Boolean(valor.revisao) };
+}
+
 export function carregarEstado() {
   try {
     const bruto = localStorage.getItem(CHAVE);
     if (!bruto) return structuredClone(padrao);
-    return { ...structuredClone(padrao), ...JSON.parse(bruto) };
+    const carregado = { ...structuredClone(padrao), ...JSON.parse(bruto) };
+    carregado.simuladoEmAndamento = sanearSimuladoEmAndamento(carregado.simuladoEmAndamento);
+    return carregado;
   } catch {
     return structuredClone(padrao);
   }
@@ -164,7 +190,7 @@ export async function sincronizarEstado(estadoAtual) {
 // cardsProprios é a união por id. Nada de progresso se perde na sincronia.
 function mesclar(local, servidor) {
   const mesclado = { ...structuredClone(padrao), ...local, ...servidor };
-  for (const secao of ["topicos", "flashcards", "pratica", "historico"]) {
+  for (const secao of ["topicos", "flashcards", "pratica", "historico", "bancoErros", "cronogramaFeitos"]) {
     mesclado[secao] = { ...(local?.[secao] ?? {}), ...(servidor?.[secao] ?? {}) };
   }
   const cards = new Map();
@@ -176,6 +202,12 @@ function mesclar(local, servidor) {
   mesclado.avatar = { ...(servidor?.avatar ?? {}), ...(local?.avatar ?? {}) };
   mesclado.perfil = { ...(servidor?.perfil ?? {}), ...(local?.perfil ?? {}) };
   // Conversa com o Caco: fica a mais longa dos dois lados.
+  for (const secao of ["simulados", "discursivas"]) {
+    const porId = new Map();
+    for (const item of [...(local?.[secao] ?? []), ...(servidor?.[secao] ?? [])])
+      if (item?.id) porId.set(item.id, item);
+    mesclado[secao] = [...porId.values()].slice(-100);
+  }
   mesclado.cacoMensagens =
     (servidor?.cacoMensagens?.length ?? 0) > (local?.cacoMensagens?.length ?? 0)
       ? servidor.cacoMensagens : (local?.cacoMensagens ?? []);
@@ -205,11 +237,54 @@ export function importarEstado(texto) {
   if (!ehObjeto(bruto) || (!ehObjeto(bruto.topicos) && !ehObjeto(bruto.flashcards)))
     throw new Error("Não parece um backup do Covil Dev (sem progresso dentro).");
   const estado = { ...structuredClone(padrao), ...bruto };
-  for (const secao of ["topicos", "flashcards", "pratica", "historico"])
+  estado.simuladoEmAndamento = sanearSimuladoEmAndamento(bruto.simuladoEmAndamento);
+  if (!ehObjeto(estado.topicos)) estado.topicos = {};
+  // Confiança importada sem atividade não entra como 10/10.
+  for (const [id, topico] of Object.entries(estado.topicos ?? {})) {
+    if (!topico || typeof topico !== "object") { delete estado.topicos[id]; continue; }
+    if (topico && typeof topico === "object") {
+      for (const reg of Object.values(topico.atividade ?? {})) {
+        if (reg && typeof reg.nota === "number")
+          reg.nota = Math.min(100, Math.max(0, reg.nota));
+      }
+      const notas = Object.values(topico.atividade ?? {})
+        .map((r) => r?.nota).filter((n) => typeof n === "number");
+      if (!notas.length) { topico.feito = false;
+        if (topico.status === "Concluído") topico.status = "Estudando"; }
+      const teto = notas.length
+        ? Math.min(10, Math.round(notas.reduce((a, b) => a + b, 0) / notas.length / 10) + 2)
+        : 3;
+      topico.confianca = Math.min(Math.max(0, Number(topico.confianca) || 0), teto);
+    }
+  }
+  for (const secao of ["topicos", "flashcards", "pratica", "historico", "bancoErros", "cronogramaFeitos"])
     if (!ehObjeto(estado[secao])) estado[secao] = {};
   if (!Array.isArray(estado.cardsProprios)) estado.cardsProprios = [];
   if (!Array.isArray(estado.cacoMensagens)) estado.cacoMensagens = [];
+  for (const secao of ["simulados", "discursivas"])
+    estado[secao] = Array.isArray(estado[secao])
+      ? estado[secao].filter((x) => x && typeof x === "object") : [];
+  estado.cardsProprios = estado.cardsProprios
+    .filter((c) => c && typeof c.frente === "string" && typeof c.verso === "string");
+  for (const secao of ["flashcards", "pratica"]) {
+    for (const [id, valor] of Object.entries(estado[secao]))
+      if (!valor || typeof valor !== "object") delete estado[secao][id];
+  }
   for (const secao of ["avatar", "perfil", "configuracoes"])
     estado[secao] = { ...structuredClone(padrao[secao]), ...(ehObjeto(bruto[secao]) ? bruto[secao] : {}) };
+  if (estado.perfil.foto && !/^data:image\/(png|jpeg|webp);base64,/.test(estado.perfil.foto))
+    estado.perfil.foto = "";
+  estado.perfil.nickname = String(estado.perfil.nickname ?? "").slice(0, 30);
+  if (!["auto", "branco", "preto"].includes(estado.configuracoes.tema))
+    estado.configuracoes.tema = "preto";
+  if (!["normal", "grande", "extra"].includes(estado.configuracoes.tamanhoFonte))
+    estado.configuracoes.tamanhoFonte = "normal";
+  if (!["auto", "reduzido"].includes(estado.configuracoes.movimento))
+    estado.configuracoes.movimento = "auto";
+  estado.configuracoes.horasEstudoDia =
+    Math.min(8, Math.max(1, Number(estado.configuracoes.horasEstudoDia) || 2));
+  estado.discursivaEmAndamento =
+    estado.discursivaEmAndamento?.temaId && typeof estado.discursivaEmAndamento.texto === "string"
+      ? estado.discursivaEmAndamento : null;
   return estado;
 }

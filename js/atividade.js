@@ -5,7 +5,10 @@
 // linguagem roda no navegador. No fim, o Caco avalia o nível no tópico a
 // partir do desempenho e sugere a confiança, sempre mostrando o porquê.
 
-import { objetivasAutorais } from "./banco-tce.js?v=20261212bk";
+import { objetivasAutorais } from "./banco-tce.js?v=20261212bm";
+import { objetivasAutoraisExtra } from "./banco-tce-extra.js?v=20261212bm";
+import { objetivasAutoraisExtra2 } from "./banco-tce-extra2.js?v=20261212bm";
+import { objetivasConceitos } from "./banco-conceitos.js?v=20261212bm";
 
 const normalizar = (s) => String(s ?? "").toLowerCase()
   .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -237,10 +240,21 @@ export function gerarAtividade(topico, exercicios, desafios, todosTopicos = []) 
   }
   // Objetivas no fim, com índices novos (não mexem no progresso salvo
   // das questões escritas/código, que mantêm os índices 0..3).
-  // No TCE entram as questões AUTORAIS de conteúdo (banco-tce.js, padrão
-  // FCC); nos outros blocos, as geradas de revisão do mapa da aula.
+  // No TCE entram questões AUTORAIS de conteúdo (banco-tce + extra,
+  // padrão FCC); nos outros blocos, objetivas de conceito.
+  // TCE: 2 do banco principal + 1 do extra + 1 do extra2 (rodízio
+  // determinístico por tópico; o restante alimenta o simulado de 70). Base e
+  // Faculdade: objetivas de conceito (definição/exemplo), não de índice;
+  // as geradas de mapa ficam só como reserva se faltar definição.
+  const extra = topico.bloco === "tce" ? objetivasAutoraisExtra(topico) : [];
+  const extra2 = topico.bloco === "tce" ? objetivasAutoraisExtra2(topico) : [];
   const objetivas = topico.bloco === "tce"
-    ? objetivasAutorais(topico) : gerarObjetivas(topico, todosTopicos);
+    ? [...objetivasAutorais(topico),
+       ...(extra.length ? [extra[hashTexto(topico.id) % extra.length]] : []),
+       ...(extra2.length ? [extra2[hashTexto(`${topico.id}#2`) % extra2.length]] : [])]
+    : (objetivasConceitos(topico, todosTopicos, 2).length
+        ? objetivasConceitos(topico, todosTopicos, 2)
+        : gerarObjetivas(topico, todosTopicos));
   for (const objetiva of objetivas)
     questoes.push({ ...objetiva, indice: questoes.length,
       exercicio: { texto: objetiva.enunciado, gabarito: objetiva.gabarito } });

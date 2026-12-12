@@ -8,8 +8,8 @@
 // intervalo pela facilidade; fácil multiplica mais e sobe a facilidade.
 // Datas no fuso LOCAL: à noite no Brasil o "dia" não vira antes da
 // meia-noite (toISOString é UTC e virava às 21h).
-import { DEFINICOES_BASE } from "./definicoes-base.js?v=20261212bk";
-import { DEFINICOES_FACULDADE_TCE } from "./definicoes-faculdade-tce.js?v=20261212bk";
+import { DEFINICOES_BASE } from "./definicoes-base.js?v=20261212bm";
+import { DEFINICOES_FACULDADE_TCE } from "./definicoes-faculdade-tce.js?v=20261212bm";
 
 export const LIMITE_NOVOS_DIA = 10;
 
