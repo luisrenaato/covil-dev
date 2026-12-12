@@ -77,6 +77,26 @@ function perfil() {
   return estado.perfil;
 }
 const nickname = () => (perfil().nickname || "").trim();
+/* Configurações: tema do site (preto/branco) e Doom (HUD + iluminação).
+   Ficam no estado salvo (local e sincronizado) e aplicam na hora. */
+function configuracoes() {
+  estado.configuracoes ??= {};
+  const c = estado.configuracoes;
+  if (c.tema !== "branco") c.tema = "preto";
+  if (c.doomHud !== "oculto") c.doomHud = "completo";
+  c.doomBrilho = Math.min(140, Math.max(60, Number(c.doomBrilho) || 100));
+  return c;
+}
+function aplicarConfiguracoes() {
+  const c = configuracoes();
+  document.documentElement.dataset.tema = c.tema;
+  document.documentElement.dataset.doomHud = c.doomHud;
+  document.documentElement.style.setProperty("--doom-brilho", String(c.doomBrilho / 100));
+  document.querySelector('meta[name="theme-color"]')
+    ?.setAttribute("content", c.tema === "branco" ? "#f7f3ee" : "#000000");
+  $("doom-overlay")?.classList.toggle("doom-sem-hud", c.doomHud === "oculto");
+}
+aplicarConfiguracoes();
 // Rosto do personagem: foto enviada > personagem escolhido.
 function rostoHtml(classe = "") {
   const pf = perfil();
@@ -224,6 +244,7 @@ function pedirTelaCheia(el) {
   try { return Promise.resolve(pedir.call(el)); } catch (e) { return Promise.reject(e); }
 }
 function abrirDoom() {
+  aplicarConfiguracoes();
   const overlay = $("doom-overlay");
   overlay.hidden = false;
   // Tela cheia DIRETO no clique; se o overlay recusar, tenta a pagina toda
@@ -270,10 +291,33 @@ async function iniciarDoom() {
 }
 async function fecharDoom() {
   sairTelaCheia();
+  if (document.pointerLockElement) document.exitPointerLock?.();
   $("doom-overlay").hidden = true;
   if (doomIniciando) { try { await doomIniciando; } catch {} }
-  if (doomProps) { try { await doomProps.stop(); } catch {} doomProps = null; }
+  if (doomProps) {
+    // stop() pendurado nao pode travar o fechamento: no maximo 1,5s.
+    try { await Promise.race([doomProps.stop(),
+      new Promise((r) => setTimeout(r, 1500))]); } catch {}
+    doomProps = null;
+  }
   $("doom-player").innerHTML = "";
+}
+/* Depois do Esc (saiu da tela cheia): o Doom CONTINUA rodando na janela.
+   Sem isto o canvas voltava com tamanho de fullscreen e sem foco, e o
+   jogo parecia travado (tecla nenhuma chegava nele). */
+function recuperarDoomAposTelaCheia() {
+  const overlay = $("doom-overlay");
+  if (!overlay || overlay.hidden) return;
+  overlay.classList.remove("tela-cheia-falsa");
+  const recuperar = () => {
+    window.dispatchEvent(new Event("resize"));
+    const canvas = $("doom-player").querySelector("canvas");
+    if (canvas) { canvas.tabIndex = -1; canvas.focus?.({ preventScroll: true }); }
+    if (doomProps) $("doom-status").textContent =
+      "Saiu da tela cheia e o Doom continua rodando aqui. Clica no jogo pra jogar, Tela cheia pra voltar, Sair pra fechar. F1 abre o menu do Doom.";
+  };
+  requestAnimationFrame(() => requestAnimationFrame(recuperar));
+  setTimeout(recuperar, 350);
 }
 $("doom-fechar")?.addEventListener("click", fecharDoom);
 /* Teclas do Doom: Esc NAO vai pro jogo (ele so sai da tela cheia, pelo
@@ -295,8 +339,14 @@ function teclasDoom(e) {
   if (e.key === "Escape" || e.code === "Escape") {
     // Engole o Esc: nunca chega ao emulador (nada de menu do Doom).
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-    // So sai da tela cheia; fora dela, nao faz nada (Sair fecha o jogo).
-    if (e.type === "keydown" && (document.fullscreenElement || document.webkitFullscreenElement || document.querySelector(".jogo-overlay.tela-cheia-falsa"))) sairTelaCheia();
+    // Fullscreen NATIVO: quem sai e o navegador (Esc reservado). Chamar
+    // exitFullscreen aqui disputava com ele e o player voltava travado
+    // (sem foco e com o tamanho velho) — a recuperacao fica no
+    // fullscreenchange. So a tela cheia falsa (mobile) sai daqui.
+    if (e.type === "keydown" && document.querySelector(".jogo-overlay.tela-cheia-falsa")) {
+      sairTelaCheia();
+      recuperarDoomAposTelaCheia();
+    }
   } else if (e.key === "F1" || e.code === "F1") {
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
     if (e.type === "keydown" && !e.repeat) enviarEscAoDoom("keydown");
@@ -327,12 +377,22 @@ async function alternarTelaCheia(id) {
 }
 document.querySelectorAll("[data-tela-cheia]").forEach((b) =>
   b.addEventListener("click", () => alternarTelaCheia(b.dataset.telaCheia)));
-document.addEventListener("fullscreenchange", () => {
+function aoMudarTelaCheia() {
   document.querySelectorAll("[data-tela-cheia]").forEach((b) => {
     const ativo = document.fullscreenElement?.id === b.dataset.telaCheia || $(b.dataset.telaCheia)?.classList.contains("tela-cheia-falsa");
     b.textContent = ativo ? "Sair da tela cheia (Esc)" : "⛶ Tela cheia";
     b.setAttribute("aria-pressed", String(Boolean(ativo)));
   });
+  // Esc saiu do fullscreen com o Doom aberto: destrava foco e tamanho.
+  if (!document.fullscreenElement && !document.webkitFullscreenElement)
+    recuperarDoomAposTelaCheia();
+}
+document.addEventListener("fullscreenchange", aoMudarTelaCheia);
+document.addEventListener("webkitfullscreenchange", aoMudarTelaCheia);
+// Clicar no jogo devolve o teclado pra ele (sem isso, parecia travado).
+$("doom-player")?.addEventListener("pointerdown", () => {
+  const canvas = $("doom-player").querySelector("canvas");
+  if (canvas) { canvas.tabIndex = -1; canvas.focus?.({ preventScroll: true }); }
 });
 
 /* ---------- lobby de áreas -> página da área -> página da aula ---------- */
@@ -1135,7 +1195,7 @@ function ligarConta() {
         definirSessaoAtiva(true);
         contaMensagem = "Entrou. Sincronizando seu progresso…";
         const sincronizado = await sincronizarEstado(estado).catch(() => null);
-        if (sincronizado) { estado = sincronizado; renderTudo(); }
+        if (sincronizado) { estado = sincronizado; aplicarConfiguracoes(); renderTudo(); }
         contaMensagem = "Entrou e sincronizou. Bom estudo, " + (nickname() || "Slayer") + ".";
       }
     } catch (erro) {
@@ -1145,6 +1205,26 @@ function ligarConta() {
   });
 }
 
+function ligarConfiguracoes() {
+  ligarRecompensa($("perfil")); // botao Testar no Doom
+  document.querySelectorAll("[data-config-tema]").forEach((b) =>
+    b.addEventListener("click", () => {
+      configuracoes().tema = b.dataset.configTema;
+      salvar(); aplicarConfiguracoes(); renderPerfil();
+    }));
+  document.querySelectorAll("[data-config-hud]").forEach((b) =>
+    b.addEventListener("click", () => {
+      configuracoes().doomHud = b.dataset.configHud;
+      salvar(); aplicarConfiguracoes(); renderPerfil();
+    }));
+  $("config-doom-brilho")?.addEventListener("input", (e) => {
+    configuracoes().doomBrilho = Number(e.target.value);
+    aplicarConfiguracoes();
+    const valor = $("config-brilho-valor");
+    if (valor) valor.textContent = `${e.target.value}%`;
+  });
+  $("config-doom-brilho")?.addEventListener("change", () => salvar());
+}
 let perfilAba = "perfil"; // "perfil" | "conquistas" | "configuracoes" | "sair": cada aba só o seu conteúdo
 function renderPerfil() {
   const s = estatisticas(topicos, estado, DESAFIOS, mapaExercicios);
@@ -1153,16 +1233,45 @@ function renderPerfil() {
   const conquistasFeitas = CONQUISTAS.filter(([, , teste]) => teste(s)).length;
   if (perfilAba === "configuracoes" || perfilAba === "sair") {
     const sair = perfilAba === "sair";
+    const cfg = configuracoes();
     $("perfil").innerHTML = `
     <div class="mc-painel">
       <h2 class="titulo-tela">${sair ? "Sair" : "Configurações"}</h2>
+      ${sair ? "" : `
+      <section class="config-bloco" aria-label="Aparência">
+        <h3>Aparência</h3>
+        <p class="meta">Tema do site, aplicado na hora e salvo neste aparelho.</p>
+        <div class="controles" role="group" aria-label="Tema do site">
+          <button class="secundario ${cfg.tema === "preto" ? "selecionada" : ""}" type="button" data-config-tema="preto" aria-pressed="${cfg.tema === "preto"}">⬛ Preto</button>
+          <button class="secundario ${cfg.tema === "branco" ? "selecionada" : ""}" type="button" data-config-tema="branco" aria-pressed="${cfg.tema === "branco"}">⬜ Branco</button>
+        </div>
+      </section>
+      <section class="config-bloco" aria-label="Doom">
+        <h3>Doom</h3>
+        <p class="meta">HUD é a barra de vida/munição embaixo do jogo. Iluminação é o brilho da tela do jogo.</p>
+        <div class="controles" role="group" aria-label="HUD do Doom">
+          <button class="secundario ${cfg.doomHud === "completo" ? "selecionada" : ""}" type="button" data-config-hud="completo" aria-pressed="${cfg.doomHud === "completo"}">HUD completo</button>
+          <button class="secundario ${cfg.doomHud === "oculto" ? "selecionada" : ""}" type="button" data-config-hud="oculto" aria-pressed="${cfg.doomHud === "oculto"}">Sem HUD</button>
+        </div>
+        <label class="config-brilho">Iluminação do Doom: <b id="config-brilho-valor">${cfg.doomBrilho}%</b>
+          <input id="config-doom-brilho" type="range" min="60" max="140" step="5" value="${cfg.doomBrilho}" aria-label="Iluminação do Doom">
+        </label>
+        <div class="controles"><button class="btn-jogo" type="button" data-doom>▶ Testar no Doom</button></div>
+      </section>`}
       ${sair && !conta?.logado
         ? `<p class="meta">Você não está logado em nenhuma conta — seu progresso fica salvo neste aparelho.</p>
            <div class="controles"><button class="secundario" id="btn-ir-config" type="button">Ir para Configurações</button></div>`
         : contaHtml()}
-      ${sair ? "" : `<div class="controles"><button class="link-botao" id="btn-cookies-config" type="button">Cookies e privacidade</button></div>`}
+      ${sair ? "" : `<div class="controles"><button class="link-botao" id="btn-cookies-config" type="button">Cookies e privacidade</button></div>
+      <section class="config-bloco creditos" aria-label="Créditos">
+        <h3>Créditos</h3>
+        <p class="meta"><b>Covil Dev</b> — criado por <b>Luis Renato Silva Fernandes</b>. O Caco é desenho original dele, no traço e na hachura dele.</p>
+        <p class="meta">Doom: episódio shareware (1993, v1.9) da id Software, liberado para redistribuição como shareware, rodando via js-dos/DOSBox no navegador. Não é o jogo comercial completo e não tem afiliação com a id Software.</p>
+        <p class="meta">Estudo primeiro: trilha, exercícios, flashcards e prática gratuitos, com o Doom só como recompensa no fim.</p>
+      </section>`}
     </div>`;
     ligarConta();
+    ligarConfiguracoes();
     $("btn-cookies-config")?.addEventListener("click", () => mostrarBannerCookies(true));
     $("btn-ir-config")?.addEventListener("click", () => navegar("configuracoes"));
     return;
@@ -1764,6 +1873,7 @@ async function atualizarConta() {
     const sincronizado = await sincronizarEstado(estado).catch(() => null);
     if (sincronizado) {
       estado = sincronizado;
+      aplicarConfiguracoes();
       renderTudo(); aplicarAvatar();
       if (!$("perfil").hidden) renderPerfil();
     }

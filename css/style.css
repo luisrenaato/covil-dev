@@ -832,3 +832,63 @@ body[data-tela]:not([data-tela="inicio"]) footer{display:none!important}
  text-align:center;overflow:visible}
 .home .marca .wm-covil{color:#f2e7e4}
 .home .marca .wm-dev{color:var(--claro)}
+
+/* ===== Esc Doom / perfil sem Caco gigante / scrollbar tijolinho /
+   Configuracoes: tema branco-preto, creditos, HUD+iluminacao do Doom ===== */
+/* Perfil, fim (recompensa): badge "jogando como" pequeno, nunca gigante.
+   Causa: .rosto-wrap>img{width:100%} sem pai com tamanho = tamanho natural. */
+.jogador-badge .rosto-wrap{width:40px;height:40px;flex:0 0 40px;display:inline-block}
+.jogador-badge .rosto-wrap>img,.recompensa-jogos .jogador-foto{width:40px!important;height:40px!important;max-width:40px;max-height:40px;object-fit:contain;display:block}
+.recompensa-jogos img{max-width:100%}
+.mc-retrato .rosto-wrap>img{width:100%;height:auto}
+/* Scrollbar tijolinho (barra da direita e paineis internos) */
+html{scrollbar-width:auto;scrollbar-color:#5c1220 #120709}
+::-webkit-scrollbar{width:16px;height:16px}
+::-webkit-scrollbar-track{background-color:#120709;background-image:url("../assets/tijolo-pixel.svg");background-size:48px 32px;image-rendering:pixelated;border-left:2px solid #000}
+::-webkit-scrollbar-thumb{background-color:#421f24;background-image:url("../assets/tijolo-pixel.svg");background-size:64px 43px;image-rendering:pixelated;border:3px solid #000;box-shadow:inset 0 0 0 1px #7a2a34}
+::-webkit-scrollbar-thumb:hover{background-color:#5c1220;box-shadow:inset 0 0 0 1px var(--claro)}
+::-webkit-scrollbar-corner{background:#120709}
+/* Configuracoes */
+.config-bloco{border:3px solid #000;box-shadow:3px 3px 0 rgba(0,0,0,.8);background:var(--painel);padding:16px;margin:14px 0}
+.config-bloco h3{font-family:var(--pixel);font-size:.78rem;line-height:1.6;margin:0 0 8px}
+.config-brilho{display:block;margin:12px 0}
+.config-brilho input[type="range"]{width:100%;accent-color:var(--vermelho);padding:0}
+.creditos p{line-height:1.55}
+/* Doom: iluminacao (brilho) e HUD pelas Configuracoes */
+#doom-player canvas{filter:brightness(var(--doom-brilho,1))}
+.doom-overlay.doom-sem-hud #doom-player canvas,
+html[data-doom-hud="oculto"] #doom-player canvas{clip-path:inset(0 0 16% 0);transform:translateZ(0)}
+/* Tema branco: site claro de verdade (Doom e codigo continuam escuros) */
+html[data-tema="branco"]{--preto:#ffffff;--fundo:#f7f3ee;--painel:#ffffff;--painel2:#f3e9e2;
+ --texto:#1c1114;--muted:#6b4a4a;--linha:#d8c4bc;--claro:#c12736;--vinho:#7d1626}
+html[data-tema="branco"] body{background-color:var(--fundo);background-image:none;color:var(--texto)}
+html[data-tema="branco"] .menu-lateral,html[data-tema="branco"] .hero,html[data-tema="branco"] .bloco,
+html[data-tema="branco"] .cartao-area,html[data-tema="branco"] .linha-topico,html[data-tema="branco"] .desafio,
+html[data-tema="branco"] .cartao-link,html[data-tema="branco"] .questao,html[data-tema="branco"] .card-flash,
+html[data-tema="branco"] .perfil-cabeca,html[data-tema="branco"] .conquista,html[data-tema="branco"] .topo,
+html[data-tema="branco"] .recompensa-jogos,html[data-tema="branco"] .painel-caco,html[data-tema="branco"] .banner-cookies,
+html[data-tema="branco"] footer,html[data-tema="branco"] .config-bloco,html[data-tema="branco"] .stat{
+ background-image:none;background-color:var(--painel);color:var(--texto)}
+html[data-tema="branco"] .menu-item{color:var(--muted)}
+html[data-tema="branco"] .menu-item:hover{color:var(--texto);background:#f3e9e2}
+html[data-tema="branco"] .menu-item.ativa{color:#fff;background:var(--vinho)}
+html[data-tema="branco"] .home .marca .wm-covil,html[data-tema="branco"] .hero h2 .wm-covil,
+html[data-tema="branco"] .wm-covil{color:#1c1114}
+html[data-tema="branco"] .home .marca .wm-dev,html[data-tema="branco"] .hero h2 .wm-dev{color:var(--claro)}
+html[data-tema="branco"] input,html[data-tema="branco"] select,html[data-tema="branco"] textarea{
+ background:#fff;color:var(--texto);border-color:var(--linha)}
+html[data-tema="branco"] textarea.codigo,html[data-tema="branco"] textarea.terminal-codigo{
+ background:#07090a;color:#d7e8c8}
+html[data-tema="branco"] .secundario,html[data-tema="branco"] .btn-perfil,html[data-tema="branco"] .btn-som,
+html[data-tema="branco"] .abas button,html[data-tema="branco"] .hotbar button{
+ background:#fff;color:var(--texto);border-color:var(--linha)}
+html[data-tema="branco"] .secundario.selecionada,html[data-tema="branco"] .abas button.ativa{
+ background:var(--vinho);color:#fff;border-color:#000}
+html[data-tema="branco"] .no,html[data-tema="branco"] .chip{background:#f3e9e2;color:var(--texto)}
+html[data-tema="branco"] .no.feito{background:var(--vinho);color:#fff}
+html[data-tema="branco"] .bloco.ativo{box-shadow:inset 0 0 0 999px rgba(184,31,45,.08),3px 3px 0 rgba(0,0,0,.8)}
+html[data-tema="branco"] .msg.caco{background:#f3e9e2;color:var(--texto)}
+html[data-tema="branco"] #carregando{background-color:#f7f3ee;background-image:none}
+html[data-tema="branco"]{scrollbar-color:#b81f2d #e9ddd4}
+html[data-tema="branco"] ::-webkit-scrollbar-track{background-color:#e9ddd4}
+html[data-tema="branco"] .msg.voce{color:#fff}

@@ -26,6 +26,8 @@ const padrao = {
   avatar: { cor: "#b81f2d", acessorio: "" }, // cor do covil + acessório (legado)
   // Personagem do perfil: aparece no HUD e na recompensa/Doom.
   perfil: { nickname: "", personagem: "feliz", cor: "#b81f2d", acessorio: "", foto: "" },
+  // Configurações do app: tema branco/preto + HUD e iluminação do Doom.
+  configuracoes: { tema: "preto", doomHud: "completo", doomBrilho: 100 },
 };
 
 /* ---------- sinal de sincronização para a UI ---------- */
