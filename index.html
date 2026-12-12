@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Press+Start+2P&family=Teko:wght@500;600;700&family=VT323&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261212k">
+<link rel="stylesheet" href="css/style.css?v=20261212m">
 </head>
 <body>
 <div id="carregando" role="status" aria-live="polite">
@@ -116,13 +116,14 @@
 </section>
 
 <!-- ===== Caco, agente do covil ===== -->
-<button class="btn-caco" id="btn-caco" aria-label="Abrir o Caco" aria-expanded="false">
-  <img src="assets/caco.png" alt="">
+<button class="btn-caco" id="btn-caco" aria-label="Abrir o Caco (arraste para mover)" title="Arraste para mover" aria-expanded="false">
+  <img src="assets/caco.png" alt="" draggable="false">
 </button>
 <section class="painel-caco" id="painel-caco" hidden aria-label="Caco, agente de estudos">
   <div class="caco-cabeca">
     <img src="assets/caco.png" alt="">
     <div><b>Caco</b><small>acompanha seu desempenho e tira dúvidas</small></div>
+    <button class="caco-fechar" id="caco-fechar" type="button" aria-label="Fechar o chat">✕</button>
   </div>
   <div class="caco-abas">
     <button data-caco-aba="chat" class="ativa">Chat</button>
@@ -138,7 +139,7 @@
     </div>
     <form class="caco-enviar" id="caco-form">
       <input id="caco-entrada" type="text" placeholder="Pergunta pro Caco…" aria-label="Pergunta pro Caco" autocomplete="off">
-      <button class="primario" type="submit">Enviar</button>
+      <button class="caco-enviar-btn" type="submit" aria-label="Enviar">↑</button>
     </form>
   </div>
 </section>
@@ -178,6 +179,6 @@
     <p class="meta">Teclado: WASD/setas anda e vira · espaço atira · toque nos botões no celular</p>
   </div>
 </section>
-<script type="module" src="js/app.js?v=20261212k"></script>
+<script type="module" src="js/app.js?v=20261212m"></script>
 </body>
 </html>

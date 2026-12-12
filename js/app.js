@@ -1,14 +1,15 @@
 // Covil Dev — app principal: tópicos, flashcards e prática.
 // Sem framework, sem build: abre com qualquer servidor estático.
-import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212k";
-import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange, definirSessaoAtiva } from "./estado.js?v=20261212k";
-import { consentimentoCookies, definirConsentimentoCookies, verificarConta, cadastrar, entrar, sair } from "./conta.js?v=20261212k";
-import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212k";
-import { gerarCards, filaDoDia, avaliar } from "./flashcards.js?v=20261212k";
-import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212k";
-import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212k";
-import { gerarAtividade, corrigirResposta, avaliarNivel } from "./atividade.js?v=20261212k";
-import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212k";
+import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212m";
+import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange, definirSessaoAtiva } from "./estado.js?v=20261212m";
+import { consentimentoCookies, definirConsentimentoCookies, verificarConta, cadastrar, entrar, sair } from "./conta.js?v=20261212m";
+import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212m";
+import { gerarCards, filaDoDia, avaliar } from "./flashcards.js?v=20261212m";
+import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212m";
+import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212m";
+import { gerarAtividade, corrigirResposta, avaliarNivel } from "./atividade.js?v=20261212m";
+import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212m";
+import { limitarBolinha, grudarBorda, posicaoPainel } from "./caco-posicao.js?v=20261212m";
 
 let estado = carregarEstado();
 let mapaExercicios = {};
@@ -1138,12 +1139,137 @@ async function enviarAoCaco(pergunta) {
   salvar(); renderCaco();
 }
 
-$("btn-caco").addEventListener("click", () => {
-  const abrir = $("painel-caco").hidden;
-  $("painel-caco").hidden = !abrir;
-  $("btn-caco").setAttribute("aria-expanded", String(abrir));
-  if (abrir) renderCaco();
+/* Bolinha arrastável (estilo AssistiveTouch) + painel ancorado nela.
+   Arrasta com mouse ou dedo; ao soltar gruda na borda mais próxima e
+   a posição fica salva. Toque/clique curto abre e fecha o chat. */
+const CHAVE_POS_CACO = "covil-caco-posicao";
+const btnCaco = $("btn-caco");
+const painelCaco = $("painel-caco");
+let posCaco = null; // {x, y, lado}
+
+function tamanhoBolinha() { return btnCaco.offsetWidth || 56; }
+
+function aplicarPosCaco(animar = false) {
+  if (!posCaco) return;
+  btnCaco.classList.toggle("grudando", animar);
+  btnCaco.style.left = `${posCaco.x}px`;
+  btnCaco.style.top = `${posCaco.y}px`;
+  btnCaco.style.right = "auto";
+  btnCaco.style.bottom = "auto";
+  if (!painelCaco.hidden) posicionarPainelCaco();
+}
+
+function posicionarPainelCaco() {
+  if (!posCaco) return;
+  const p = posicaoPainel(
+    { x: posCaco.x, y: posCaco.y, tam: tamanhoBolinha() },
+    { largura: 360, alturaMax: 520 },
+    window.innerWidth, window.innerHeight);
+  painelCaco.style.left = `${p.left}px`;
+  painelCaco.style.top = `${p.top}px`;
+  painelCaco.style.right = "auto";
+  painelCaco.style.bottom = "auto";
+  painelCaco.style.width = `${p.largura}px`;
+  painelCaco.style.height = `${p.altura}px`;
+  painelCaco.style.maxHeight = `${p.altura}px`;
+  painelCaco.dataset.lado = p.lado;
+  painelCaco.dataset.vertical = p.vertical;
+}
+
+function salvarPosCaco() {
+  try {
+    localStorage.setItem(CHAVE_POS_CACO, JSON.stringify({
+      lado: posCaco.lado,
+      yRatio: window.innerHeight ? posCaco.y / window.innerHeight : 0.8,
+    }));
+  } catch { /* sem storage, segue sem salvar */ }
+}
+
+function restaurarPosCaco() {
+  const tam = tamanhoBolinha();
+  let salvo = null;
+  try { salvo = JSON.parse(localStorage.getItem(CHAVE_POS_CACO) || "null"); } catch { salvo = null; }
+  if (salvo && (salvo.lado === "esquerda" || salvo.lado === "direita")) {
+    const x = salvo.lado === "esquerda" ? 10 : window.innerWidth - tam - 10;
+    const y = (Number(salvo.yRatio) || 0.8) * window.innerHeight;
+    posCaco = { ...limitarBolinha(x, y, window.innerWidth, window.innerHeight, tam), lado: salvo.lado };
+  } else {
+    // Padrão: direita, acima do HUD.
+    posCaco = { ...limitarBolinha(window.innerWidth - tam - 12,
+      window.innerHeight - tam - 104, window.innerWidth, window.innerHeight, tam), lado: "direita" };
+  }
+  aplicarPosCaco();
+}
+
+function alternarPainelCaco(abrir) {
+  painelCaco.hidden = !abrir;
+  btnCaco.setAttribute("aria-expanded", String(abrir));
+  btnCaco.classList.toggle("aberto", abrir);
+  if (abrir) { posicionarPainelCaco(); renderCaco(); }
+}
+
+let arrastoCaco = null;
+let suprimirCliqueCaco = false;
+btnCaco.addEventListener("pointerdown", (e) => {
+  arrastoCaco = {
+    id: e.pointerId, inicioX: e.clientX, inicioY: e.clientY,
+    origemX: posCaco.x, origemY: posCaco.y, moveu: false,
+  };
+  btnCaco.setPointerCapture?.(e.pointerId);
 });
+btnCaco.addEventListener("pointermove", (e) => {
+  if (!arrastoCaco || e.pointerId !== arrastoCaco.id) return;
+  const dx = e.clientX - arrastoCaco.inicioX;
+  const dy = e.clientY - arrastoCaco.inicioY;
+  if (!arrastoCaco.moveu && Math.hypot(dx, dy) < 7) return;
+  arrastoCaco.moveu = true;
+  btnCaco.classList.add("arrastando");
+  posCaco = { ...limitarBolinha(arrastoCaco.origemX + dx, arrastoCaco.origemY + dy,
+    window.innerWidth, window.innerHeight, tamanhoBolinha()), lado: posCaco.lado };
+  aplicarPosCaco();
+});
+function fimArrastoCaco(e) {
+  if (!arrastoCaco || e.pointerId !== arrastoCaco.id) return;
+  const moveu = arrastoCaco.moveu;
+  arrastoCaco = null;
+  btnCaco.classList.remove("arrastando");
+  if (moveu) {
+    suprimirCliqueCaco = true;
+    posCaco = grudarBorda(posCaco.x, posCaco.y,
+      window.innerWidth, window.innerHeight, tamanhoBolinha());
+    aplicarPosCaco(true);
+    salvarPosCaco();
+  }
+}
+btnCaco.addEventListener("pointerup", fimArrastoCaco);
+btnCaco.addEventListener("pointercancel", fimArrastoCaco);
+btnCaco.addEventListener("click", () => {
+  if (suprimirCliqueCaco) { suprimirCliqueCaco = false; return; }
+  alternarPainelCaco(painelCaco.hidden);
+});
+btnCaco.addEventListener("keydown", (e) => {
+  const passo = e.shiftKey ? 48 : 16;
+  const delta = { ArrowLeft: [-passo, 0], ArrowRight: [passo, 0],
+    ArrowUp: [0, -passo], ArrowDown: [0, passo] }[e.key];
+  if (!delta) return;
+  e.preventDefault();
+  posCaco = grudarBorda(posCaco.x + delta[0], posCaco.y + delta[1],
+    window.innerWidth, window.innerHeight, tamanhoBolinha());
+  aplicarPosCaco(true);
+  salvarPosCaco();
+});
+$("caco-fechar").addEventListener("click", () => alternarPainelCaco(false));
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !painelCaco.hidden) alternarPainelCaco(false);
+});
+window.addEventListener("resize", () => {
+  if (!posCaco) return;
+  const tam = tamanhoBolinha();
+  const x = posCaco.lado === "esquerda" ? 10 : window.innerWidth - tam - 10;
+  posCaco = { ...limitarBolinha(x, posCaco.y, window.innerWidth, window.innerHeight, tam), lado: posCaco.lado };
+  aplicarPosCaco();
+});
+restaurarPosCaco();
 document.querySelectorAll("[data-caco-aba]").forEach((b) =>
   b.addEventListener("click", () => { cacoAba = b.dataset.cacoAba; renderCaco(); }));
 document.querySelectorAll("[data-pergunta]").forEach((b) =>
