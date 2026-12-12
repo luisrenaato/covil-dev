@@ -574,3 +574,23 @@ footer{padding:14px 16px 8px;font-size:.95rem}
 .avatar-cor{width:40px;height:40px}
 .avatar-opcoes button{min-height:40px}
 @media (max-width:560px){.hud-arms{display:none}.bloco b{font-size:.52rem}}
+
+/* ===== Recompensa no fim + tela cheia + Caco do HUD (correção Luis) ===== */
+.recompensa-jogos{margin:18px 0 6px;padding-top:12px;border-top:2px solid var(--borda)}
+.recompensa-jogos h3{margin:0 0 4px}
+.recompensa-jogos .meta{margin:0 0 10px}
+.recompensa-jogos .jogos-linha{margin:0}
+.jogo-overlay:fullscreen{padding:0;background:#000}
+.jogo-overlay:fullscreen .jogo-caixa{width:100%;height:100%;max-height:none;border:none;
+  display:flex;flex-direction:column}
+.jogo-overlay:fullscreen #freedoom-frame{flex:1;height:auto;min-height:0}
+.jogo-overlay:fullscreen #doom-player{flex:1;min-height:0}
+.jogo-overlay:fullscreen #jogo-canvas{flex:1;min-height:0;object-fit:contain}
+.hud{align-items:stretch}
+.hud-cel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;overflow:visible}
+.hud-face{flex:0 0 58px;padding:2px 2px 3px}
+.hud-face-wrap{position:relative;display:block;width:34px;height:34px;flex:none}
+.hud-face-wrap img{width:34px;height:34px;object-fit:contain;display:block;margin:0;image-rendering:pixelated}
+.hud-acessorio{position:absolute;top:-7px;right:-9px;font-size:.95rem;line-height:1;font-style:normal;pointer-events:none}
+.hud-face small{line-height:1.15;white-space:nowrap}
+@media (max-width:560px){.hud-face{flex-basis:52px}.hud-face-wrap,.hud-face-wrap img{width:30px;height:30px}}
