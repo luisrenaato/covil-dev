@@ -26,18 +26,33 @@ A trilha é dividida em três blocos separados, cada um com seu progresso própr
 - Acompanhamento de progresso, status, confiança de 0 a 10 e notas livres por tópico.
 - Lobby limpo: continuar estudando discreto, blocos e as opções de área compactas, com o progresso de cada área. Clicar numa área redireciona para a página só daquela área, com o título em cima e as aulas embaixo em lista organizada. Mapa em trilha, fase, dias de estudo, XP, ofensiva e conquistas ficam dentro do Perfil.
 - Página da aula ao clicar numa aula: título em cima e conteúdo em coluna organizada, vídeo-aula, depois livro/material de consulta e documentação, depois a atividade respondida dentro do app (correção e feedback imediatos, código manual com testes quando o tópico pede, avaliação do Caco sugerindo a confiança com o porquê) e por fim confiança, status e notas. Dá pra ir pra próxima aula ou voltar pra área e pro lobby.
-- Interface do DOOM clássico, enxuta: lobby só com o essencial, ambientes pixelados por área, barra inferior discreta com Progresso, Confiança, Flashcards hoje e Desafios, e prática de código gamificada, com execução visualizada passo a passo e testes como inimigos da fase.
+- Interface de ensino com pegada Doom/Terraria pixel: preto e vinho limpos, fonte pixelada nos títulos, tijolinho só como molde nas bordas (interior limpo), seleção estilo Minecraft com som de clique (dá pra silenciar), ícones laterais desenhados (castelinho, livro, `</>`, cartas, troféu e o Caco) e prática de código gamificada, com execução visualizada passo a passo e testes como inimigos da fase.
 - Concluir uma área desbloqueia uma mini-fase temática do assunto (fila FIFO, pilha LIFO, lógica, busca, ordenação, strings): mini raycasting em canvas, touch e teclado, tudo original, como treino. Perfil mostra fases já feitas e avatar customizável (cor e acessório).
-- **Doom direto no app:** botão "JOGAR DOOM" no lobby, no Perfil e na área concluída abre o episódio shareware original (1993, v1.9, redistribuível) rodando dentro do próprio app via js-dos/DOSBox, sem site intermediário.
+- **Doom direto no app:** como recompensa no fim do Perfil (e na área concluída), o botão "Jogar Doom" abre o episódio shareware original (1993, v1.9, redistribuível) em tela cheia dentro do próprio app via js-dos/DOSBox, sem site intermediário. Esc sai da tela cheia.
 - **Conta opcional por e-mail:** sem conta, tudo fica só no seu aparelho. Com conta no backend próprio, progresso e personagem sincronizam entre celular e computador, com senha protegida por scrypt, sessão em cookie HttpOnly e dados criptografados no servidor (AES-256-GCM). No GitHub Pages, que é só página estática, login não funciona — a interface avisa sem fingir.
-- **Seu personagem:** no Perfil você escolhe nickname, personagem de jogo (Caco, Slayer, Imp, Cacodemon, Esqueleto) ou foto de perfil, cor e acessório. Ele aparece no HUD e na recompensa do Doom, conectado ao seu progresso.
+- **Seu personagem:** no Perfil você escolhe nickname, a carinha do Caco (feliz, dormindo, pensando, comemorando, cansado ou de boné/óculos/fone), acessório desenhado (coroa, chapéu de mago, capacete e outros, no mesmo traço) ou foto de perfil, e a cor. Ele aparece no HUD, no agente e na recompensa do Doom, conectado ao seu progresso.
 - **Cookies sem pegadinha:** um único cookie, o essencial de sessão, só se você entrar na conta. Banner claro pra aceitar ou recusar; recusar mantém o uso local sem login. Sem rastreamento, sem anúncio.
 - Segurança levada a sério sem promessa mágica: veja [SECURITY.md](SECURITY.md).
-- O Caco, mascote e agente do covil: chat que acompanha seu desempenho real, recomenda o próximo passo, monta o plano do dia, aponta onde você está travado, te testa com exercício e tira dúvidas da trilha, mais a aba Desempenho com estatísticas por bloco e área, evolução e pontos fracos.
+- O Caco, mascote e agente do covil: só a carinha flutuante, arrastável, que muda de expressão conforme a conversa (pensando, feliz, comemorando, cansado, dormindo). O chat é um painel pequeno e arredondado estilo Copilot, que dá pra arrastar, minimizar e redimensionar; ele acompanha seu desempenho real, recomenda o próximo passo, monta o plano do dia, aponta onde você está travado, te testa com exercício e tira dúvidas da trilha, mais a aba Desempenho com estatísticas por bloco e área, evolução e pontos fracos.
+
+## 👹 As carinhas do Caco
+
+O Caco é desenho original do Luis, no traço e na hachura dele — nada de emoji e nada pixelado nele. As expressões aparecem inteiras, sem corte, no agente, no Perfil, nas conquistas e nas telas de estudo:
+
+<p align="center">
+  <img src="assets/caras/feliz.png" alt="Caco feliz" width="110">
+  <img src="assets/caras/dormindo.png" alt="Caco dormindo" width="110">
+  <img src="assets/caras/pensando.png" alt="Caco pensando" width="110">
+  <img src="assets/caras/comemorando.png" alt="Caco comemorando" width="110">
+  <img src="assets/caras/cansado.png" alt="Caco cansado" width="110">
+  <img src="assets/caras/acessorios.png" alt="Caco de boné, óculos e fone" width="110">
+</p>
+
+Feliz, dormindo, pensando, comemorando, cansado e de boné/óculos/fone. No Perfil dá pra escolher a sua carinha e o acessório; o agente troca de expressão sozinho conforme a pergunta e o seu desempenho.
 
 ## 🖼️ Como o app é por dentro
 
-Lobby enxuto: blocos, continuar de onde parou, Doom direto e as áreas, sem excesso de informação.
+Início enxuto: COVIL DEV lado a lado, o Caco desenhado, continuar de onde parou, atalhos e as áreas, sem excesso de informação. Tijolinho só no molde das bordas, interior limpo preto/vinho.
 
 ![Lobby do Covil Dev](assets/tela-lobby.png)
 
@@ -114,7 +129,7 @@ O app declara `manifest.webmanifest` e os ícones do Caco (`assets/icone-180.png
 
 - `index.html` — página única do app: lobby de áreas, página da área, página da aula, abas Flashcards e Prática, Perfil e o painel do Caco.
 - `manifest.webmanifest` — nome, cores e ícones para instalar como aplicativo.
-- `css/style.css` — estética Doom com intuito dev: preto, vinho sangue, chanfros estilo HUD, nós octogonais e grade de circuito, mobile-first.
+- `css/style.css` — ensino primeiro, pegada Doom/Terraria pixel: preto e vinho limpos, fonte pixelada nos títulos, tijolinho só como molde, seleção estilo Minecraft e chat arredondado estilo Copilot, mobile-first.
 - `js/app.js` — interface: lobby de áreas, página da área, página da aula em coluna, perfil com mapa/dias e painel do Caco.
 - `js/atividade.js` — atividade dentro do app: correção imediata e avaliação de nível/confiança pelo Caco.
 - `js/dados.js` — carrega os 151 tópicos de `data/*.json`.
@@ -124,7 +139,10 @@ O app declara `manifest.webmanifest` e os ícones do Caco (`assets/icone-180.png
 - `js/flashcards.js` — baralhos e repetição espaçada estilo Anki.
 - `js/pratica.js` — 41 desafios de código: JavaScript e Python executando com testes, Java com gabarito e autocorreção honesta.
 - `js/caco.js` — estatísticas de desempenho e o agente Caco, local ou via IA do backend.
-- `assets/caco.png` — o Caco, Cacodemon cartunesco desenhado à mão, só a carinha com fundo transparente, arte original do projeto.
+- `assets/caco.png` — o Caco, Cacodemon cartunesco desenhado à mão pelo Luis, só a carinha com fundo transparente, arte original do projeto.
+- `assets/caras/` — as expressões inteiras do Caco no mesmo traço (feliz, dormindo, pensando, comemorando, cansado, acessórios), usadas no agente, no Perfil e nas telas.
+- `assets/tijolo-pixel.svg` — tijolinho pixel usado só como molde nas bordas de menus e cartões.
+- `js/sons.js` — sons sintetizados no navegador (seleção estilo Minecraft, acerto, erro, conclusão), com botão de silenciar.
 - `assets/icone-*.png` — ícones do app gerados do Caco sobre preto.
 - `assets/tela-*.png` — mockups fiéis da interface usados neste README.
 - `assets/doom-shareware.jsdos` — bundle do Doom shareware jogável direto no app.

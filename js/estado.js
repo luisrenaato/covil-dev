@@ -25,7 +25,7 @@ const padrao = {
   cacoMensagens: [],// conversa com o Caco: {autor: "eu"|"caco", texto}
   avatar: { cor: "#b81f2d", acessorio: "" }, // cor do covil + acessório (legado)
   // Personagem do perfil: aparece no HUD e na recompensa/Doom.
-  perfil: { nickname: "", personagem: "caco", cor: "#b81f2d", acessorio: "", foto: "" },
+  perfil: { nickname: "", personagem: "feliz", cor: "#b81f2d", acessorio: "", foto: "" },
 };
 
 /* ---------- sinal de sincronização para a UI ---------- */

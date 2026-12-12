@@ -1,16 +1,16 @@
 // Covil Dev — app principal: tópicos, flashcards e prática.
 // Sem framework, sem build: abre com qualquer servidor estático.
-import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212x";
-import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange, definirSessaoAtiva } from "./estado.js?v=20261212x";
-import { consentimentoCookies, definirConsentimentoCookies, verificarConta, cadastrar, entrar, sair } from "./conta.js?v=20261212x";
-import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212x";
-import { gerarCards, filaDoDia, avaliar } from "./flashcards.js?v=20261212x";
-import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212x";
-import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212x";
-import { gerarAtividade, corrigirResposta, avaliarNivel } from "./atividade.js?v=20261212x";
-import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212x";
-import { limitarBolinha, grudarBorda, posicaoPainel } from "./caco-posicao.js?v=20261212x";
-import { tocarSom, alternarSom, somAtivo } from "./sons.js?v=20261212x";
+import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212y";
+import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange, definirSessaoAtiva } from "./estado.js?v=20261212y";
+import { consentimentoCookies, definirConsentimentoCookies, verificarConta, cadastrar, entrar, sair } from "./conta.js?v=20261212y";
+import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212y";
+import { gerarCards, filaDoDia, avaliar } from "./flashcards.js?v=20261212y";
+import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212y";
+import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212y";
+import { gerarAtividade, corrigirResposta, avaliarNivel } from "./atividade.js?v=20261212y";
+import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212y";
+import { limitarBolinha, grudarBorda, posicaoPainel } from "./caco-posicao.js?v=20261212y";
+import { tocarSom, alternarSom, somAtivo } from "./sons.js?v=20261212y";
 
 let estado = carregarEstado();
 let mapaExercicios = {};
@@ -41,16 +41,29 @@ function registrarAtividade() {
 /* ---------- perfil de personagem + conta opcional ---------- */
 // Personagens de jogo selecionáveis (só no Perfil; refletem no HUD e no Doom).
 const PERSONAGENS = {
-  caco: { nome: "Caco", img: "assets/caco.png?v=20261212x" },
-  feliz: { nome: "Feliz", img: "assets/caras/feliz.png?v=20261212x" },
-  pensando: { nome: "Pensando", img: "assets/caras/pensando.png?v=20261212x" },
-  comemorando: { nome: "Comemorando", img: "assets/caras/comemorando.png?v=20261212x" },
-  cansado: { nome: "Cansado", img: "assets/caras/cansado.png?v=20261212x" },
-  dormindo: { nome: "Dormindo", img: "assets/caras/dormindo.png?v=20261212x" },
-  acessorios: { nome: "Boné, óculos e fone", img: "assets/caras/acessorios.png?v=20261212x" },
+  feliz: { nome: "Feliz", img: "assets/caras/feliz.png?v=20261212y" },
+  pensando: { nome: "Pensando", img: "assets/caras/pensando.png?v=20261212y" },
+  comemorando: { nome: "Comemorando", img: "assets/caras/comemorando.png?v=20261212y" },
+  cansado: { nome: "Cansado", img: "assets/caras/cansado.png?v=20261212y" },
+  dormindo: { nome: "Dormindo", img: "assets/caras/dormindo.png?v=20261212y" },
+  acessorios: { nome: "Boné, óculos e fone", img: "assets/caras/acessorios.png?v=20261212y" },
 };
+// Acessorios desenhados (traco/hachura, sem emoji), sobrepostos a carinha.
+const ACESSORIOS = {
+  "": { nome: "Nenhum", svg: "" },
+  bone: { nome: "Boné", svg: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 34 Q50 8 78 34 L86 40 Q50 30 14 40 Z" fill="#20242c" stroke="#000" stroke-width="3"/><path d="M30 30 L42 18 M44 26 L54 15 M60 27 L70 18" stroke="#f2e7e4" stroke-width="1.6"/></svg>` },
+  oculos: { nome: "Óculos", svg: `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="34" cy="46" r="14" fill="rgba(242,231,228,.14)" stroke="#111" stroke-width="4"/><circle cx="68" cy="46" r="14" fill="rgba(242,231,228,.14)" stroke="#111" stroke-width="4"/><path d="M48 44 Q51 40 54 44 M20 42 L8 36 M82 42 L94 36" stroke="#111" stroke-width="4" fill="none"/></svg>` },
+  fone: { nome: "Fone", svg: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M18 58 Q16 18 50 14 Q84 18 82 58" fill="none" stroke="#16181e" stroke-width="7"/><rect x="8" y="52" width="18" height="30" rx="7" fill="#23262e" stroke="#000" stroke-width="3"/><rect x="74" y="52" width="18" height="30" rx="7" fill="#23262e" stroke="#000" stroke-width="3"/><path d="M13 58 L21 58 M13 66 L21 66 M79 58 L87 58 M79 66 L87 66" stroke="#c9a9a4" stroke-width="1.6"/></svg>` },
+  coroa: { nome: "Coroa", svg: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M24 34 L30 12 L44 28 L52 8 L62 28 L76 12 L80 34 Q52 42 24 34Z" fill="#c99a2e" stroke="#000" stroke-width="3"/><path d="M32 30 L72 30" stroke="#7a5a12" stroke-width="2"/><circle cx="52" cy="30" r="3.4" fill="#b81f2d"/></svg>` },
+  chapeu: { nome: "Chapéu de bruxo", svg: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 Q58 22 66 36 L88 42 Q50 52 12 42 L36 34 Q44 18 50 4Z" fill="#2a1a3a" stroke="#000" stroke-width="3"/><path d="M38 34 Q52 40 66 36" stroke="#8a5aa0" stroke-width="4" fill="none"/><path d="M48 16 l2 5 5 1 -4 3 1 5 -4-3 -4 3 1-5 -4-3 5-1Z" fill="#f2c14e"/></svg>` },
+};
+const acessorioSvg = (id) => ACESSORIOS[id]?.svg ?? "";
+function personagemAtual() {
+  const pf = perfil();
+  return PERSONAGENS[pf.personagem] ?? PERSONAGENS.feliz;
+}
 function perfil() {
-  estado.perfil ??= { nickname: "", personagem: "caco",
+  estado.perfil ??= { nickname: "", personagem: "feliz",
     cor: estado.avatar?.cor ?? "#b81f2d",
     acessorio: estado.avatar?.acessorio ?? "", foto: "" };
   return estado.perfil;
@@ -59,9 +72,10 @@ const nickname = () => (perfil().nickname || "").trim();
 // Rosto do personagem: foto enviada > personagem escolhido.
 function rostoHtml(classe = "") {
   const pf = perfil();
-  if (pf.foto) return `<img class="${classe}" src="${escapar(pf.foto)}" alt="Foto de perfil">`;
-  const personagem = PERSONAGENS[pf.personagem] ?? PERSONAGENS.caco;
-  return `<img class="${classe}" src="${personagem.img}" alt="${personagem.nome}">`;
+  const img = pf.foto
+    ? `<img class="${classe}" src="${escapar(pf.foto)}" alt="Foto de perfil">`
+    : `<img class="${classe}" src="${personagemAtual().img}" alt="${personagemAtual().nome}">`;
+  return `<span class="rosto-wrap">${img}<span class="acessorio-slot" aria-hidden="true">${acessorioSvg(pf.acessorio)}</span></span>`;
 }
 function jogadorBadgeHtml() {
   const nome = nickname() || "Visitante do covil";
@@ -73,7 +87,7 @@ let contaMensagem = "";
 let modoConta = "entrar"; // "entrar" | "cadastrar"
 
 function vazio(mensagem) {
-  return `<div class="vazio"><img src="assets/caras/dormindo.png?v=20261212x" alt="Caco dormindo">
+  return `<div class="vazio"><img src="assets/caras/dormindo.png?v=20261212y" alt="Caco dormindo">
     <p>${mensagem}</p></div>`;
 }
 
@@ -120,7 +134,9 @@ function renderProgresso() {
   $("blocos").innerHTML = BLOCOS.map((b) => {
     const p = progresso(topicos.filter((t) => t.bloco === b.id));
     const [nome, desc] = jornadas[b.id] ?? [b.nome, ""];
+    const caraBloco = { base: "pensando", faculdade: "acessorios", tce: "comemorando" }[b.id] ?? "feliz";
     return `<button class="bloco jornada ${b.id === blocoAtivo ? "ativo" : ""}" data-bloco="${b.id}" aria-pressed="${b.id === blocoAtivo}">
+      <img class="cara-bloco" src="assets/caras/${caraBloco}.png?v=20261212y" alt="">
       <b>${nome}</b><small>${desc}</small>
       <span class="jornada-rodape"><span class="barra"><i style="width:${p.pct}%"></i></span><em>${p.pct}%</em><span aria-hidden="true">→</span></span>
       <small class="jornada-contagem">${p.pct}% concluído · ${p.feitos}/${p.total} aulas</small></button>`;
@@ -304,6 +320,7 @@ function renderLobby() {
     const proxima = grupo.itens.find((t) => !estado.topicos[t.id]?.feito);
     return `<button class="cartao-area ${temaArea(grupo.area)}" style="--i:${i}" data-area="${escapar(grupo.area)}" data-bloco="${grupo.bloco}">
       <span class="no ${p.feitos === p.total ? "feito" : ""}">${p.feitos === p.total ? "✓" : i + 1}</span>
+      <img class="cara-area" src="assets/caras/${["pensando","feliz","acessorios","comemorando","cansado","dormindo"][i % 6]}.png?v=20261212y" alt="">
       <span class="linha-texto"><b>${escapar(grupo.area)}</b>
         <small>${p.feitos}/${p.total} aulas${proxima ? "" : " · concluída ✓"}</small>
         <span class="barra"><i style="width:${p.pct}%"></i></span></span>
@@ -474,7 +491,7 @@ function renderTopicoAberto() {
       <h3>Atividade</h3>
       <p class="meta">Responde aqui dentro do app, uma questão de cada vez. O Caco corrige na hora e, no fim, avalia seu nível neste tópico.</p>
       ${questoes.length ? questoes.map((q) => questaoHtml(q, s)).join("")
-        : `<div class="carregando-caco"><img src="assets/caco.png?v=20261212x" alt="Caco"><p>Carregando a atividade<span class="pontinhos"></span></p></div>`}
+        : `<div class="carregando-caco"><img src="assets/caco.png?v=20261212y" alt="Caco"><p>Carregando a atividade<span class="pontinhos"></span></p></div>`}
       <div id="avaliacao-caco">${avaliacao ? avaliacaoHtml(avaliacao, s) : ""}</div>
     </section>
 
@@ -513,7 +530,7 @@ function renderTopicoAberto() {
     renderTopicoAberto();
     const caixa = $("aula-concluida");
     caixa.innerHTML = `<div class="avaliacao-caco">
-      <img src="assets/caras/comemorando.png?v=20261212x" alt="Caco comemorando">
+      <img src="assets/caras/comemorando.png?v=20261212y" alt="Caco comemorando">
       <div><b>Aula concluída.</b>
       <p>${proxima ? `Próxima da trilha: <b>${escapar(proxima.titulo)}</b> (${escapar(proxima.area)}).` : "Era a última da trilha. Agora é revisar e praticar."}</p>
       <div class="controles">
@@ -614,7 +631,7 @@ function ligarQuestao(q, s) {
 
 function avaliacaoHtml(av, s) {
   return `<div class="avaliacao-caco">
-    <img src="assets/caras/${av.media >= 55 ? "feliz" : "pensando"}.png?v=20261212x" alt="Caco">
+    <img src="assets/caras/${av.media >= 55 ? "feliz" : "pensando"}.png?v=20261212y" alt="Caco">
     <div><b>Avaliação do Caco</b>
     <p>${escapar(av.porque)}</p>
     <p class="meta">Sugestão: confiança ${av.sugerida}/10 · status ${escapar(av.statusSugerido)} · sua confiança atual: ${s.confianca}/10</p>
@@ -817,13 +834,13 @@ function abrirDesafio(id) {
       : rodarTestes(d, $("editor").value);
     // Testes como inimigos da fase: caem um a um; o que falha mostra onde quebrou.
     const arena = $("arena");
-    arena.innerHTML = `<p class="arena-titulo">INIMIGOS DA FASE — ${resultados.length} testes</p><div class="inimigos">${resultados.map((r,i)=>`<span class="inimigo" data-inimigo="${i}"><img src="assets/caras/cansado.png?v=20261212x" alt=""><small>${i+1}</small></span>`).join("")}</div><div id="arena-log"></div>`;
+    arena.innerHTML = `<p class="arena-titulo">INIMIGOS DA FASE — ${resultados.length} testes</p><div class="inimigos">${resultados.map((r,i)=>`<span class="inimigo" data-inimigo="${i}"><img src="assets/caras/cansado.png?v=20261212y" alt=""><small>${i+1}</small></span>`).join("")}</div><div id="arena-log"></div>`;
     const reduzido = matchMedia("(prefers-reduced-motion: reduce)").matches;
     for (let i = 0; i < resultados.length; i++) {
       if (!reduzido) await new Promise((r) => setTimeout(r, 420));
       const el = arena.querySelector(`[data-inimigo="${i}"]`);
       el.classList.add(resultados[i].ok ? "derrotado" : "vivo");
-      el.querySelector("img").src = resultados[i].ok ? "assets/caras/comemorando.png?v=20261212x" : "assets/caras/cansado.png?v=20261212x";
+      el.querySelector("img").src = resultados[i].ok ? "assets/caras/comemorando.png?v=20261212y" : "assets/caras/cansado.png?v=20261212y";
       tocarSom(resultados[i].ok ? "acerto" : "erro");
       $("arena-log").innerHTML += `<div class="teste ${resultados[i].ok ? "ok" : "erro"}">${resultados[i].ok ? "Inimigo derrotado" : "Ele sobreviveu — quebrou aqui"}: ${escapar(resultados[i].detalhe)}</div>`;
     }
@@ -931,9 +948,13 @@ function aplicarAvatar() {
   document.documentElement.style.setProperty("--avatar-cor", cor);
   // HUD: foto/personagem + acessório + nickname (ou nível, sem nickname)
   const foto = $("hud-foto"), emoji = $("hud-personagem");
-  const personagem = PERSONAGENS[pf.personagem] ?? PERSONAGENS.caco;
+  const personagem = personagemAtual();
   if (foto) { foto.src = pf.foto || personagem.img; foto.hidden = false;
     foto.style.filter = `drop-shadow(0 0 6px ${cor})`; }
+  for (const id of ["hud-acessorio", "agente-acessorio", "cabeca-acessorio"]) {
+    const slot = $(id); if (slot) slot.innerHTML = acessorioSvg(pf.acessorio);
+  }
+  const hero = $("hero-caco"); if (hero && !pf.foto) hero.src = personagem.img;
   if (emoji) emoji.hidden = true;
   // Personagem conectado: badges do Doom/mini-fase e recompensa
   document.querySelectorAll("[data-jogador-badge]").forEach((el) => {
@@ -1114,7 +1135,10 @@ function renderPerfil() {
         <p class="meta">Cor do covil</p>
         <div class="avatar-opcoes">${["#b81f2d","#7d8c3a","#c97a26","#8a5aa0","#3a7d8c","#e8dcc8"].map((c)=>
           `<button type="button" class="avatar-cor ${(perfil().cor ?? "#b81f2d") === c ? "selecionada" : ""}" data-avatar-cor="${c}" style="background:${c}" aria-label="Cor ${c}" aria-pressed="${(perfil().cor ?? "#b81f2d") === c}"></button>`).join("")}</div>
-        <p class="meta">Sua cara aparece no HUD e na recompensa do Doom, conectada ao seu progresso.</p>
+        <p class="meta">Acessório desenhado por cima da carinha</p>
+        <div class="avatar-opcoes">${Object.entries(ACESSORIOS).map(([id, ac]) =>
+          `<button type="button" class="secundario acessorio-opcao ${(perfil().acessorio ?? "") === id ? "selecionada" : ""}" data-avatar-acessorio="${id}" aria-pressed="${(perfil().acessorio ?? "") === id}"><span class="acessorio-previa">${ac.svg || "—"}</span> ${ac.nome}</button>`).join("")}</div>
+        <p class="meta">Sua carinha e acessório aparecem no HUD, no agente e na recompensa do Doom, conectados ao seu progresso.</p>
       </div>
     </div>
     <h3>Fases já feitas</h3>
@@ -1128,9 +1152,9 @@ function renderPerfil() {
     <h3>Dias de estudo</h3>
     <p class="meta">Ofensiva de ${s.ofensiva} dia(s) · ${s.diasAtivos} dias ativos no app</p>
     <div class="evolucao">${s.ultimos7Dias.map((d) => `<span title="${d.data}: ${d.acoes} ações"><i style="height:${Math.max(8, Math.min(100, d.acoes * 20))}%"></i><small>${d.rotulo}</small></span>`).join("")}</div>
-    <h3 id="conquistas-titulo">Suas Conquistas</h3><div class="conquistas">${CONQUISTAS.map(([nome, desc, teste]) => `
+    <h3 id="conquistas-titulo">Suas Conquistas</h3><div class="conquistas">${CONQUISTAS.map(([nome, desc, teste], i) => `
       <div class="conquista ${teste(s) ? "desbloqueada" : ""}">
-        <img src="assets/caras/${teste(s) ? "comemorando" : "dormindo"}.png?v=20261212x" alt="">
+        <img src="assets/caras/${teste(s) ? ["comemorando","feliz","acessorios"][i % 3] : ["dormindo","cansado","pensando"][i % 3]}.png?v=20261212y" alt="">
         <b>${nome}</b><small>${desc}</small>
       </div>`).join("")}</div>`;
   ligarPerfil();
@@ -1185,16 +1209,19 @@ function renderDesempenho() {
 
 /* Caras do agente (desenho do Luis): mudam conforme a conversa. */
 const CARAS_CACO = {
-  normal: ["assets/caco.png?v=20261212x", "acompanha seu desempenho e tira dúvidas"],
-  pensando: ["assets/caras/pensando.png?v=20261212x", "pensando na sua pergunta…"],
-  feliz: ["assets/caras/feliz.png?v=20261212x", "de boa, bora estudar"],
-  comemorando: ["assets/caras/comemorando.png?v=20261212x", "mandou bem!"],
-  cansado: ["assets/caras/cansado.png?v=20261212x", "calma, um passo de cada vez"],
-  dormindo: ["assets/caras/dormindo.png?v=20261212x", "cochilando… toca pra acordar"],
+  normal: ["assets/caco.png?v=20261212y", "acompanha seu desempenho e tira dúvidas"],
+  pensando: ["assets/caras/pensando.png?v=20261212y", "pensando na sua pergunta…"],
+  feliz: ["assets/caras/feliz.png?v=20261212y", "de boa, bora estudar"],
+  comemorando: ["assets/caras/comemorando.png?v=20261212y", "mandou bem!"],
+  cansado: ["assets/caras/cansado.png?v=20261212y", "calma, um passo de cada vez"],
+  dormindo: ["assets/caras/dormindo.png?v=20261212y", "cochilando… toca pra acordar"],
 };
 let timerCochiloCaco = null;
 function mudarCaraCaco(cara) {
-  const [img, rotulo] = CARAS_CACO[cara] ?? CARAS_CACO.normal;
+  const escolhida = personagemAtual();
+  const [img, rotulo] = cara === "normal"
+    ? [escolhida.img, `sua carinha: ${escolhida.nome}`]
+    : (CARAS_CACO[cara] ?? [escolhida.img, escolhida.nome]);
   for (const id of ["caco-agente-img", "caco-cabeca-img"]) {
     const el = $(id); if (el) el.src = img;
   }
@@ -1257,21 +1284,57 @@ function aplicarPosCaco(animar = false) {
   if (!painelCaco.hidden) posicionarPainelCaco();
 }
 
+/* Painel mexivel: arrasta pelo cabecalho, redimensiona pelo canto,
+   minimiza pra barrinha do cabecalho; posicao/tamanho ficam salvos. */
+const CHAVE_PAINEL_CACO = "covil-caco-painel";
+let painelLivre = null; // {x,y,largura,altura,minimizado} quando o usuario mexeu
+try { painelLivre = JSON.parse(localStorage.getItem(CHAVE_PAINEL_CACO) || "null"); } catch { painelLivre = null; }
+function salvarPainelCaco() {
+  try { localStorage.setItem(CHAVE_PAINEL_CACO, JSON.stringify(painelLivre)); } catch { /* sem storage */ }
+}
+function limitarPainel(x, y, largura, altura) {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  largura = Math.min(Math.max(largura, 260), vw - 16);
+  altura = Math.min(Math.max(altura, 240), vh - 16);
+  return { largura, altura,
+    x: Math.min(Math.max(x, 8), Math.max(8, vw - largura - 8)),
+    y: Math.min(Math.max(y, 8), Math.max(8, vh - 64)) };
+}
 function posicionarPainelCaco() {
   if (!posCaco) return;
-  const p = posicaoPainel(
-    { x: posCaco.x, y: posCaco.y, tam: tamanhoBolinha() },
-    { largura: 360, alturaMax: 520 },
-    window.innerWidth, window.innerHeight);
-  painelCaco.style.left = `${p.left}px`;
-  painelCaco.style.top = `${p.top}px`;
+  let caixa;
+  if (painelLivre) {
+    caixa = limitarPainel(painelLivre.x, painelLivre.y, painelLivre.largura, painelLivre.altura);
+    painelLivre = { ...painelLivre, ...caixa };
+  } else {
+    const p = posicaoPainel(
+      { x: posCaco.x, y: posCaco.y, tam: tamanhoBolinha() },
+      { largura: 360, alturaMax: 520 },
+      window.innerWidth, window.innerHeight);
+    caixa = { x: p.left, y: p.top, largura: p.largura, altura: p.altura };
+    painelCaco.dataset.lado = p.lado;
+    painelCaco.dataset.vertical = p.vertical;
+  }
+  painelCaco.style.left = `${caixa.x}px`;
+  painelCaco.style.top = `${caixa.y}px`;
   painelCaco.style.right = "auto";
   painelCaco.style.bottom = "auto";
-  painelCaco.style.width = `${p.largura}px`;
-  painelCaco.style.height = `${p.altura}px`;
-  painelCaco.style.maxHeight = `${p.altura}px`;
-  painelCaco.dataset.lado = p.lado;
-  painelCaco.dataset.vertical = p.vertical;
+  painelCaco.style.width = `${caixa.largura}px`;
+  const minimizado = Boolean(painelLivre?.minimizado);
+  painelCaco.classList.toggle("minimizado", minimizado);
+  painelCaco.style.height = minimizado ? "auto" : `${caixa.altura}px`;
+  painelCaco.style.maxHeight = minimizado ? "none" : `${caixa.altura}px`;
+  const btnMin = $("caco-minimizar");
+  if (btnMin) { btnMin.textContent = minimizado ? "▢" : "–";
+    btnMin.setAttribute("aria-expanded", String(!minimizado));
+    btnMin.setAttribute("aria-label", minimizado ? "Restaurar o chat" : "Minimizar o chat"); }
+}
+function alternarMinimizarCaco() {
+  const r = painelCaco.getBoundingClientRect();
+  painelLivre = { ...(painelLivre ?? {}), x: r.left, y: r.top,
+    largura: r.width, altura: painelLivre?.altura ?? Math.max(r.height, 360),
+    minimizado: !painelLivre?.minimizado };
+  salvarPainelCaco(); posicionarPainelCaco(); tocarSom("clique");
 }
 
 function salvarPosCaco() {
@@ -1301,10 +1364,12 @@ function restaurarPosCaco() {
 
 function alternarPainelCaco(abrir) {
   painelCaco.hidden = !abrir;
+  // Aberto, so o painel: a carinha flutuante some (nada solto fora da interface).
+  btnCaco.hidden = abrir;
   btnCaco.setAttribute("aria-expanded", String(abrir));
   btnCaco.classList.toggle("aberto", abrir);
   tocarSom(abrir ? "abrir" : "fechar");
-  if (abrir) { posicionarPainelCaco(); renderCaco(); mudarCaraCaco("feliz"); }
+  if (abrir) { posicionarPainelCaco(); renderCaco(); mudarCaraCaco("normal"); }
 }
 
 let arrastoCaco = null;
@@ -1358,6 +1423,50 @@ btnCaco.addEventListener("keydown", (e) => {
   salvarPosCaco();
 });
 $("caco-fechar").addEventListener("click", () => alternarPainelCaco(false));
+$("caco-minimizar")?.addEventListener("click", alternarMinimizarCaco);
+document.querySelector(".caco-cabeca")?.addEventListener("dblclick", (e) => {
+  if (!e.target.closest("button")) alternarMinimizarCaco();
+});
+/* Arrastar o painel pelo cabecalho (mouse e dedo). */
+let arrastoPainel = null;
+document.querySelector(".caco-cabeca")?.addEventListener("pointerdown", (e) => {
+  if (e.target.closest("button")) return;
+  const r = painelCaco.getBoundingClientRect();
+  arrastoPainel = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top,
+    largura: r.width, altura: painelLivre?.altura ?? Math.max(r.height, 360) };
+  e.currentTarget.setPointerCapture?.(e.pointerId);
+});
+document.querySelector(".caco-cabeca")?.addEventListener("pointermove", (e) => {
+  if (!arrastoPainel || e.pointerId !== arrastoPainel.id) return;
+  painelLivre = { ...(painelLivre ?? {}),
+    ...limitarPainel(e.clientX - arrastoPainel.dx, e.clientY - arrastoPainel.dy,
+      arrastoPainel.largura, arrastoPainel.altura),
+    minimizado: Boolean(painelLivre?.minimizado) };
+  posicionarPainelCaco();
+});
+for (const ev of ["pointerup", "pointercancel"])
+  document.querySelector(".caco-cabeca")?.addEventListener(ev, () => {
+    if (arrastoPainel) { arrastoPainel = null; salvarPainelCaco(); }
+  });
+/* Redimensionar pelo cantinho inferior direito. */
+let redimPainel = null;
+$("caco-redimensionar")?.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  const r = painelCaco.getBoundingClientRect();
+  redimPainel = { id: e.pointerId, x: r.left, y: r.top };
+  e.currentTarget.setPointerCapture?.(e.pointerId);
+});
+$("caco-redimensionar")?.addEventListener("pointermove", (e) => {
+  if (!redimPainel || e.pointerId !== redimPainel.id) return;
+  painelLivre = { ...(painelLivre ?? {}), minimizado: false,
+    ...limitarPainel(redimPainel.x, redimPainel.y,
+      e.clientX - redimPainel.x, e.clientY - redimPainel.y) };
+  posicionarPainelCaco();
+});
+for (const ev of ["pointerup", "pointercancel"])
+  $("caco-redimensionar")?.addEventListener(ev, () => {
+    if (redimPainel) { redimPainel = null; salvarPainelCaco(); }
+  });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !painelCaco.hidden) alternarPainelCaco(false);
 });
@@ -1536,11 +1645,11 @@ async function atualizarConta() {
 async function iniciar() {
   // Lobby limpo: ao abrir, aparecem de imediato as áreas do bloco Base.
   blocoAtivo = "base";
-  $("lista-areas").innerHTML = `<div class="carregando-caco"><img src="assets/caco.png?v=20261212x" alt="Caco"><p>Carregando o covil<span class="pontinhos"></span></p></div>`;
+  $("lista-areas").innerHTML = `<div class="carregando-caco"><img src="assets/caco.png?v=20261212y" alt="Caco"><p>Carregando o covil<span class="pontinhos"></span></p></div>`;
   try {
     topicos = await carregarTopicos();
   } catch (erro) {
-    $("lista-areas").innerHTML = `<div class="vazio"><img src="assets/caco.png?v=20261212x" alt="Caco">
+    $("lista-areas").innerHTML = `<div class="vazio"><img src="assets/caco.png?v=20261212y" alt="Caco">
       <p>Não consegui carregar os tópicos (${escapar(erro.message)}). Confere a conexão e tenta de novo.</p>
       <button class="primario" id="btn-retry-topicos">Tentar de novo</button></div>`;
     $("btn-retry-topicos").addEventListener("click", iniciar);
