@@ -1086,3 +1086,54 @@ body.doom-aberto .banner-cookies{display:none!important}
 }
 
 .doom-overlay:not(.doom-pronto) .doom-touch-dica{display:none}
+
+/* ===== Tema claro: desenhos com linha preta (contorno) =====
+   As carinhas/Caco/acessorios sao desenhos transparentes com partes
+   brancas (chifres, dentes, olho): no fundo branco elas somem, porque
+   nao tem linha preta separando do fundo. No tema claro cada desenho
+   ganha contorno preto seguindo a silhueta (drop-shadow nas 8 direcoes),
+   que nem o traco do desenho. Tema escuro nao muda nada. */
+html[data-tema="branco"]{
+ --contorno-desenho:
+  drop-shadow(1.5px 0 0 #120608) drop-shadow(-1.5px 0 0 #120608)
+  drop-shadow(0 1.5px 0 #120608) drop-shadow(0 -1.5px 0 #120608)
+  drop-shadow(1px 1px 0 #120608) drop-shadow(-1px 1px 0 #120608)
+  drop-shadow(1px -1px 0 #120608) drop-shadow(-1px -1px 0 #120608);
+ --contorno-desenho-grande:
+  drop-shadow(2.5px 0 0 #120608) drop-shadow(-2.5px 0 0 #120608)
+  drop-shadow(0 2.5px 0 #120608) drop-shadow(0 -2.5px 0 #120608)
+  drop-shadow(2px 2px 0 #120608) drop-shadow(-2px 2px 0 #120608)
+  drop-shadow(2px -2px 0 #120608) drop-shadow(-2px -2px 0 #120608);
+ --contorno-icone:
+  drop-shadow(1px 0 0 #120608) drop-shadow(-1px 0 0 #120608)
+  drop-shadow(0 1px 0 #120608) drop-shadow(0 -1px 0 #120608)}
+/* !important: o HUD poe brilho colorido inline (style.filter); no claro
+   quem manda e a linha preta. Foto enviada pelo usuario nao entra
+   (o seletor e so pros desenhos em assets/). */
+html[data-tema="branco"] img[src*="assets/caras/"],
+html[data-tema="branco"] img[src*="assets/acessorios/"],
+html[data-tema="branco"] img[src*="assets/caco.png"]{
+ filter:var(--contorno-desenho)!important}
+/* desenhos grandes: linha um pouco mais grossa, proporcional */
+html[data-tema="branco"] .hero-caco,
+html[data-tema="branco"] .perfil-retrato img,
+html[data-tema="branco"] .avatar-preview img,
+html[data-tema="branco"] .mc-retrato img,
+html[data-tema="branco"] .conquista img,
+html[data-tema="branco"] .avaliacao-caco img,
+html[data-tema="branco"] .carregando-caco img,
+html[data-tema="branco"] .vazio img,
+html[data-tema="branco"] .personagem-opcao img{
+ filter:var(--contorno-desenho-grande)!important}
+/* inimigo derrotado continua cinza, agora com contorno tambem */
+html[data-tema="branco"] .inimigo.derrotado img{
+ filter:var(--contorno-desenho) grayscale(1)!important}
+/* icones pixel do menu/hotbar/Estudos: contorno preto fino e seco
+   (substitui a sombrinha marrom suave que tinha no claro) */
+html[data-tema="branco"] .menu-item .icone-pixel,
+html[data-tema="branco"] .hotbar .icone-pixel,
+html[data-tema="branco"] .estudos-img{filter:var(--contorno-icone)}
+html[data-tema="branco"] .menu-item:hover .icone-pixel,
+html[data-tema="branco"] .menu-item.ativa .icone-pixel,
+html[data-tema="branco"] .hotbar button:hover .icone-pixel{
+ filter:var(--contorno-icone) brightness(1.18)}
