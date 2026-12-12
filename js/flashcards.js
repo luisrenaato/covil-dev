@@ -8,7 +8,18 @@
 // intervalo pela facilidade; fácil multiplica mais e sobe a facilidade.
 // Datas no fuso LOCAL: à noite no Brasil o "dia" não vira antes da
 // meia-noite (toISOString é UTC e virava às 21h).
+import { DEFINICOES_BASE } from "./definicoes-base.js?v=20261212bk";
+import { DEFINICOES_FACULDADE_TCE } from "./definicoes-faculdade-tce.js?v=20261212bk";
+
 export const LIMITE_NOVOS_DIA = 10;
+
+// Definições autorais por subtópico (chave em minúsculas): o verso do
+// card traz a definição curta + exemplo-modelo pra conferir de verdade,
+// não só critérios de autoavaliação.
+const DEFINICOES = { ...DEFINICOES_BASE, ...DEFINICOES_FACULDADE_TCE };
+export function definicaoDe(subtitulo) {
+  return DEFINICOES[String(subtitulo ?? "").trim().toLowerCase()] ?? null;
+}
 
 function dataLocalISO(data = new Date()) {
   const p = (n) => String(n).padStart(2, "0");
@@ -23,11 +34,16 @@ function subtopicos(t) {
     .filter((s) => s.length >= 3 && s.length <= 110);
 }
 
-// Verso atômico: só o subtópico cobrado + como conferir a própria
-// resposta. Sem fingir definição que os dados não têm: quem se avalia
-// é a pessoa, contra critérios claros.
+// Verso atômico: definição curta autoral do subtópico + exemplo-modelo
+// (definicoes-*.js) e, em seguida, como conferir a própria resposta.
+// Se algum subtópico futuro não tiver definição cadastrada, cai nos
+// critérios de conferência sem inventar definição.
 function versoAtomico(t, subtitulo) {
-  return `“${subtitulo}” — subtópico de ${t.titulo} (${t.area}).\n\n`
+  const definicao = definicaoDe(subtitulo);
+  const cabeca = definicao
+    ? `“${subtitulo}” — ${definicao}\n\n`
+    : `“${subtitulo}” — subtópico de ${t.titulo} (${t.area}).\n\n`;
+  return cabeca
     + "Confira sua resposta: 1) definiu com suas palavras, sem só repetir o nome? "
     + "2) deu um exemplo concreto? 3) citou um erro comum ou o contraste com o conceito vizinho?\n"
     + "Se faltou algum dos três, marca Difícil ou Errei — é isso que faz o card voltar na hora certa.";

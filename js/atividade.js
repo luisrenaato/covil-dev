@@ -5,6 +5,8 @@
 // linguagem roda no navegador. No fim, o Caco avalia o nível no tópico a
 // partir do desempenho e sugere a confiança, sempre mostrando o porquê.
 
+import { objetivasAutorais } from "./banco-tce.js?v=20261212bk";
+
 const normalizar = (s) => String(s ?? "").toLowerCase()
   .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
@@ -235,10 +237,33 @@ export function gerarAtividade(topico, exercicios, desafios, todosTopicos = []) 
   }
   // Objetivas no fim, com índices novos (não mexem no progresso salvo
   // das questões escritas/código, que mantêm os índices 0..3).
-  for (const objetiva of gerarObjetivas(topico, todosTopicos))
+  // No TCE entram as questões AUTORAIS de conteúdo (banco-tce.js, padrão
+  // FCC); nos outros blocos, as geradas de revisão do mapa da aula.
+  const objetivas = topico.bloco === "tce"
+    ? objetivasAutorais(topico) : gerarObjetivas(topico, todosTopicos);
+  for (const objetiva of objetivas)
     questoes.push({ ...objetiva, indice: questoes.length,
       exercicio: { texto: objetiva.enunciado, gabarito: objetiva.gabarito } });
   return questoes;
+}
+
+/* ---------- nota mínima para concluir ----------
+   Responder tudo errando não conclui: além de responder a atividade
+   inteira, a média das primeiras tentativas precisa atingir a nota
+   mínima. Sem isso, "Concluído" era só um clique e o progresso mentia. */
+export const NOTA_MINIMA_CONCLUSAO = 60;
+export function podeConcluir(notas, totalQuestoes = notas.length) {
+  const respondidas = notas.filter((n) => typeof n === "number");
+  const total = Math.max(respondidas.length, totalQuestoes || 0);
+  const media = respondidas.length
+    ? Math.round(respondidas.reduce((a, b) => a + b, 0) / respondidas.length) : 0;
+  if (total && respondidas.length < total)
+    return { ok: false, media, faltam: total - respondidas.length,
+      motivo: `responde a atividade inteira primeiro (faltam ${total - respondidas.length} questões)` };
+  if (total && media < NOTA_MINIMA_CONCLUSAO)
+    return { ok: false, media, faltam: 0,
+      motivo: `sua média foi ${media}/100 e concluir exige pelo menos ${NOTA_MINIMA_CONCLUSAO}/100 — revisa o material e refaz a atividade do zero` };
+  return { ok: true, media, faltam: 0, motivo: "" };
 }
 
 // O Caco avalia o nível no tópico pelo desempenho na atividade e sugere a
@@ -255,7 +280,7 @@ export function avaliarNivel(notas, confiancaAtual, totalQuestoes = notas.length
   const bruta = Math.max(0, Math.min(10, Math.round(media / 10)));
   const teto = completo ? 10 : Math.max(3, Math.round(3 + 5 * cobertura));
   const sugerida = Math.min(bruta, teto);
-  const statusSugerido = completo && sugerida >= 8 ? "Concluído"
+  const statusSugerido = completo && media >= NOTA_MINIMA_CONCLUSAO && sugerida >= 8 ? "Concluído"
     : sugerida >= 5 || (!completo && media >= 55) ? "Estudando" : "Revisar";
   const detalhe = respondidas.map((n, i) => `questão ${i + 1}: ${n}/100`).join(", ");
   const parcial = completo ? ""

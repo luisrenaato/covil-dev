@@ -1,13 +1,13 @@
 // Covil Dev — app principal: tópicos, flashcards e prática.
 // Sem framework, sem build: abre com qualquer servidor estático.
 import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212ai";
-import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange, definirSessaoAtiva, exportarEstado, importarEstado } from "./estado.js?v=20261212bj";
+import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange, definirSessaoAtiva, exportarEstado, importarEstado } from "./estado.js?v=20261212bk";
 import { consentimentoCookies, definirConsentimentoCookies, verificarConta, cadastrar, entrar, sair } from "./conta.js?v=20261212ai";
 import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212ai";
-import { gerarCards, filaDoDia, avaliar, cardsLiberados, LIMITE_NOVOS_DIA } from "./flashcards.js?v=20261212bj";
+import { gerarCards, filaDoDia, avaliar, cardsLiberados, LIMITE_NOVOS_DIA } from "./flashcards.js?v=20261212bk";
 import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212ai";
 import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212ai";
-import { gerarAtividade, corrigirResposta, corrigirObjetiva, avaliarNivel, registrarTentativa } from "./atividade.js?v=20261212bj";
+import { gerarAtividade, corrigirResposta, corrigirObjetiva, avaliarNivel, registrarTentativa, podeConcluir, NOTA_MINIMA_CONCLUSAO } from "./atividade.js?v=20261212bk";
 import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212ai";
 import { limitarBolinha, grudarBorda, posicaoPainel } from "./caco-posicao.js?v=20261212ai";
 import { tocarSom, alternarSom, somAtivo } from "./sons.js?v=20261212ai";
@@ -888,11 +888,19 @@ function renderTopicoAberto() {
   el.querySelector("#btn-proxima-palco")?.addEventListener("click", () => abrirTopico(proxima.id));
   el.querySelector("#btn-proxima-aula")?.addEventListener("click", () => abrirTopico(proxima.id));
   el.querySelector("#btn-concluir-aula").addEventListener("click", () => {
-    if (!s.feito && questoes.length && respondidas < questoes.length) {
+    const conclusao = podeConcluir(notas, questoes.length);
+    if (!s.feito && questoes.length && !conclusao.ok) {
       tocarSom("erro");
       $("aula-concluida").innerHTML = `<div class="avaliacao-caco"><div>
-        <b>Ainda não.</b><p>Responde as ${questoes.length} questões da atividade primeiro
-        (faltam ${questoes.length - respondidas}) — concluir sem praticar não fixa nada.</p></div></div>`;
+        <b>Ainda não.</b><p>Pra concluir, ${conclusao.motivo}.</p>
+        ${conclusao.faltam === 0 ? `<div class="controles"><button class="secundario" id="btn-refazer-atividade">Refazer a atividade do zero</button></div>
+        <p class="meta">Refazer apaga as notas desta aula e libera uma nova primeira tentativa — depois de revisar o material.</p>` : ""}
+        </div></div>`;
+      $("btn-refazer-atividade")?.addEventListener("click", () => {
+        s.atividade = {}; s.exercicios = {}; s.feito = false;
+        if (s.status === "Concluído") s.status = "Estudando";
+        salvar(); renderTopicoAberto(); renderProgresso();
+      });
       $("aula-concluida").scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
@@ -917,9 +925,10 @@ function renderTopicoAberto() {
     caixa.scrollIntoView({ behavior: "smooth", block: "center" });
   });
   el.querySelector(".feito").addEventListener("change", (e) => {
-    if (e.target.checked && questoes.length && respondidas < questoes.length) {
+    const conclusaoFeito = podeConcluir(notas, questoes.length);
+    if (e.target.checked && questoes.length && !conclusaoFeito.ok) {
       e.target.checked = false; tocarSom("erro");
-      $("aula-concluida").innerHTML = `<p class="meta">Responde a atividade inteira antes de marcar feito (faltam ${questoes.length - respondidas} questões).</p>`;
+      $("aula-concluida").innerHTML = `<p class="meta">Pra marcar feito, ${conclusaoFeito.motivo}.</p>`;
       return;
     }
     s.feito = e.target.checked;
@@ -928,16 +937,25 @@ function renderTopicoAberto() {
     registrarAtividade(); salvar(); renderTopicoAberto(); renderProgresso();
   });
   el.querySelector(".status").addEventListener("change", (e) => {
-    if (e.target.value === "Concluído" && questoes.length && respondidas < questoes.length) {
+    const conclusaoStatus = podeConcluir(notas, questoes.length);
+    if (e.target.value === "Concluído" && questoes.length && !conclusaoStatus.ok) {
       tocarSom("erro"); renderTopicoAberto();
-      $("aula-concluida").innerHTML = `<p class="meta">Pra concluir, responde a atividade inteira primeiro (faltam ${questoes.length - respondidas} questões).</p>`;
+      $("aula-concluida").innerHTML = `<p class="meta">Pra concluir, ${conclusaoStatus.motivo}.</p>`;
       return;
     }
     s.status = e.target.value; s.feito = s.status === "Concluído";
     salvar(); renderTopicoAberto(); renderProgresso();
   });
   el.querySelector(".confianca").addEventListener("input", (e) => {
-    s.confianca = Number(e.target.value);
+    let valor = Number(e.target.value);
+    // Confiança manual com teto pelo desempenho: sem atividade boa, não
+    // dá pra se declarar 10/10. Teto = sugerida do Caco + 2.
+    if (avaliacao && valor > avaliacao.sugerida + 2) {
+      valor = avaliacao.sugerida + 2;
+      e.target.value = valor;
+      $("aula-concluida").innerHTML = `<p class="meta">Confiança travada em ${valor}/10: seu desempenho na atividade sustenta ${avaliacao.sugerida}/10 (teto de +2). Melhora a média que o teto sobe.</p>`;
+    }
+    s.confianca = valor;
     el.querySelector(".conf-valor").textContent = s.confianca; salvar();
   });
   el.querySelector(".notas").addEventListener("input", (e) => { s.notas = e.target.value; salvar(); });
@@ -1066,8 +1084,8 @@ function ligarAvaliacao(av, s) {
     tocarSom("acerto");
     s.confianca = av.sugerida;
     // Atividade incompleta nunca conclui a aula, nem aceitando a sugestão.
-    s.status = !av.completo && av.statusSugerido === "Concluído" ? "Estudando" : av.statusSugerido;
-    s.feito = av.completo && s.status === "Concluído";
+    s.status = (!av.completo || av.media < NOTA_MINIMA_CONCLUSAO) && av.statusSugerido === "Concluído" ? "Estudando" : av.statusSugerido;
+    s.feito = av.completo && av.media >= NOTA_MINIMA_CONCLUSAO && s.status === "Concluído";
     s.avaliacaoCaco = { media: av.media, sugerida: av.sugerida, aceita: true, quando: new Date().toISOString() };
     registrarAtividade(); salvar(); renderTopicoAberto(); renderProgresso();
   });
