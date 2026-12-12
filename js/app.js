@@ -238,7 +238,7 @@ function abrirDoom() {
 }
 async function iniciarDoom() {
   const status = $("doom-status");
-  if (doomProps) { status.textContent = "Doom rodando. Bom jogo, Slayer. Esc sai da tela cheia."; return; }
+  if (doomProps) { status.textContent = "Doom rodando. Bom jogo, Slayer. F1 abre o menu do Doom; Esc só sai da tela cheia."; return; }
   if (doomIniciando) return doomIniciando; // clique duplo nao cria dois players/canvas
   doomIniciando = (async () => {
   status.textContent = "Carregando o Doom… (primeira vez baixa o emulador, uns segundos)";
@@ -260,7 +260,7 @@ async function iniciarDoom() {
       mouseCapture: false,
       onEvent: (evento) => {
         if (evento === "ci-ready") {
-          status.textContent = "Doom rodando. Bom jogo, Slayer. Esc sai da tela cheia; Sair fecha o jogo.";
+          status.textContent = "Doom rodando. Bom jogo, Slayer. F1 abre o menu do Doom; Esc só sai da tela cheia; Sair fecha o jogo.";
           $("doom-player").querySelector("canvas")?.focus?.();
         }
       },
@@ -280,11 +280,35 @@ async function fecharDoom() {
   $("doom-player").innerHTML = "";
 }
 $("doom-fechar")?.addEventListener("click", fecharDoom);
-document.addEventListener("keydown", (e) => {
-  // Em tela cheia o Esc e do navegador (sai dela e o jogo continua aberto);
-  // fora dela, Esc fecha o Doom.
-  if (e.key === "Escape" && !$("doom-overlay").hidden && !document.fullscreenElement) fecharDoom();
-});
+/* Teclas do Doom: Esc NAO vai pro jogo (ele so sai da tela cheia, pelo
+   navegador ou daqui); quem abre o menu do Doom e o F1, mapeado pra um
+   Esc sintetico entregue ao emulador. Captura no window, antes do js-dos. */
+let doomEscSintetico = false;
+function enviarEscAoDoom(tipo) {
+  const alvo = $("doom-player").querySelector("canvas") || $("doom-player");
+  const ev = new KeyboardEvent(tipo, {
+    key: "Escape", code: "Escape", bubbles: true, cancelable: true,
+  });
+  Object.defineProperty(ev, "keyCode", { get: () => 27 });
+  Object.defineProperty(ev, "which", { get: () => 27 });
+  doomEscSintetico = true;
+  try { alvo.dispatchEvent(ev); } finally { doomEscSintetico = false; }
+}
+function teclasDoom(e) {
+  if (doomEscSintetico || $("doom-overlay").hidden) return;
+  if (e.key === "Escape" || e.code === "Escape") {
+    // Engole o Esc: nunca chega ao emulador (nada de menu do Doom).
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    // So sai da tela cheia; fora dela, nao faz nada (Sair fecha o jogo).
+    if (e.type === "keydown" && (document.fullscreenElement || document.webkitFullscreenElement)) sairTelaCheia();
+  } else if (e.key === "F1" || e.code === "F1") {
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    if (e.type === "keydown" && !e.repeat) enviarEscAoDoom("keydown");
+    else if (e.type === "keyup") enviarEscAoDoom("keyup");
+  }
+}
+window.addEventListener("keydown", teclasDoom, true);
+window.addEventListener("keyup", teclasDoom, true);
 
 /* Tela cheia dos jogos: botão entra, Esc do navegador sai */
 function sairTelaCheia() {
@@ -1473,25 +1497,51 @@ for (const ev of ["pointerup", "pointercancel"])
   document.querySelector(".caco-cabeca")?.addEventListener(ev, () => {
     if (arrastoPainel) { arrastoPainel = null; salvarPainelCaco(); }
   });
-/* Redimensionar pelo cantinho inferior direito. */
+/* Redimensionar arrastando qualquer canto: menor ou maior, sem minimizar.
+   O canto oposto fica ancorado; tamanho/posicao salvos. Duplo clique
+   num canto volta ao tamanho padrao. */
 let redimPainel = null;
-$("caco-redimensionar")?.addEventListener("pointerdown", (e) => {
-  e.preventDefault();
-  const r = painelCaco.getBoundingClientRect();
-  redimPainel = { id: e.pointerId, x: r.left, y: r.top };
-  e.currentTarget.setPointerCapture?.(e.pointerId);
-});
-$("caco-redimensionar")?.addEventListener("pointermove", (e) => {
-  if (!redimPainel || e.pointerId !== redimPainel.id) return;
-  painelLivre = { ...(painelLivre ?? {}), minimizado: false,
-    ...limitarPainel(redimPainel.x, redimPainel.y,
-      e.clientX - redimPainel.x, e.clientY - redimPainel.y) };
-  posicionarPainelCaco();
-});
-for (const ev of ["pointerup", "pointercancel"])
-  $("caco-redimensionar")?.addEventListener(ev, () => {
-    if (redimPainel) { redimPainel = null; salvarPainelCaco(); }
+document.querySelectorAll("[data-redim]").forEach((alca) => {
+  alca.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const r = painelCaco.getBoundingClientRect();
+    redimPainel = { id: e.pointerId, dir: alca.dataset.redim,
+      x: r.left, y: r.top, largura: r.width, altura: r.height,
+      inicioX: e.clientX, inicioY: e.clientY };
+    alca.setPointerCapture?.(e.pointerId);
+    painelCaco.classList.add("redimensionando");
   });
+  alca.addEventListener("pointermove", (e) => {
+    if (!redimPainel || e.pointerId !== redimPainel.id) return;
+    const dx = e.clientX - redimPainel.inicioX;
+    const dy = e.clientY - redimPainel.inicioY;
+    let { x, y, largura, altura } = redimPainel;
+    if (redimPainel.dir.includes("e")) largura += dx;
+    if (redimPainel.dir.includes("s")) altura += dy;
+    if (redimPainel.dir.includes("w")) { largura -= dx; x += dx; }
+    if (redimPainel.dir.includes("n")) { altura -= dy; y += dy; }
+    // limites: minimo legivel, maximo a tela; ancoragem do canto oposto
+    const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    largura = Math.min(Math.max(largura, 260), vw - 16);
+    altura = Math.min(Math.max(altura, 300), vh - 16);
+    if (redimPainel.dir.includes("w")) x = redimPainel.x + redimPainel.largura - largura;
+    if (redimPainel.dir.includes("n")) y = redimPainel.y + redimPainel.altura - altura;
+    painelLivre = { ...(painelLivre ?? {}), minimizado: false,
+      ...limitarPainel(x, y, largura, altura) };
+    posicionarPainelCaco();
+  });
+  for (const ev of ["pointerup", "pointercancel"])
+    alca.addEventListener(ev, () => {
+      if (redimPainel) { redimPainel = null; salvarPainelCaco();
+        painelCaco.classList.remove("redimensionando"); }
+    });
+  alca.addEventListener("dblclick", () => {
+    const r = painelCaco.getBoundingClientRect();
+    painelLivre = { ...(painelLivre ?? {}), minimizado: false,
+      ...limitarPainel(r.left, r.top, 360, 520) };
+    salvarPainelCaco(); posicionarPainelCaco();
+  });
+});
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !painelCaco.hidden) alternarPainelCaco(false);
 });

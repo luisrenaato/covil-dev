@@ -59,6 +59,12 @@ Início enxuto: COVIL DEV lado a lado, o Caco desenhado, continuar de onde parou
 
 Sem print aqui por enquanto: quando houver captura real do app pronto, ela entra neste README. Nada de mockup criado fingindo ser o aplicativo. O Doom de verdade roda pelo botão **Jogar Doom** na recompensa, dentro do app.
 
+## 🎮 Recompensa
+
+Concluir uma área (ou chegar ao fim do Perfil) desbloqueia a recompensa: o episódio shareware original do Doom rodando em tela cheia dentro do próprio app, sem site intermediário. Esc sai da tela cheia.
+
+<p align="center"><img src="assets/doom-recompensa.gif" alt="Doom shareware rodando em tela cheia no Covil Dev" width="100%"></p>
+
 ## 🆓 Tudo gratuito e reconhecido
 
 Nenhum recurso pago entra na trilha. As fontes são as referências consagradas de cada assunto: CS50 de Harvard, freeCodeCamp, MDN da Mozilla, Eloquent JavaScript, You Don't Know JS, Pro Git, Curso em Vídeo, Bóson Treinamentos, Loiane Groner, DevDojo, Univesp, documentação oficial das linguagens e leis e editais oficiais quando o assunto é concurso.
@@ -134,6 +140,7 @@ O app declara `manifest.webmanifest` e os ícones do Caco (`assets/icone-180.png
 - `js/sons.js` — sons sintetizados no navegador (seleção estilo Minecraft, acerto, erro, conclusão), com botão de silenciar.
 - `assets/icone-*.png` — ícones do app gerados do Caco sobre preto.
 - `assets/doom-shareware.jsdos` — bundle do Doom shareware jogável direto no app.
+- `assets/doom-recompensa.gif` — GIF do jogo em tela cheia, mostrado na seção Recompensa deste README.
 - `data/` — conteúdos completos em JSON, um arquivo por bloco, com links preservados, mais os exercícios por tópico.
 - `server/` — backend opcional em Node puro: conta com dados criptografados, sincronização e IA do Caco.
 - `scripts/` — geração dos exercícios por tópico.

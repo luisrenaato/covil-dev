@@ -596,3 +596,99 @@ input,select,textarea{border-radius:10px}
 #doom-player{background:#000;transform:translateZ(0);backface-visibility:hidden}
 #doom-player>*{background:#000;transform:translateZ(0);backface-visibility:hidden}
 #doom-player canvas{background:#000;image-rendering:pixelated;image-rendering:crisp-edges;will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:scaleY(1.19) translateZ(0);transform-origin:top;transition:none!important;animation:none!important}
+
+/* ===== Icones pixel do menu (arquivos em assets/icones/) ===== */
+.menu-item .icone-pixel,.hotbar .icone-pixel{width:26px;height:26px;flex:0 0 26px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.65))}
+.menu-item:hover .icone-pixel,.menu-item.ativa .icone-pixel,.hotbar button:hover .icone-pixel{filter:drop-shadow(2px 2px 0 rgba(0,0,0,.65)) brightness(1.18)}
+.hotbar .icone-pixel{width:24px;height:24px;flex-basis:24px}
+@media (max-width:760px){.menu-item .icone-pixel{width:24px;height:24px;flex-basis:24px}}
+
+/* ===== Hierarquia de textos da home: importante maior, apoio menor ===== */
+/* 1o nivel: o nome do covil */
+#secao-topicos .hero h2{font-size:clamp(1.7rem,4.2vw,2.6rem);line-height:1.25;letter-spacing:.02em}
+/* 2o nivel: acao principal e titulos de secao */
+#secao-topicos .btn-hero{font-size:1.08rem;font-weight:700;padding:13px 20px}
+#secao-topicos .titulo-secao{font-size:1.05rem}
+#secao-topicos .bloco b{font-size:.92rem}
+#secao-topicos .cartao-area .linha-texto b{font-size:1.12rem}
+.hotbar button{font-size:1.12rem;font-weight:600}
+/* 3o nivel: lema e proxima aula */
+#secao-topicos .hero-lema{font-size:1.45rem}
+#secao-topicos .hero-proxima{font-size:.98rem}
+#secao-topicos .hero-proxima b{color:var(--texto);font-size:1.02rem}
+/* 4o nivel: apoio, menor e mais apagado */
+#secao-topicos .hero-ola{font-size:1.05rem;opacity:.85}
+#secao-topicos .bloco small{font-size:.86rem}
+#secao-topicos .jornada-contagem{font-size:.8rem;opacity:.85}
+#secao-topicos .jornada-rodape em{font-size:1rem;font-weight:700}
+#secao-topicos .cartao-area .linha-texto small{font-size:.84rem}
+.balao-caco{font-size:.92rem}
+.progresso-geral{font-size:1rem}
+.topo-stats{font-size:1.05rem}
+.sync-status{font-size:.82rem}
+@media (max-width:760px){
+ #secao-topicos .hero h2{font-size:clamp(1.35rem,7vw,1.9rem)}
+ #secao-topicos .hero-lema{font-size:1.25rem}
+ #secao-topicos .btn-hero{font-size:1rem}
+ #secao-topicos .cartao-area .linha-texto b{font-size:1.02rem}
+}
+
+/* ===== Chat do Caco: redimensionar por qualquer canto ===== */
+.painel-caco{overflow:visible}
+.painel-caco .caco-cabeca{border-radius:20px 20px 0 0}
+.caco-redimensionar{position:absolute;width:34px;height:34px;z-index:6;touch-action:none;background:none}
+.caco-redim-se{right:-4px;bottom:-4px;cursor:nwse-resize}
+.caco-redim-nw{left:-4px;top:-4px;cursor:nwse-resize}
+.caco-redim-ne{right:-4px;top:-4px;cursor:nesw-resize}
+.caco-redim-sw{left:-4px;bottom:-4px;cursor:nesw-resize}
+.caco-redimensionar::after{content:"";position:absolute;width:14px;height:14px;opacity:.55;
+ background:linear-gradient(135deg,transparent 0 38%,var(--claro) 38% 52%,transparent 52% 66%,var(--claro) 66% 80%,transparent 80%)}
+.caco-redim-se::after{right:6px;bottom:6px}
+.caco-redim-nw::after{left:6px;top:6px;transform:rotate(180deg)}
+.caco-redim-ne::after{right:6px;top:6px;transform:rotate(-90deg)}
+.caco-redim-sw::after{left:6px;bottom:6px;transform:rotate(90deg)}
+.caco-redimensionar:hover::after,.painel-caco.redimensionando .caco-redimensionar::after{opacity:1}
+.painel-caco.redimensionando{user-select:none}
+.painel-caco.minimizado .caco-redimensionar{display:none}
+
+/* ===== Home um pouco menos espacada + flexivel no celular ===== */
+.conteudo{padding-bottom:28px}
+.topo{margin-top:10px;padding:10px 12px;gap:8px 14px}
+#secao-topicos .hero{gap:16px;margin-top:10px;padding:18px 20px}
+.hero-texto{padding:18px 20px;gap:6px}
+.continuar{gap:6px;margin-top:2px}
+.hotbar{gap:6px;margin-top:8px}
+.hotbar button{padding:8px 6px;min-height:44px}
+.titulo-secao{margin:20px 0 10px}
+.estudos-cabeca{margin:16px 0 2px}
+#secao-topicos .blocos{gap:10px;margin-top:10px}
+#secao-topicos .bloco{padding:14px;gap:7px}
+#secao-topicos .lista-areas{gap:10px;margin-top:10px}
+#secao-topicos .cartao-area{min-height:80px;padding:12px 14px;gap:11px}
+footer{margin-top:26px;padding:11px 14px}
+@media (max-width:760px){
+ .conteudo{padding:0 10px 22px}
+ .topo{padding:9px 10px;gap:7px 10px}
+ .topo-stats{gap:6px 10px}
+ #secao-topicos .hero{gap:10px;padding:14px 12px;margin-top:8px}
+ .hero-texto{padding:14px 14px}
+ .hero-caco{width:92px;height:92px}
+ .hotbar{gap:6px}
+ .hotbar button{padding:8px 4px;font-size:1rem}
+ .titulo-secao{margin:16px 0 8px}
+ #secao-topicos .blocos{gap:9px;margin-top:8px}
+ #secao-topicos .bloco{padding:12px}
+ #secao-topicos .lista-areas{gap:8px;margin-top:8px}
+ #secao-topicos .cartao-area{min-height:72px;padding:10px;gap:9px}
+ .menu-itens{min-width:0}
+ .menu-item{flex:1 1 0;min-width:0}
+ .menu-item span,.menu-item{overflow-wrap:break-word}
+ .hud-cel{padding:5px 7px;min-width:0}
+}
+@media (max-width:420px){
+ .conteudo{padding:0 8px 20px}
+ #secao-topicos .hero h2{font-size:clamp(1rem,6vw,1.35rem)}
+ .hero-texto{padding:12px 10px}
+ .hotbar button{font-size:.95rem}
+ .topo-stats{font-size:.95rem}
+}
