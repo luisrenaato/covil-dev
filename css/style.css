@@ -744,3 +744,10 @@ body{padding-bottom:24px}
 .jogo-overlay.tela-cheia-falsa .jogo-caixa,.jogo-overlay.tela-cheia-falsa .doom-caixa{width:100%;height:100%;max-height:none;border:0;box-shadow:none;background:#000;display:flex;flex-direction:column}
 .jogo-overlay.tela-cheia-falsa #doom-player,.jogo-overlay.tela-cheia-falsa #jogo-player{flex:none;width:min(100vw,calc(100dvh*4/3));height:auto;aspect-ratio:4/3;margin:auto}
 @media (max-width:760px){.mc-criacao{flex-direction:column}.mc-retrato{align-self:center}.mc-opcoes{min-width:0;width:100%}}
+
+/* ===== perfil: prévia 220px sem cortar + cor visível no fundo/anel/nome ===== */
+.perfil-retrato,.avatar-preview,.mc-retrato{width:min(220px,100%);max-width:220px;overflow:visible;box-sizing:border-box;border:3px solid var(--avatar-cor,#b81f2d);border-image:none;background:color-mix(in srgb,var(--avatar-cor,#b81f2d) 35%,#000);box-shadow:0 0 0 3px var(--avatar-cor,#b81f2d),3px 3px 0 #000}
+.perfil-retrato img,.avatar-preview img,.mc-retrato img{width:100%;max-width:220px;height:auto;object-fit:contain;display:block}
+.mc-retrato .rosto-wrap{width:100%;height:auto;display:block}
+.mc-retrato .rosto-wrap>img{width:100%;height:auto;object-fit:contain}
+.mc-nome input{color:var(--avatar-cor,#b81f2d);caret-color:var(--avatar-cor,#b81f2d);border-color:var(--avatar-cor,#b81f2d)}
