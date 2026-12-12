@@ -1,0 +1,140 @@
+{
+ "aba": "Canais",
+ "linhas": [
+  [
+   "✅ 100% GRATUITO — Canais do YouTube recomendados",
+   null,
+   null,
+   null
+  ],
+  [
+   "Todos gratuitos. Português primeiro; inglês (freeCodeCamp/CS50 Harvard) quando quiser profundidade — e treina o inglês técnico junto.",
+   null,
+   null,
+   null
+  ],
+  [
+   "Canal",
+   "Idioma",
+   "Para que serve",
+   "Link (clique)"
+  ],
+  [
+   "Curso em Vídeo (Gustavo Guanabara)",
+   "Português",
+   "Lógica, Python, Java, JavaScript, Git, MySQL, Linux — sua base principal, tudo grátis e em ordem.",
+   {
+    "texto": "Abrir canal/playlist",
+    "link": "http://www.youtube.com/cursoemvideo"
+   }
+  ],
+  [
+   "Bóson Treinamentos (Fábio dos Reis)",
+   "Português",
+   "Banco de dados (MySQL), modelagem, Git, shell, redes — playlists gratuitas no YouTube.",
+   {
+    "texto": "Abrir canal/playlist",
+    "link": "https://www.youtube.com/playlist?list=PLucm8g_ezqNrWAQH2B_0AnrFY5dJcgOLR"
+   }
+  ],
+  [
+   "Loiane Groner",
+   "Português",
+   "Java básico/intermediário e estruturas de dados com Java, passo a passo, grátis no YouTube.",
+   {
+    "texto": "Abrir canal/playlist",
+    "link": "https://www.youtube.com/watch?v=LnORjqZUMIQ&list=PLGxZ4Rq3BOBq0KXHsp5J3PxyFaBIXVs3r"
+   }
+  ],
+  [
+   "DevDojo (Maratona Java)",
+   "Português",
+   "Java completo e aprofundado, do básico a streams; bom pra Acelera ZG.",
+   {
+    "texto": "Abrir canal/playlist",
+    "link": "https://www.youtube.com/playlist?list=PL62G310vn6nHrMr1tFLNOYP_c73m6nAzL"
+   }
+  ],
+  [
+   "Código Fonte TV",
+   "Português",
+   "Ecossistema, carreira e notícias de programação; contexto de mercado.",
+   {
+    "texto": "Abrir canal/playlist",
+    "link": "https://www.youtube.com/codigofontetv"
+   }
+  ],
+  [
+   "Filipe Deschamps",
+   "Português",
+   "Fundamentos além da sintaxe, clean code, como programador pensa.",
+   {
+    "texto": "Abrir canal/playlist",
+    "link": "https://youtube.com/FilipeDeschamps"
+   }
+  ],
+  [
+   "Rocketseat",
+   "Português",
+   "JS/TS/Node na prática, APIs e testes com Jest (conteúdo gratuito do YouTube).",
+   {
+    "texto": "Abrir canal/playlist",
+    "link": "https://www.youtube.com/@rocketseat"
+   }
+  ],
+  [
+   "freeCodeCamp.org",
+   "Inglês",
+   "Cursos longos completos e gratuitos (algoritmos, JS, Python) — treina inglês técnico junto.",
+   {
+    "texto": "Abrir canal/playlist",
+    "link": "https://www.youtube.com/@freecodecamp"
+   }
+  ],
+  [
+   "CS50 (Harvard)",
+   "Inglês",
+   "Ciência da computação de verdade: algoritmos, memória, estruturas (legendas disponíveis).",
+   {
+    "texto": "Abrir canal/playlist",
+    "link": "https://cs50.harvard.edu/x/2025/"
+   }
+  ],
+  [
+   "Fabio Akita",
+   "Português",
+   "Conceitos profundos (árvores, arquitetura) sem enrolação.",
+   {
+    "texto": "Abrir canal/playlist",
+    "link": "https://www.youtube.com/watch?v=9GdesxWtOgs"
+   }
+  ],
+  [
+   "Mario Souto (Dev Soutinho)",
+   "Português",
+   "JavaScript e estruturas de dados de forma prática e direta.",
+   {
+    "texto": "Abrir canal/playlist",
+    "link": "https://www.youtube.com/watch?v=MweeZn1rR8s"
+   }
+  ],
+  [
+   "Univesp (universidade pública)",
+   "Português",
+   "Aulas universitárias gratuitas: matemática discreta, engenharia de software, SO, BD e grafos — o reforço da Faculdade 2027.",
+   {
+    "texto": "Abrir canal/playlist",
+    "link": "https://www.youtube.com/playlist?list=PLxI8Can9yAHf6oB0nf8FwLhqSOcBLqOxH"
+   }
+  ],
+  [
+   "Kultivi",
+   "Português",
+   "Cursos gratuitos, incluindo usabilidade e heurísticas de Nielsen (IHM/UX da Faculdade 2027).",
+   {
+    "texto": "Abrir canal/playlist",
+    "link": "https://www.youtube.com/watch?v=69IfgjN_w28"
+   }
+  ]
+ ]
+}

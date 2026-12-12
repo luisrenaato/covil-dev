@@ -1,0 +1,320 @@
+{
+ "aba": "Livros e materiais grátis",
+ "linhas": [
+  [
+   "✅ 100% GRATUITO — Livros e materiais grátis (só reconhecidos)",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   "Nenhum item pago: todos são gratuitos na fonte oficial. Base 2026: Pense em Python + Eloquent JavaScript + CS50. Faculdade 2027: Univesp, Scrum Guide, OSTEP e NN/g. TCE-GO 2026: edital FCC, leis oficiais, LGPD e OWASP.",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   "Livro / material",
+   "Autor / fonte",
+   "Para que serve",
+   "Nível",
+   "Custo",
+   "Link oficial grátis (clique)",
+   "Por que esse recurso (reconhecido)"
+  ],
+  [
+   "Pense em Python (Think Python)",
+   "Allen B. Downey",
+   "Programação e lógica do zero com Python 3: variáveis, funções, recursividade, listas, dicionários, classes e herança. Em português.",
+   "Base a intermediário",
+   "Grátis",
+   {
+    "texto": "Ler / acessar grátis",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   "Livro aberto usado em faculdades como Olin e IBMEC; tradução pt-BR gratuita (CC BY-NC)."
+  ],
+  [
+   "Eloquent JavaScript",
+   "Marijn Haverbeke",
+   "JavaScript moderno + programação em geral, com exercícios interativos no site: funções, objetos, DOM, async, Node.",
+   "Base a intermediário",
+   "Grátis",
+   {
+    "texto": "Ler / acessar grátis",
+    "link": "https://eloquentjavascript.net/index.html"
+   },
+   "O livro de JavaScript mais recomendado no mundo; leitura online 100% gratuita."
+  ],
+  [
+   "You Don't Know JS Yet",
+   "Kyle Simpson",
+   "Escopo, closures, this e protótipos a fundo — o que separa quem usa JS de quem entende JS.",
+   "Intermediário a avançado",
+   "Grátis",
+   {
+    "texto": "Ler / acessar grátis",
+    "link": "https://github.com/getify/You-Dont-Know-JS"
+   },
+   "Série gratuita no GitHub, referência mundial de JS profundo."
+  ],
+  [
+   "JavaScript.info — The Modern JavaScript Tutorial",
+   "Ilya Kantor e comunidade",
+   "JS do zero ao avançado (closures, classes, promises, DOM) com tarefas e soluções em cada capítulo.",
+   "Base a avançado",
+   "Grátis",
+   {
+    "texto": "Ler / acessar grátis",
+    "link": "https://javascript.info/"
+   },
+   "Tutorial de JS mais recomendado; texto completo gratuito online."
+  ],
+  [
+   "Pro Git",
+   "Scott Chacon e Ben Straub",
+   "Git de verdade: fundamentos, branches, merge, trabalho remoto e bastidores. Em português.",
+   "Base a avançado",
+   "Grátis",
+   {
+    "texto": "Ler / acessar grátis",
+    "link": "https://git-scm.com/book/pt-br/v2.html"
+   },
+   "Livro oficial do Git, gratuito no site git-scm.com, com tradução pt-BR."
+  ],
+  [
+   "Automate the Boring Stuff with Python",
+   "Al Sweigart",
+   "Python prático: arquivos, planilhas, web, automação de tarefas reais.",
+   "Base a intermediário",
+   "Grátis",
+   {
+    "texto": "Ler / acessar grátis",
+    "link": "https://automatetheboringstuff.com/"
+   },
+   "Best-seller liberado grátis online pelo autor sob Creative Commons."
+  ],
+  [
+   "Open Data Structures",
+   "Pat Morin",
+   "Estruturas de dados com análise de custo: listas, pilhas, filas, hash, árvores, grafos (edições Java/pseudocódigo).",
+   "Intermediário a avançado",
+   "Grátis",
+   {
+    "texto": "Ler / acessar grátis",
+    "link": "https://opendatastructures.org/"
+   },
+   "Livro aberto criado para ninguém precisar pagar por livro de estruturas de dados."
+  ],
+  [
+   "CS50 — Introduction to Computer Science",
+   "Harvard (David J. Malan)",
+   "Algoritmos, memória, estruturas de dados, SQL e web: a base de computação completa, com problem sets.",
+   "Base a intermediário",
+   "Grátis",
+   {
+    "texto": "Ler / acessar grátis",
+    "link": "https://cs50.harvard.edu/x/2025/"
+   },
+   "O curso introdutório de Harvard, gratuito com certificado gratuito do próprio CS50."
+  ],
+  [
+   "The Java Tutorials",
+   "Oracle",
+   "Java e POO pela fonte primária: classes, herança, interfaces, collections, exceções, lambdas.",
+   "Base a intermediário",
+   "Grátis",
+   {
+    "texto": "Ler / acessar grátis",
+    "link": "https://docs.oracle.com/javase/tutorial/index.html"
+   },
+   "Tutorial oficial da Oracle, dona da linguagem Java."
+  ],
+  [
+   "Tutorial oficial do Python (pt-BR)",
+   "Python Software Foundation",
+   "A linguagem Python pela documentação oficial, em português: tipos, controle de fluxo, estruturas, módulos, classes.",
+   "Base a intermediário",
+   "Grátis",
+   {
+    "texto": "Ler / acessar grátis",
+    "link": "https://docs.python.org/pt-br/3.12/tutorial/index.html"
+   },
+   "Documentação oficial, traduzida para pt-BR."
+  ],
+  [
+   "TypeScript Handbook",
+   "Microsoft (equipe do TypeScript)",
+   "Tipos, interfaces, generics e classes tipadas pela fonte oficial.",
+   "Base a intermediário",
+   "Grátis",
+   {
+    "texto": "Ler / acessar grátis",
+    "link": "https://www.typescriptlang.org/docs/handbook/"
+   },
+   "Handbook oficial mantido pela equipe que cria o TypeScript."
+  ],
+  [
+   "MDN Web Docs",
+   "Mozilla",
+   "Referência da web em pt-BR: JavaScript, DOM, HTTP, APIs do navegador.",
+   "Base a avançado",
+   "Grátis",
+   {
+    "texto": "Ler / acessar grátis",
+    "link": "https://developer.mozilla.org/pt-BR/docs/Learn_web_development/Core/Scripting/Object_basics"
+   },
+   "A referência oficial da plataforma web."
+  ],
+  [
+   "SQLBolt",
+   "SQLBolt",
+   "SQL interativo: SELECT, JOIN, GROUP BY, INSERT/UPDATE/DELETE escrevendo consultas no navegador.",
+   "Base",
+   "Grátis",
+   {
+    "texto": "Ler / acessar grátis",
+    "link": "https://www.sqlbolt.com/lesson/select_queries_with_aggregates"
+   },
+   "Tutorial interativo consagrado, gratuito e sem cadastro."
+  ],
+  [
+   "Escola Virtual — Fundação Bradesco",
+   "Fundação Bradesco",
+   "Cursos livres gratuitos com certificado: lógica, Python, Java, banco de dados, redes e mais.",
+   "Base",
+   "Grátis",
+   {
+    "texto": "Ler / acessar grátis",
+    "link": "https://www.ev.org.br/"
+   },
+   "Plataforma brasileira reconhecida; cursos integralmente gratuitos."
+  ],
+  [
+   "DIO — cursos e bootcamps gratuitos",
+   "DIO",
+   "Trilhas e bootcamps gratuitos de Java, JavaScript, Python e outras tecnologias (escolher sempre a oferta gratuita).",
+   "Base a intermediário",
+   "Grátis",
+   {
+    "texto": "Ler / acessar grátis",
+    "link": "https://www.dio.me/en/courses/introducao-a-programacao-com-python?source=technologies-python&utm_campaign=Python"
+   },
+   "Plataforma brasileira conhecida por bootcamps gratuitos com empresas."
+  ],
+  [
+   "Scrum Guide (oficial, pt-BR)",
+   "Ken Schwaber e Jeff Sutherland",
+   "O Scrum pela fonte primária: papéis, eventos e artefatos em poucas páginas. Faculdade 2027 (ES II) e TCE-GO.",
+   "Base",
+   "Grátis",
+   {
+    "texto": "Ler / acessar grátis",
+    "link": "https://scrumguides.org/download"
+   },
+   "Documento oficial do Scrum, gratuito e traduzido."
+  ],
+  [
+   "Operating Systems: Three Easy Pieces (OSTEP)",
+   "Remzi e Andrea Arpaci-Dusseau",
+   "Sistemas operacionais: virtualização, concorrência e persistência. Faculdade 2027 (SO) e TCE-GO. Ler online grátis; ignorar PDF/impresso pago.",
+   "Intermediário",
+   "Grátis",
+   {
+    "texto": "Ler / acessar grátis",
+    "link": "https://research.cs.wisc.edu/wind/OSTEP/"
+   },
+   "Livro aberto de SO mais usado em universidades no mundo."
+  ],
+  [
+   "Lógica e Matemática Discreta — Univesp",
+   "Univesp (universidade pública)",
+   "Playlist com 28 aulas: lógica, conjuntos, indução e contagem. Faculdade 2027 (Discretas).",
+   "Base",
+   "Grátis",
+   {
+    "texto": "Ler / acessar grátis",
+    "link": "https://www.youtube.com/playlist?list=PLxI8Can9yAHf6oB0nf8FwLhqSOcBLqOxH"
+   },
+   "Aula universitária pública e gratuita, em pt-BR."
+  ],
+  [
+   "10 Heurísticas de Usabilidade — Nielsen Norman Group",
+   "NN/g (Jakob Nielsen)",
+   "As heurísticas clássicas de usabilidade com exemplos. Faculdade 2027 (IHM/UX). Em inglês.",
+   "Base",
+   "Grátis",
+   {
+    "texto": "Ler / acessar grátis",
+    "link": "https://www.nngroup.com/articles/ten-usability-heuristics/"
+   },
+   "A referência mundial de UX; artigos gratuitos."
+  ],
+  [
+   "WCAG 2.2 — W3C",
+   "W3C (World Wide Web Consortium)",
+   "Norma oficial de acessibilidade web. Faculdade 2027 (IHM) e Programação Web.",
+   "Intermediário",
+   "Grátis",
+   {
+    "texto": "Ler / acessar grátis",
+    "link": "https://www.w3.org/TR/2023/REC-WCAG22-20231005/"
+   },
+   "Fonte primária da acessibilidade na web."
+  ],
+  [
+   "Edital nº 01/2026 — TCE-GO (FCC)",
+   "FCC / TCE-GO",
+   "O edital oficial completo, com o conteúdo programático (Anexo II) que monta a aba TCE-GO 2026.",
+   "Base",
+   "Grátis",
+   {
+    "texto": "Ler / acessar grátis",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   "Fonte oficial do concurso: é o recorte exato da prova."
+  ],
+  [
+   "LGPD — Lei 13.709/2018 (texto oficial)",
+   "Presidência da República (gov.br)",
+   "Lei Geral de Proteção de Dados na íntegra. TCE-GO (Legislação de TI, IA e Segurança).",
+   "Intermediário",
+   "Grátis",
+   {
+    "texto": "Ler / acessar grátis",
+    "link": "https://www.gov.br/mj/pt-br/assuntos/sua-protecao/sedigi/Lei13709.pdf"
+   },
+   "Texto oficial da lei, gratuito."
+  ],
+  [
+   "OWASP Top 10:2025 (oficial, pt-BR)",
+   "OWASP Foundation",
+   "Os 10 riscos mais críticos de aplicações web, edição 2025. TCE-GO (Segurança).",
+   "Intermediário",
+   "Grátis",
+   {
+    "texto": "Ler / acessar grátis",
+    "link": "https://top10.owasp.org/2025/pt-BR/0x00_2025-Introduction/"
+   },
+   "Referência mundial gratuita de segurança de aplicações."
+  ],
+  [
+   "Manual de Redação da Presidência da República",
+   "Casa Civil / Presidência",
+   "Redação oficial, ortografia e gramática aplicadas. TCE-GO (Português e discursiva).",
+   "Base",
+   "Grátis",
+   {
+    "texto": "Ler / acessar grátis",
+    "link": "https://portaldalegislacao.presidencia.gov.br/assets/docs/manual-de-redacao.pdf"
+   },
+   "Manual oficial do governo federal, gratuito em PDF."
+  ]
+ ]
+}

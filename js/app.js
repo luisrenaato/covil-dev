@@ -1,0 +1,486 @@
+// Covil Dev — app principal: tópicos, flashcards e prática.
+// Sem framework, sem build: abre com qualquer servidor estático.
+import { BLOCOS, carregarTopicos } from "./dados.js";
+import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange } from "./estado.js";
+import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js";
+import { gerarCards, filaDoDia, avaliar } from "./flashcards.js";
+import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js";
+import { estatisticas, perguntarAoCaco } from "./caco.js";
+
+let estado = carregarEstado();
+let mapaExercicios = {};
+let topicos = [];
+let blocoAtivo = "base";
+let baralhoAtivo = "base";
+let fila = [];
+let cardAtual = null;
+let mostrarVerso = false;
+let desafioAberto = null;
+
+const $ = (id) => document.getElementById(id);
+const escapar = (s) => String(s ?? "").replace(/[&<>"']/g,
+  (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const estadoTopico = (id) => (estado.topicos[id] ??= {
+  feito: false, status: "Não iniciado", confianca: 0, notas: "", exercicios: {},
+});
+const salvar = () => salvarEstado(estado);
+// Registra atividade do dia (ofensiva e evolução no Perfil/Desempenho).
+function registrarAtividade() {
+  const hoje = new Date().toISOString().slice(0, 10);
+  estado.historico ??= {};
+  estado.historico[hoje] = (estado.historico[hoje] ?? 0) + 1;
+}
+
+function vazio(mensagem) {
+  return `<div class="vazio"><img src="assets/caco.png" alt="Caco">
+    <p>${mensagem}</p></div>`;
+}
+
+/* ---------- progresso ---------- */
+function progresso(lista) {
+  const feitos = lista.filter((t) => estado.topicos[t.id]?.feito).length;
+  return { feitos, total: lista.length,
+    pct: lista.length ? Math.round((feitos / lista.length) * 100) : 0 };
+}
+
+function renderProgresso() {
+  const g = progresso(topicos);
+  $("progresso-geral").innerHTML =
+    `${g.feitos}/${g.total} tópicos · ${g.pct}%<div class="barra"><i style="width:${g.pct}%"></i></div>`;
+  $("blocos").innerHTML = BLOCOS.map((b) => {
+    const p = progresso(topicos.filter((t) => t.bloco === b.id));
+    return `<button class="bloco ${b.id === blocoAtivo ? "ativo" : ""}" data-bloco="${b.id}">
+      <b>${b.nome}</b><small>${p.feitos}/${p.total} · ${p.pct}%</small>
+      <div class="barra"><i style="width:${p.pct}%"></i></div></button>`;
+  }).join("");
+  document.querySelectorAll("#blocos .bloco").forEach((el) =>
+    el.addEventListener("click", () => { blocoAtivo = el.dataset.bloco; renderTudo(); }));
+  const prova = new Date("2027-01-17T00:00:00");
+  const dias = Math.ceil((prova - new Date()) / 86400000);
+  $("contagem-tce").textContent = dias >= 0
+    ? `Prova do TCE-GO em 17/01/2027: faltam ${dias} dia${dias === 1 ? "" : "s"}.`
+    : "Prova do TCE-GO já passou. O Caco quer saber o resultado.";
+  renderContinuar();
+  renderTrilha();
+}
+
+/* ---------- continuar estudando + mapa em trilha ---------- */
+function proximoTopico() {
+  return topicos.find((t) => t.bloco === blocoAtivo && !estado.topicos[t.id]?.feito)
+    ?? topicos.find((t) => !estado.topicos[t.id]?.feito) ?? null;
+}
+
+function irParaTopico(id) {
+  const t = topicos.find((x) => x.id === id);
+  if (!t) return;
+  blocoAtivo = t.bloco;
+  $("busca").value = ""; $("filtro-status").value = "";
+  renderTudo();
+  const el = document.querySelector(`.topico[data-id="${id}"]`);
+  el?.classList.add("destacado");
+  el?.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function renderContinuar() {
+  const proximo = proximoTopico();
+  $("continuar").innerHTML = proximo
+    ? `<div><p class="meta">Continuar estudando · ${escapar(BLOCOS.find((b) => b.id === proximo.bloco).nome)}</p>
+       <h2>${escapar(proximo.titulo)}</h2>
+       <p class="meta">${escapar(proximo.area)} · ordem ${proximo.ordem}</p></div>
+       <button class="primario" id="btn-continuar">Continuar</button>`
+    : `<div><h2>Trilha concluída</h2>
+       <p class="meta">Os 151 tópicos foram. O Caco tá orgulhoso, agora é revisar e praticar.</p></div>`;
+  $("btn-continuar")?.addEventListener("click", () => irParaTopico(proximo.id));
+}
+
+function renderTrilha() {
+  const lista = topicos.filter((t) => t.bloco === blocoAtivo);
+  const proximo = lista.find((t) => !estado.topicos[t.id]?.feito);
+  $("trilha").innerHTML =
+    `<span class="rotulo">Mapa da trilha · ${escapar(BLOCOS.find((b) => b.id === blocoAtivo).nome)}</span>` +
+    lista.map((t, i) => {
+      const feito = estado.topicos[t.id]?.feito;
+      const classe = feito ? "feito" : t === proximo ? "proximo" : "";
+      return `<button class="no ${classe}" data-no="${t.id}" title="${escapar(t.titulo)}" aria-label="${escapar(t.titulo)}">${feito ? "✓" : i + 1}</button>`;
+    }).join("");
+  document.querySelectorAll("[data-no]").forEach((el) =>
+    el.addEventListener("click", () => irParaTopico(el.dataset.no)));
+}
+
+/* ---------- tópicos ---------- */
+function linkHtml(rotulo, celula) {
+  if (!celula?.link) return "";
+  return `<a href="${escapar(celula.link)}" target="_blank" rel="noopener">${rotulo}: ${escapar(celula.texto)}</a>`;
+}
+
+function renderTopicos() {
+  const busca = $("busca").value.toLowerCase();
+  const status = $("filtro-status").value;
+  const area = $("filtro-area").value;
+  const lista = topicos.filter((t) =>
+    (busca ? (t.titulo + t.area + t.estudar).toLowerCase().includes(busca) : t.bloco === blocoAtivo) &&
+    (!status || (estado.topicos[t.id]?.status ?? "Não iniciado") === status) &&
+    (!area || t.area === area));
+  if (!lista.length) { $("lista-topicos").innerHTML = vazio("Nada por aqui. Ajusta o filtro e volta pro covil."); return; }
+  $("lista-topicos").innerHTML = lista.map((t) => {
+    const s = estadoTopico(t.id);
+    const exercicios = exerciciosDoTopico(t, mapaExercicios);
+    const feitosEx = exercicios.filter((_, i) => s.exercicios[i]).length;
+    return `<article class="topico ${s.feito ? "feito" : ""}" data-id="${t.id}">
+      <div class="topico-cabeca">
+        <input type="checkbox" class="feito" ${s.feito ? "checked" : ""} aria-label="Marcar feito">
+        <div><h3>${escapar(t.titulo)}</h3>
+        <div class="meta">${escapar(t.area)} · ordem ${t.ordem}</div>
+        <span class="chip">${escapar(t.nivel)}</span><span class="chip">prioridade ${escapar(t.prioridade)}</span>
+        <span class="chip">${feitosEx}/${exercicios.length} exercícios</span></div>
+      </div>
+      <p>${escapar(t.estudar)}</p>
+      <div class="links">${linkHtml("Vídeo", t.video)}${linkHtml("Material grátis", t.material)}${linkHtml("Documentação", t.doc)}</div>
+      <div class="controles">
+        <label>Status <select class="status">${["Não iniciado", "Estudando", "Concluído", "Revisar"]
+          .map((op) => `<option ${op === s.status ? "selected" : ""}>${op}</option>`).join("")}</select></label>
+        <label>Confiança <input type="range" class="confianca" min="0" max="10" value="${s.confianca}">
+          <b class="conf-valor">${s.confianca}</b>/10</label>
+      </div>
+      <textarea class="notas" placeholder="Suas notas sobre este tópico…">${escapar(s.notas)}</textarea>
+      <details><summary>Exercícios (${feitosEx}/${exercicios.length})</summary>
+        ${exercicios.map((ex, i) => `<div>
+          <label class="exercicio"><input type="checkbox" class="ex" data-i="${i}" ${s.exercicios[i] ? "checked" : ""}>
+          <span>${ex.tipo ? `<b>${escapar(ex.tipo)}:</b> ` : ""}${escapar(ex.texto)}</span></label>
+          <details><summary>ver dica/gabarito</summary>
+            ${ex.dica ? `<p class="gabarito">Dica: ${escapar(ex.dica)}</p>` : ""}
+            <p class="gabarito">${escapar(ex.gabarito)}</p></details>
+        </div>`).join("")}
+      </details>
+    </article>`;
+  }).join("");
+
+  document.querySelectorAll(".topico").forEach((el) => {
+    const s = estadoTopico(el.dataset.id);
+    el.querySelector(".feito").addEventListener("change", (e) => {
+      s.feito = e.target.checked;
+      s.status = s.feito ? "Concluído" : "Estudando";
+      registrarAtividade(); salvar(); renderTudo();
+    });
+    el.querySelector(".status").addEventListener("change", (e) => {
+      s.status = e.target.value; s.feito = s.status === "Concluído"; salvar(); renderTudo();
+    });
+    el.querySelector(".confianca").addEventListener("input", (e) => {
+      s.confianca = Number(e.target.value);
+      el.querySelector(".conf-valor").textContent = s.confianca; salvar();
+    });
+    el.querySelector(".notas").addEventListener("input", (e) => { s.notas = e.target.value; salvar(); });
+    el.querySelectorAll(".ex").forEach((cx) => cx.addEventListener("change", () => {
+      s.exercicios[cx.dataset.i] = cx.checked;
+      if (cx.checked) registrarAtividade();
+      salvar(); renderTudo();
+    }));
+  });
+}
+
+function renderAreas() {
+  const areas = [...new Set(topicos.filter((t) => t.bloco === blocoAtivo).map((t) => t.area))];
+  $("filtro-area").innerHTML = `<option value="">Todas as áreas</option>` +
+    areas.map((a) => `<option>${escapar(a)}</option>`).join("");
+}
+
+/* ---------- flashcards ---------- */
+function todosCards() {
+  return [...gerarCards(topicos), ...estado.cardsProprios];
+}
+
+function renderFlashcards() {
+  const cards = todosCards();
+  $("baralhos").innerHTML = BLOCOS.map((b) => {
+    const doBloco = cards.filter((c) => c.bloco === b.id);
+    const pendentes = filaDoDia(doBloco, estado);
+    const novos = pendentes.filter((c) => !estado.flashcards[c.id]).length;
+    const aprendendo = pendentes.filter((c) => estado.flashcards[c.id]?.intervalo === 0).length;
+    return `<button class="bloco ${b.id === baralhoAtivo ? "ativo" : ""}" data-bloco="${b.id}">
+      <b>${b.nome}</b><small>${pendentes.length} hoje · ${novos} novos · ${aprendendo} aprendendo · ${doBloco.length} cards</small></button>`;
+  }).join("");
+  document.querySelectorAll("#baralhos .bloco").forEach((el) =>
+    el.addEventListener("click", () => {
+      baralhoAtivo = el.dataset.bloco; cardAtual = null; renderFlashcards();
+    }));
+  if (!cardAtual) {
+    fila = filaDoDia(cards.filter((c) => c.bloco === baralhoAtivo), estado);
+    cardAtual = fila[0] ?? null; mostrarVerso = false;
+  }
+  renderMeusCards();
+  if (!cardAtual) {
+    $("revisao").innerHTML = vazio("Fila zerada por hoje. O Caco aprova, volta amanhã.");
+    return;
+  }
+  $("revisao").innerHTML = `<div class="card-flash">
+      <div class="frente">${escapar(cardAtual.frente)}</div>
+      ${mostrarVerso ? `<div class="verso">${escapar(cardAtual.verso)}</div>` : ""}
+    </div>
+    ${mostrarVerso
+      ? `<div class="avaliacoes">${[["errei", "Errei"], ["dificil", "Difícil"], ["bom", "Bom"], ["facil", "Fácil"]]
+          .map(([v, r]) => `<button data-nota="${v}">${r}</button>`).join("")}</div>`
+      : `<button class="primario" id="btn-verso" style="width:100%">Mostrar resposta</button>`}`;
+  $("btn-verso")?.addEventListener("click", () => { mostrarVerso = true; renderFlashcards(); });
+  document.querySelectorAll("[data-nota]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      avaliar(estado, cardAtual.id, btn.dataset.nota);
+      registrarAtividade(); salvar(); cardAtual = null; renderFlashcards();
+    }));
+}
+
+function renderMeusCards() {
+  const meus = estado.cardsProprios;
+  $("meus-cards").innerHTML = meus.length
+    ? `<h3>Meus cards (${meus.length})</h3>` + meus.map((c) => `
+      <article class="topico" data-card="${c.id}">
+        <b>${escapar(c.frente)}</b>
+        <p class="meta">${escapar(c.verso)}</p>
+        <div class="controles">
+          <button class="secundario" data-editar="${c.id}">Editar</button>
+          <button class="secundario" data-excluir="${c.id}">Excluir</button>
+        </div>
+      </article>`).join("")
+    : "";
+  document.querySelectorAll("[data-excluir]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      estado.cardsProprios = estado.cardsProprios.filter((c) => c.id !== btn.dataset.excluir);
+      delete estado.flashcards[btn.dataset.excluir];
+      if (cardAtual?.id === btn.dataset.excluir) cardAtual = null;
+      salvar(); renderFlashcards();
+    }));
+  document.querySelectorAll("[data-editar]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      const card = estado.cardsProprios.find((c) => c.id === btn.dataset.editar);
+      if (!card) return;
+      const frente = prompt("Frente do card:", card.frente);
+      if (frente === null) return;
+      const verso = prompt("Verso do card:", card.verso);
+      if (verso === null) return;
+      card.frente = frente.trim() || card.frente;
+      card.verso = verso.trim() || card.verso;
+      salvar(); cardAtual = null; renderFlashcards();
+    }));
+}
+
+/* ---------- prática ---------- */
+function renderPratica() {
+  const ling = $("filtro-linguagem").value;
+  const dif = $("filtro-dificuldade").value;
+  const lista = DESAFIOS.filter((d) =>
+    (!ling || d.linguagem === ling) && (!dif || d.dificuldade === dif));
+  const resolvidos = DESAFIOS.filter((d) => estado.pratica[d.id]?.resolvido).length;
+  $("pratica-contador").textContent = `${resolvidos}/${DESAFIOS.length} resolvidos`;
+  $("lista-desafios").innerHTML = lista.length ? lista.map((d) => `
+    <button class="desafio" data-id="${d.id}">
+      <h3>${estado.pratica[d.id]?.resolvido ? "✅ " : ""}${escapar(d.titulo)}</h3>
+      <span class="chip">${d.linguagem}</span><span class="chip">${d.dificuldade}</span>
+      <span class="chip">${escapar(d.tema)}</span>
+    </button>`).join("")
+    : vazio("Nenhum desafio com esse filtro.");
+  document.querySelectorAll(".desafio").forEach((el) =>
+    el.addEventListener("click", () => abrirDesafio(el.dataset.id)));
+}
+
+function abrirDesafio(id) {
+  desafioAberto = DESAFIOS.find((d) => d.id === id);
+  const d = desafioAberto;
+  const s = (estado.pratica[d.id] ??= { codigo: d.codigoInicial, resolvido: false, tentativas: 0 });
+  const executa = d.linguagem === "JavaScript" || d.linguagem === "Python";
+  const exigencias = (d.exigencias ?? []).map((e) => `<li>${escapar(e)}</li>`).join("");
+  const exemplos = (d.exemplos ?? []).map((e) =>
+    `<div class="teste">Entrada: <code>${escapar(e.entrada)}</code> → Saída: <code>${escapar(e.saida)}</code></div>`).join("");
+  const dicas = (d.dicas ?? []).map((dica, i) =>
+    `<details><summary>dica ${i + 1}</summary><p class="gabarito">${escapar(dica)}</p></details>`).join("");
+  $("desafio-aberto").innerHTML = `<article class="topico">
+    <h3>${escapar(d.titulo)}</h3>
+    <span class="chip">${d.linguagem}</span><span class="chip">${d.dificuldade}</span>
+    <span class="chip">${escapar(d.tema)}</span>
+    <p>${escapar(d.enunciado)}</p>
+    ${exigencias ? `<p><b>Exigências:</b></p><ul>${exigencias}</ul>` : ""}
+    ${exemplos}
+    ${d.linguagem === "Python" ? `<p class="meta">Python executa no navegador via Pyodide (carrega sob demanda, precisa de internet na primeira vez). Sem internet, use o gabarito e a autocorreção honesta.</p>` : ""}
+    ${d.linguagem === "Java" ? `<p class="meta">Java não executa no navegador: code na mão, revele o gabarito e faça autocorreção honesta.</p>` : ""}
+    ${dicas}
+    <textarea class="codigo" id="editor" spellcheck="false">${escapar(s.codigo)}</textarea>
+    <div class="controles">
+      ${executa ? `<button class="primario" id="btn-testar">Verificar com testes</button>` : ""}
+      <button class="secundario" id="btn-gabarito">Ver gabarito</button>
+      <button class="secundario" data-auto="acertei">Acertei</button>
+      <button class="secundario" data-auto="quase">Quase</button>
+      <button class="secundario" data-auto="errei">Errei</button>
+    </div>
+    <div id="resultado"></div>
+    <div id="gabarito" hidden><pre class="gabarito">${escapar(d.gabarito)}</pre></div>
+  </article>`;
+  $("editor").addEventListener("input", (e) => { s.codigo = e.target.value; salvar(); });
+  $("btn-gabarito").addEventListener("click", () => { $("gabarito").hidden = false; });
+  $("btn-testar")?.addEventListener("click", async (e) => {
+    s.tentativas++;
+    e.target.disabled = true;
+    $("resultado").innerHTML = "<p>Rodando testes…</p>";
+    const resultados = d.linguagem === "Python"
+      ? await rodarTestesPython(d, $("editor").value)
+      : rodarTestes(d, $("editor").value);
+    e.target.disabled = false;
+    s.resolvido = resultados.length > 0 && resultados.every((r) => r.ok);
+    if (s.resolvido) registrarAtividade();
+    salvar();
+    $("resultado").innerHTML = resultados.map((r, i) =>
+      `<div class="teste ${r.ok ? "ok" : "erro"}">Teste ${i + 1}: ${r.ok ? "passou" : "falhou"} — ${escapar(r.detalhe)}</div>`).join("") +
+      (s.resolvido ? "<p>Resolvido. O Caco viu e aprovou.</p>" : "");
+    renderPratica();
+  });
+  document.querySelectorAll("[data-auto]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      s.autoavaliacao = btn.dataset.auto;
+      s.resolvido = btn.dataset.auto === "acertei";
+      s.tentativas++; salvar(); renderPratica();
+      $("resultado").innerHTML = `<p>Registrado: ${btn.dataset.auto}.</p>`;
+    }));
+  $("desafio-aberto").scrollIntoView({ behavior: "smooth" });
+}
+
+/* ---------- perfil: XP, ofensiva e conquistas só aqui ---------- */
+const CONQUISTAS = [
+  ["Primeiro passo", "Concluir o primeiro tópico", (s) => s.feitosTotal >= 1],
+  ["Aquecendo", "Concluir 10 tópicos", (s) => s.feitosTotal >= 10],
+  ["Meio do covil", "Concluir 50 tópicos", (s) => s.feitosTotal >= 50],
+  ["Base sólida", "Concluir 100 tópicos", (s) => s.feitosTotal >= 100],
+  ["Trilha completa", "Concluir os 151 tópicos", (s) => s.feitosTotal >= 151],
+  ["Mão na massa", "Fazer 25 exercícios", (s) => s.exerciciosFeitos >= 25],
+  ["Sem olhar o gabarito", "Fazer 100 exercícios", (s) => s.exerciciosFeitos >= 100],
+  ["Memória afiada", "100 revisões de flashcards", (s) => s.revisoes >= 100],
+  ["Arena", "Resolver 10 desafios de prática", (s) => s.desafiosResolvidos >= 10],
+  ["Rip and tear", "Resolver todos os desafios", (s) => s.desafiosResolvidos >= s.desafiosTotal],
+  ["Ofensiva de 3 dias", "Estudar 3 dias seguidos", (s) => s.ofensiva >= 3],
+  ["Ofensiva de 7 dias", "Estudar 7 dias seguidos", (s) => s.ofensiva >= 7],
+  ["Bloco fechado", "Concluir um bloco inteiro", (s) => s.porBloco.some((b) => b.feitos === b.total)],
+  ["Confiança alta", "Confiança média 8+ num bloco", (s) => s.porBloco.some((b) => b.confiancaMedia >= 8)],
+  ["Constância", "20 dias ativos de estudo", (s) => s.diasAtivos >= 20],
+];
+
+function renderPerfil() {
+  const s = estatisticas(topicos, estado, DESAFIOS, mapaExercicios);
+  const titulos = ["Novato do covil", "Explorador", "Caçador de bugs", "Slayer de algoritmos", "Mestre do covil"];
+  const titulo = titulos[Math.min(s.nivel - 1, titulos.length - 1)];
+  $("perfil").innerHTML = `
+    <h2>Perfil</h2>
+    <p class="meta">Nível ${s.nivel} · ${titulo} · ${s.xp} XP · ofensiva de ${s.ofensiva} dia(s) · ${s.diasAtivos} dias ativos</p>
+    <div class="barra"><i style="width:${Math.min(100, (s.xp % 100))}%"></i></div>
+    <div class="conquistas">${CONQUISTAS.map(([nome, desc, teste]) => `
+      <div class="conquista ${teste(s) ? "desbloqueada" : ""}">
+        <b>${nome}</b><small>${desc}</small>
+      </div>`).join("")}</div>`;
+}
+
+$("btn-perfil").addEventListener("click", () => {
+  const abrir = $("perfil").hidden;
+  $("perfil").hidden = !abrir;
+  $("btn-perfil").setAttribute("aria-expanded", String(abrir));
+  if (abrir) { renderPerfil(); $("perfil").scrollIntoView({ behavior: "smooth" }); }
+});
+
+/* ---------- Caco agente: chat + desempenho ---------- */
+let cacoAba = "chat";
+
+function renderCaco() {
+  document.querySelectorAll("[data-caco-aba]").forEach((b) =>
+    b.classList.toggle("ativa", b.dataset.cacoAba === cacoAba));
+  $("caco-chat-rodape").hidden = cacoAba !== "chat";
+  if (cacoAba === "desempenho") { renderDesempenho(); return; }
+  const mensagens = estado.cacoMensagens ?? [];
+  $("caco-corpo").innerHTML = `<div class="caco-mensagens">${
+    mensagens.length
+      ? mensagens.map((m) => `<div class="msg ${m.autor}">${escapar(m.texto)}</div>`).join("")
+      : `<div class="msg caco">Fala. Sou o Caco, acompanho seu desempenho aqui no covil e tiro suas dúvidas da trilha. Pergunta o que estudar hoje ou pede um teste.</div>`
+  }</div>`;
+  $("caco-corpo").scrollTop = $("caco-corpo").scrollHeight;
+}
+
+function renderDesempenho() {
+  const s = estatisticas(topicos, estado, DESAFIOS, mapaExercicios);
+  const areas = [...s.porArea].sort((a, b) => a.pct - b.pct).slice(0, 6);
+  $("caco-corpo").innerHTML = `
+    <div class="stat"><b>${s.feitosTotal}/${s.totalTopicos} tópicos · nível ${s.nivel} · ${s.xp} XP</b>
+      <small>Ofensiva de ${s.ofensiva} dia(s) · ${s.diasAtivos} dias ativos${s.diasProva >= 0 ? ` · faltam ${s.diasProva} dias pra prova do TCE-GO` : ""}</small></div>
+    ${s.porBloco.map((b) => `<div class="stat"><b>${b.nome}: ${b.feitos}/${b.total} (${b.pct}%)</b>
+      <small>Estudando ${b.estudando} · revisar ${b.revisar} · confiança média ${b.confiancaMedia}/10${b.proximo ? ` · próximo: ${escapar(b.proximo.titulo)}` : " · bloco concluído"}</small>
+      <div class="barra"><i style="width:${b.pct}%"></i></div></div>`).join("")}
+    <div class="stat"><b>Exercícios ${s.exerciciosFeitos}/${s.exerciciosTotal} · Flashcards ${s.cardsHoje} hoje · Prática ${s.desafiosResolvidos}/${s.desafiosTotal}</b>
+      <small>${s.revisoes} revisões de flashcards no total</small></div>
+    <div class="stat"><b>Áreas que pedem atenção</b>
+      <small>${areas.map((a) => `${escapar(a.area)} (${a.pct}%)`).join(" · ") || "sem dados ainda"}</small></div>
+    ${s.fracos.length ? `<div class="stat"><b>Pontos fracos</b>
+      <small>${s.fracos.map((t) => escapar(t.titulo)).join(" · ")}</small></div>` : ""}
+    <div class="stat"><b>Sugestão do Caco</b>
+      <small>${s.cardsHoje > 0 ? `Revisa os ${s.cardsHoje} flashcards de hoje e ` : ""}ataca o próximo tópico da fila, um passo de cada vez.</small></div>`;
+}
+
+async function enviarAoCaco(pergunta) {
+  const texto = pergunta.trim();
+  if (!texto) return;
+  estado.cacoMensagens ??= [];
+  estado.cacoMensagens.push({ autor: "eu", texto });
+  estado.cacoMensagens.push({ autor: "caco", texto: "…" });
+  salvar(); renderCaco();
+  const { resposta } = await perguntarAoCaco(texto, topicos, estado, DESAFIOS, mapaExercicios);
+  estado.cacoMensagens[estado.cacoMensagens.length - 1] = { autor: "caco", texto: resposta };
+  estado.cacoMensagens = estado.cacoMensagens.slice(-60);
+  salvar(); renderCaco();
+}
+
+$("btn-caco").addEventListener("click", () => {
+  const abrir = $("painel-caco").hidden;
+  $("painel-caco").hidden = !abrir;
+  $("btn-caco").setAttribute("aria-expanded", String(abrir));
+  if (abrir) renderCaco();
+});
+document.querySelectorAll("[data-caco-aba]").forEach((b) =>
+  b.addEventListener("click", () => { cacoAba = b.dataset.cacoAba; renderCaco(); }));
+document.querySelectorAll("[data-pergunta]").forEach((b) =>
+  b.addEventListener("click", () => enviarAoCaco(b.dataset.pergunta)));
+$("caco-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const entrada = $("caco-entrada");
+  enviarAoCaco(entrada.value);
+  entrada.value = "";
+});
+
+/* ---------- navegação e início ---------- */
+function renderTudo() { renderProgresso(); renderAreas(); renderTopicos(); }
+
+document.querySelectorAll("#abas button").forEach((btn) =>
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#abas button").forEach((b) => b.classList.toggle("ativa", b === btn));
+    for (const aba of ["topicos", "flashcards", "pratica"])
+      $(`secao-${aba}`).hidden = aba !== btn.dataset.aba;
+    if (btn.dataset.aba === "flashcards") renderFlashcards();
+    if (btn.dataset.aba === "pratica") renderPratica();
+  }));
+
+$("busca").addEventListener("input", renderTopicos);
+$("filtro-status").addEventListener("change", renderTopicos);
+$("filtro-area").addEventListener("change", renderTopicos);
+$("filtro-linguagem").addEventListener("change", renderPratica);
+$("filtro-dificuldade").addEventListener("change", renderPratica);
+$("btn-criar-card").addEventListener("click", () => {
+  const frente = $("novo-frente").value.trim();
+  const verso = $("novo-verso").value.trim();
+  if (!frente || !verso) return;
+  estado.cardsProprios.push({
+    id: `proprio-${Date.now()}`, frente, verso, bloco: $("novo-bloco").value,
+  });
+  salvar();
+  $("novo-frente").value = ""; $("novo-verso").value = "";
+  cardAtual = null; renderFlashcards();
+});
+
+onSyncChange?.((ativo) => {
+  $("sync-status").textContent = ativo
+    ? "Sincronizado com o backend do covil."
+    : "Salvando neste navegador. Rode o backend (server/) para sincronizar entre aparelhos.";
+});
+[topicos, mapaExercicios] = await Promise.all([carregarTopicos(), carregarExercicios()]);
+renderTudo();
+const sincronizado = await sincronizarEstado(estado).catch(() => null);
+if (sincronizado) { estado = sincronizado; renderTudo(); }

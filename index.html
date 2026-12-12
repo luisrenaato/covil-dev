@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Covil Dev — constrói a base em silêncio</title>
+<meta name="description" content="Trilha gratuita de estudos de programação: base, faculdade e concurso, com exercícios, flashcards, prática de código e o Caco acompanhando seu desempenho.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/caco.png" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topo">
+  <div class="logo"><img src="assets/caco.png" alt="Caco, mascote do Covil Dev"></div>
+  <div>
+    <h1>Covil <span>Dev</span></h1>
+    <p class="terminal mono">~/covil-dev <b>$_</b> constrói a base em silêncio</p>
+  </div>
+  <div class="progresso-geral" id="progresso-geral"></div>
+  <button class="btn-perfil" id="btn-perfil" aria-expanded="false">Perfil</button>
+</header>
+<p class="contagem-tce" id="contagem-tce"></p>
+<p class="sync-status" id="sync-status"></p>
+
+<nav class="abas" id="abas" aria-label="Seções do app">
+  <button data-aba="topicos" class="ativa">Tópicos</button>
+  <button data-aba="flashcards">Flashcards</button>
+  <button data-aba="pratica">Prática</button>
+</nav>
+
+<main>
+  <section class="perfil" id="perfil" hidden></section>
+
+  <!-- ===== Tópicos (home limpa de organização) ===== -->
+  <section id="secao-topicos">
+    <div class="continuar" id="continuar"></div>
+    <div class="blocos" id="blocos"></div>
+    <div class="trilha" id="trilha"></div>
+    <div class="filtros">
+      <input type="search" id="busca" placeholder="Buscar tópico em todos os blocos…" aria-label="Buscar tópico">
+      <select id="filtro-status" aria-label="Filtrar por status">
+        <option value="">Todos os status</option>
+        <option>Não iniciado</option><option>Estudando</option>
+        <option>Concluído</option><option>Revisar</option>
+      </select>
+      <select id="filtro-area" aria-label="Filtrar por área"></select>
+    </div>
+    <div id="lista-topicos"></div>
+  </section>
+
+  <!-- ===== Flashcards ===== -->
+  <section id="secao-flashcards" hidden>
+    <div class="blocos" id="baralhos"></div>
+    <div id="revisao"></div>
+    <details class="criar-card">
+      <summary>Criar meu card</summary>
+      <label>Frente <input id="novo-frente" type="text"></label>
+      <label>Verso <textarea id="novo-verso" rows="3"></textarea></label>
+      <label>Bloco
+        <select id="novo-bloco">
+          <option value="base">Base 2026</option>
+          <option value="faculdade">Faculdade 2027</option>
+          <option value="tce">TCE-GO 2026</option>
+        </select>
+      </label>
+      <button id="btn-criar-card" class="primario">Adicionar card</button>
+    </details>
+    <div id="meus-cards"></div>
+  </section>
+
+  <!-- ===== Prática ===== -->
+  <section id="secao-pratica" hidden>
+    <div class="filtros">
+      <select id="filtro-linguagem" aria-label="Filtrar por linguagem">
+        <option value="">Todas as linguagens</option>
+        <option>JavaScript</option><option>Python</option><option>Java</option>
+      </select>
+      <select id="filtro-dificuldade" aria-label="Filtrar por dificuldade">
+        <option value="">Todas as dificuldades</option>
+        <option>Fácil</option><option>Médio</option><option>Difícil</option>
+      </select>
+      <span id="pratica-contador"></span>
+    </div>
+    <div id="lista-desafios"></div>
+    <div id="desafio-aberto"></div>
+  </section>
+</main>
+
+<footer>
+  <p>100% gratuito e reconhecido · progresso salvo no navegador e, com o backend opcional, sincronizado entre aparelhos</p>
+</footer>
+
+<!-- ===== Caco, agente do covil ===== -->
+<button class="btn-caco" id="btn-caco" aria-label="Abrir o Caco" aria-expanded="false">
+  <img src="assets/caco.png" alt="">
+</button>
+<section class="painel-caco" id="painel-caco" hidden aria-label="Caco, agente de estudos">
+  <div class="caco-cabeca">
+    <img src="assets/caco.png" alt="">
+    <div><b>Caco</b><small>acompanha seu desempenho e tira dúvidas</small></div>
+  </div>
+  <div class="caco-abas">
+    <button data-caco-aba="chat" class="ativa">Chat</button>
+    <button data-caco-aba="desempenho">Desempenho</button>
+  </div>
+  <div class="caco-corpo" id="caco-corpo"></div>
+  <div id="caco-chat-rodape">
+    <div class="caco-atalhos">
+      <button data-pergunta="O que eu estudo hoje?">O que estudo hoje?</button>
+      <button data-pergunta="Onde eu estou travado?">Onde estou travado?</button>
+      <button data-pergunta="Me testa com um exercício">Me testa</button>
+      <button data-pergunta="Como está meu desempenho?">Meu desempenho</button>
+    </div>
+    <form class="caco-enviar" id="caco-form">
+      <input id="caco-entrada" type="text" placeholder="Pergunta pro Caco…" aria-label="Pergunta pro Caco" autocomplete="off">
+      <button class="primario" type="submit">Enviar</button>
+    </form>
+  </div>
+</section>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

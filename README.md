@@ -1,0 +1,99 @@
+# 🕳️ Covil Dev
+
+Desce pro covil, constrói a base em silêncio e sobe pronto. Uma trilha gratuita e organizada para construir uma base de programação de verdade, do primeiro algoritmo até a entrevista técnica, sem pagar nada e sem se perder no meio de mil abas abertas.
+
+A ideia é simples: conteúdos em ordem de aprendizado, cada um com o que estudar, vídeo, material gratuito reconhecido, exercícios para conferir se entendeu, flashcards de revisão e desafios para codar na mão. Você marca o que fez, avalia sua confiança e anota o que aprendeu.
+
+## 🧭 Como a trilha é organizada
+
+A trilha é dividida em três blocos separados, cada um com seu progresso próprio:
+
+- **Base** — lógica de programação e linguagens: algoritmos, estruturas de dados, POO, Python, Java, JavaScript, TypeScript, Git, SQL, HTTP e boas práticas. É o alicerce para responder qualquer pergunta de base sem travar, de classe em Java x JavaScript até busca binária codada na mão.
+- **Faculdade** — disciplinas de Engenharia de Software período a período: matemática discreta, estruturas de dados, POO, engenharia de software, UX, banco de dados, sistemas operacionais e redes.
+- **Concurso** — conteúdo programático de concurso de TI organizado por disciplina, com peso de cada uma na prova e prioridade de estudo.
+
+## ✨ O que você encontra
+
+- Tópicos em ordem de aprendizado, um puxando o outro, com referências cruzadas quando um assunto depende de outro.
+- Para cada tópico: o que estudar, playlist ou vídeo no YouTube, livro ou material gratuito, documentação oficial e o porquê daquele recurso ser o escolhido.
+- Exercícios específicos por tópico, com dica e gabarito escondidos para você tentar antes de olhar.
+- Flashcards estilo Anki, com repetição espaçada e fila de revisão do dia.
+- Desafios de prática para codar na mão no editor, com exigências de linguagem e restrições, testes automáticos quando a linguagem roda no navegador e gabarito para autocorreção honesta quando não roda.
+- Acompanhamento de progresso, status, confiança de 0 a 10 e notas livres por tópico.
+- Home limpa de organização: card de continuar estudando, blocos com progresso próprio, mapa em trilha com nós clicáveis, busca e filtros. XP, ofensiva e conquistas ficam atrás do botão Perfil, sem poluir a tela.
+- O Caco, mascote e agente do covil: chat que acompanha seu desempenho real, recomenda o próximo passo, monta o plano do dia, aponta onde você está travado, te testa com exercício e tira dúvidas da trilha, mais a aba Desempenho com estatísticas por bloco e área, evolução e pontos fracos.
+
+## 🆓 Tudo gratuito e reconhecido
+
+Nenhum recurso pago entra na trilha. As fontes são as referências consagradas de cada assunto: CS50 de Harvard, freeCodeCamp, MDN da Mozilla, Eloquent JavaScript, You Don't Know JS, Pro Git, Curso em Vídeo, Bóson Treinamentos, Loiane Groner, DevDojo, Univesp, documentação oficial das linguagens e leis e editais oficiais quando o assunto é concurso.
+
+## 🚀 Como usar
+
+1. Escolha um bloco e siga os tópicos na ordem.
+2. Assista ou leia o material indicado e faça os exercícios do tópico.
+3. Só marque como concluído quando conseguir explicar o assunto sem olhar.
+4. Revise os flashcards todo dia, nem que sejam cinco minutos.
+5. Use a prática de código para transformar teoria em memória muscular.
+
+## 💻 Rodando localmente
+
+O aplicativo completo está neste repositório, em HTML, CSS e JavaScript puro, sem build e sem dependências. É só servir a pasta com qualquer servidor estático:
+
+```bash
+python3 -m http.server 8000
+```
+
+Depois abra `http://localhost:8000` no navegador, no computador ou no celular na mesma rede.
+
+Nesta versão do repositório, o progresso, as notas, os flashcards e a prática são salvos localmente no navegador, via `localStorage`. Para sincronizar entre celular e computador, rode o backend opcional:
+
+```bash
+node server/server.js
+```
+
+Ele serve o app e guarda o estado em `server/estado.json` (fora do Git). Detalhes e avisos de segurança em [server/README.md](server/README.md).
+
+## 👹 O Caco, agente do covil
+
+O botão com a carinha do Caco, no canto da tela, abre o agente de estudos. Sem nenhuma chave, ele já responde a partir dos seus dados locais: o que estudar hoje, onde você está travado, seu desempenho e testes com exercício. Para ele responder qualquer dúvida com IA de verdade, defina a chave no servidor (nunca no código nem no navegador):
+
+```bash
+COVIL_IA_CHAVE=sua-chave node server/server.js
+```
+
+A chave fica só no servidor, o frontend manda apenas a pergunta e um resumo das suas estatísticas. Variáveis opcionais `COVIL_IA_URL` e `COVIL_IA_MODELO` permitem usar qualquer API compatível com OpenAI. Sem chave, o endpoint responde 501 e o Caco usa as respostas locais.
+
+## 📱 Ícone e instalação
+
+O app declara `manifest.webmanifest` e os ícones do Caco (`assets/icone-180.png`, `icone-192.png` e `icone-512.png`, gerados a partir dele sobre preto). Servido pelo backend ou por um servidor estático, dá para adicionar à tela de início do celular e instalar como aplicativo no computador, com a carinha do Caco como ícone.
+
+## 🗂️ Estrutura de pastas
+
+- `index.html` — página única do app: home de organização, abas Tópicos, Flashcards e Prática, Perfil e o painel do Caco.
+- `manifest.webmanifest` — nome, cores e ícones para instalar como aplicativo.
+- `css/style.css` — estética Doom com intuito dev: preto, vinho sangue, chanfros estilo HUD, nós octogonais e grade de circuito, mobile-first.
+- `js/app.js` — interface, mapa em trilha, perfil e painel do Caco.
+- `js/dados.js` — carrega os 151 tópicos de `data/*.json`.
+- `js/estado.js` — persistência em `localStorage` e sincronização opcional com o backend.
+- `js/exercicios.js` — exercícios específicos por tópico, de `data/exercicios.json`.
+- `js/flashcards.js` — baralhos e repetição espaçada estilo Anki.
+- `js/pratica.js` — 41 desafios de código: JavaScript e Python executando com testes, Java com gabarito e autocorreção honesta.
+- `js/caco.js` — estatísticas de desempenho e o agente Caco, local ou via IA do backend.
+- `assets/caco.png` — o Caco, Cacodemon cartunesco desenhado à mão, só a carinha com fundo transparente, arte original do projeto.
+- `assets/icone-*.png` — ícones do app gerados do Caco sobre preto.
+- `data/` — conteúdos completos em JSON, um arquivo por bloco, com links preservados, mais os exercícios por tópico.
+- `server/` — backend opcional em Node puro: sincronização de estado e IA do Caco.
+- `scripts/` — geração dos exercícios por tópico.
+- `docs/` — arquitetura e especificação completa do app.
+
+## 🛠️ Tecnologias
+
+HTML, CSS e JavaScript puro, sem build e sem dependências. Python na prática roda no navegador via Pyodide, carregado sob demanda. O backend opcional é Node puro, também sem dependências.
+
+## 🤝 Contribuindo
+
+Achou um recurso gratuito melhor, um link quebrado ou um tópico faltando? Abra uma issue ou um pull request. A trilha foi feita para ser usada e melhorada por qualquer pessoa que esteja construindo a própria base.
+
+## 📄 Licença
+
+MIT. Use, copie, adapte e compartilhe.

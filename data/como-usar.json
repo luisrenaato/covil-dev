@@ -1,0 +1,38 @@
+{
+ "aba": "Como usar",
+ "linhas": [
+  [
+   "Como usar esta planilha — ✅ 100% GRATUITO"
+  ],
+  [
+   "SELO 100% GRATUITO E RECONHECIDO: nenhum recurso desta planilha é pago — só material gratuito de referência (CS50/Harvard, freeCodeCamp, MDN/Mozilla, Univesp, Bóson, Guanabara, Loiane, DevDojo, Oracle, W3C, NN/g, leis oficiais, FCC/TCE-GO). Se algum site tentar te vender algo (certificado, ebook, plano), ignore: o conteúdo indicado aqui é o gratuito."
+  ],
+  [
+   "1. Três blocos separados, um por aba, cada um com cor e resumo de progresso próprios: 🔵 Base 2026 (lógica e linguagens) · 🟢 Faculdade 2027 (3º e 4º período completos) · 🟠 TCE-GO 2026 (concurso). Nada misturado: abra a aba do bloco que você vai estudar."
+  ],
+  [
+   "2. É catálogo de conteúdos, não cronograma: sem semana nem data. Dentro de cada aba, siga a área/disciplina e a coluna Ordem."
+  ],
+  [
+   "3. Ordem sugerida: até 17/01/2027, prioridade prática é o TCE-GO (a prova vem antes do ano letivo) — disciplinas de 5 questões peso 2 e Português/Matemática primeiro. A Base 2026 sustenta os dois outros blocos; a Faculdade 2027 entra com o semestre."
+  ],
+  [
+   "4. Faculdade 2027 tem TUDO do ano numa aba só, disciplina por disciplina. Onde o assunto já existe na Base 2026 (ED I/II, POO I/II, BD, Redes), o subtópico traz a referência cruzada (ex.: “ver também Base 2026, POO 1–2”) para você não estudar duas vezes sem necessidade."
+  ],
+  [
+   "5. TCE-GO 2026 foi montado pelo conteúdo programático oficial do Edital nº 01/2026 (FCC): Gerais 25 questões peso 1 + Específicos de TI 45 peso 2 + discursiva (estudo de caso), prova em 17/01/2027 em Goiânia. Suas anotações estão no ZIP “Luis no TCE-20261020T113316Z-1-001.zip” do repositório privado Obsidian no GitHub — marque Status/Confiança conforme o que já estudou nelas."
+  ],
+  [
+   "6. Para cada tópico: assista ao vídeo clicando no link, leia o material se tiver, e só marque Concluído quando conseguir explicar sem olhar e resolver um exercício sozinho. Confiança 0–10 honesta: abaixo de 4 volta pra fila de revisão; 8+ é “ensino pra alguém”."
+  ],
+  [
+   "7. Cada aba de bloco tem seu resumo automático no fim (total, concluídos, % e confiança média) — o progresso de um bloco não mistura com o outro."
+  ],
+  [
+   "8. Links gratuitos verificados em 11/12/2026. Se algum vídeo sair do ar, busque o nome da playlist no canal indicado na aba Canais."
+  ],
+  [
+   "9. Qualidade acima de quantidade: cada tópico aponta para a fonte gratuita mais reconhecida daquele assunto; a coluna “Por que esse recurso” explica a escolha."
+  ]
+ ]
+}

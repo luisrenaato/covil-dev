@@ -1,0 +1,166 @@
+// Estado do Covil Dev: localStorage é a base; o servidor é um bônus.
+//
+// - carregarEstado()/salvarEstado(estado): síncronos, como sempre — o app
+//   abre e salva na hora, sem depender de rede.
+// - Se o app estiver sendo servido pelo backend opcional (server/server.js),
+//   salvarEstado também agenda um PUT /api/estado (com debounce) e
+//   sincronizarEstado(estadoAtual) busca o estado salvo no servidor na
+//   abertura, mesclando com o local. Sem servidor (GitHub Pages, arquivo
+//   local, servidor caído), tudo falha em silêncio e vale o localStorage.
+// - backendAtivo / onSyncChange(cb): a UI usa para mostrar se está
+//   sincronizando (true depois da primeira resposta boa do servidor;
+//   volta a false se uma tentativa falhar).
+
+const CHAVE = "covil-dev-v1";
+const URL_ESTADO = "/api/estado";
+const TIMEOUT_MS = 1500; // curto: sincronizar nunca pode travar a abertura
+const DEBOUNCE_MS = 800; // espera a poeira baixar antes de enviar
+
+const padrao = {
+  topicos: {},      // id -> {feito, status, confianca, notas, exercicios:{i:true}}
+  flashcards: {},   // id -> {intervalo, proximaRevisao, revisoes}
+  cardsProprios: [],// {id, frente, verso, bloco}
+  pratica: {},      // id -> {codigo, resolvido, tentativas, autoavaliacao}
+  historico: {},    // "2026-12-11" -> nº de ações de estudo no dia (ofensiva/evolução)
+  cacoMensagens: [],// conversa com o Caco: {autor: "eu"|"caco", texto}
+};
+
+/* ---------- sinal de sincronização para a UI ---------- */
+
+export let backendAtivo = false;
+const ouvintes = new Set();
+
+/** Registra um callback chamado com true/false quando o backend muda de estado. Retorna a função para cancelar. */
+export function onSyncChange(callback) {
+  ouvintes.add(callback);
+  return () => ouvintes.delete(callback);
+}
+
+function definirBackendAtivo(ativo) {
+  if (backendAtivo === ativo) return;
+  backendAtivo = ativo;
+  for (const callback of ouvintes) {
+    try { callback(ativo); } catch { /* ouvinte quebrado não quebra o app */ }
+  }
+}
+
+/* ---------- leitura/escrita local (síncrona) ---------- */
+
+export function carregarEstado() {
+  try {
+    const bruto = localStorage.getItem(CHAVE);
+    if (!bruto) return structuredClone(padrao);
+    return { ...structuredClone(padrao), ...JSON.parse(bruto) };
+  } catch {
+    return structuredClone(padrao);
+  }
+}
+
+function gravarLocal(estado) {
+  try {
+    localStorage.setItem(CHAVE, JSON.stringify(estado));
+  } catch { /* modo privado / cota cheia: segue o jogo, o servidor pode salvar */ }
+}
+
+export function salvarEstado(estado) {
+  gravarLocal(estado);
+  agendarEnvio(estado);
+}
+
+/* ---------- sincronização com o servidor (opcional) ---------- */
+
+let temporizador = null;
+let estadoPendente = null;
+
+function agendarEnvio(estado) {
+  estadoPendente = estado;
+  clearTimeout(temporizador);
+  temporizador = setTimeout(enviarPendente, DEBOUNCE_MS);
+}
+
+async function enviarPendente() {
+  if (!estadoPendente) return;
+  const estado = estadoPendente;
+  estadoPendente = null;
+  try {
+    const corpo = JSON.stringify(estado);
+    const resposta = await fetchComTimeout(URL_ESTADO, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: corpo,
+      // keepalive deixa o envio terminar mesmo se a aba fechar no meio;
+      // o navegador limita o corpo nesse modo, então só para estados leves.
+      keepalive: corpo.length < 60_000,
+    });
+    definirBackendAtivo(resposta.ok);
+  } catch {
+    definirBackendAtivo(false); // sem servidor: fallback local, sem drama
+  }
+}
+
+// Se a aba fechar/esconder com envio agendado, tenta mandar na hora.
+if (typeof document !== "undefined") {
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden" && estadoPendente) {
+      clearTimeout(temporizador);
+      enviarPendente();
+    }
+  });
+}
+
+function fetchComTimeout(url, opcoes = {}) {
+  const controle = new AbortController();
+  const limite = setTimeout(() => controle.abort(), TIMEOUT_MS);
+  return fetch(url, { ...opcoes, signal: controle.signal })
+    .finally(() => clearTimeout(limite));
+}
+
+/**
+ * Busca o estado no servidor e mescla com o atual.
+ * Retorna o estado mesclado (já gravado no localStorage) quando o servidor
+ * tem algo salvo; retorna null quando não há servidor ou nada salvo — nesse
+ * caso a UI mantém o estado local (e, se o servidor respondeu vazio, o
+ * estado local é enviado para semear a sincronização).
+ */
+export async function sincronizarEstado(estadoAtual) {
+  let doServidor;
+  try {
+    const resposta = await fetchComTimeout(URL_ESTADO);
+    if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+    doServidor = await resposta.json();
+  } catch {
+    definirBackendAtivo(false);
+    return null;
+  }
+  definirBackendAtivo(true);
+
+  if (!doServidor || typeof doServidor !== "object" || !Object.keys(doServidor).length) {
+    agendarEnvio(estadoAtual); // servidor vazio: sobe o que já existe local
+    return null;
+  }
+
+  const mesclado = mesclar(estadoAtual, doServidor);
+  gravarLocal(mesclado);
+  agendarEnvio(mesclado); // devolve o mesclado para os dois lados convergirem
+  return mesclado;
+}
+
+// Mescla rasa por seção: nos mapas por id (topicos/flashcards/pratica) o
+// servidor vence id a id, mas ids que só existem localmente são mantidos;
+// cardsProprios é a união por id. Nada de progresso se perde na sincronia.
+function mesclar(local, servidor) {
+  const mesclado = { ...structuredClone(padrao), ...local, ...servidor };
+  for (const secao of ["topicos", "flashcards", "pratica", "historico"]) {
+    mesclado[secao] = { ...(local?.[secao] ?? {}), ...(servidor?.[secao] ?? {}) };
+  }
+  const cards = new Map();
+  for (const card of [...(local?.cardsProprios ?? []), ...(servidor?.cardsProprios ?? [])]) {
+    if (card?.id) cards.set(card.id, card);
+  }
+  mesclado.cardsProprios = [...cards.values()];
+  // Conversa com o Caco: fica a mais longa dos dois lados.
+  mesclado.cacoMensagens =
+    (servidor?.cacoMensagens?.length ?? 0) > (local?.cacoMensagens?.length ?? 0)
+      ? servidor.cacoMensagens : (local?.cacoMensagens ?? []);
+  return mesclado;
+}

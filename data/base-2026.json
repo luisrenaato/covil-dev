@@ -1,0 +1,2164 @@
+{
+ "aba": "Base 2026",
+ "linhas": [
+  [
+   "🔵 BLOCO 1 · BASE 2026 — ✅ 100% GRATUITO — Lógica de Programação e Base (só fontes reconhecidas)",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   "SELO 100% GRATUITO: nenhum livro, curso ou link pago. Este é o bloco Base 2026 (lógica, linguagens e ferramentas). Os outros blocos estão nas abas próprias: Faculdade 2027 (verde) e TCE-GO 2026 (laranja) — nada misturado. Catálogo por área/linguagem, sem datas: siga a coluna Ordem. Preencha só Status e Confiança (0 = nunca vi, 10 = ensino pra alguém).",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   "Área / Linguagem",
+   "Ordem",
+   "Tópico",
+   "O que estudar (subtópicos)",
+   "Vídeo / Playlist no YouTube — grátis (clique)",
+   "Livro / material GRÁTIS (clique)",
+   "Documentação / site grátis (clique)",
+   "Nível",
+   "Prioridade",
+   "Status",
+   "Confiança (0-10)",
+   "Por que esse recurso (reconhecido)"
+  ],
+  [
+   "Lógica e Algoritmos",
+   1,
+   "Pensamento computacional",
+   "Decomposição, padrões, abstração, algoritmo como receita; entrada/processamento/saída",
+   {
+    "texto": "Curso de Algoritmos e Lógica (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dmSj0MHol_aoNYCSGFqvfXV"
+   },
+   {
+    "texto": "Pense em Python — Allen Downey (grátis, pt-BR)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   {
+    "texto": "Pense em Python (ler grátis)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Livro aberto usado em faculdades (Olin/IBMEC); ensina a pensar como cientista da computação."
+  ],
+  [
+   "Lógica e Algoritmos",
+   2,
+   "Variáveis e tipos",
+   "int, float, string, boolean; atribuição; constantes; tipagem estática x dinâmica",
+   {
+    "texto": "Curso de Algoritmos e Lógica (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dmSj0MHol_aoNYCSGFqvfXV"
+   },
+   {
+    "texto": "Pense em Python — Allen Downey (grátis, pt-BR)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   {
+    "texto": "Pense em Python (ler grátis)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Livro aberto usado em faculdades (Olin/IBMEC); ensina a pensar como cientista da computação."
+  ],
+  [
+   "Lógica e Algoritmos",
+   3,
+   "Operadores",
+   "Aritméticos, relacionais, lógicos (E/OU/NÃO), precedência, resto da divisão (%)",
+   {
+    "texto": "Curso de Algoritmos e Lógica (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dmSj0MHol_aoNYCSGFqvfXV"
+   },
+   {
+    "texto": "Pense em Python — Allen Downey (grátis, pt-BR)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   {
+    "texto": "Pense em Python (ler grátis)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Livro aberto usado em faculdades (Olin/IBMEC); ensina a pensar como cientista da computação."
+  ],
+  [
+   "Lógica e Algoritmos",
+   4,
+   "Condicionais",
+   "if/else, else-if encadeado, switch, operador ternário, condições compostas",
+   {
+    "texto": "Curso de Algoritmos e Lógica (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dmSj0MHol_aoNYCSGFqvfXV"
+   },
+   {
+    "texto": "Pense em Python — Allen Downey (grátis, pt-BR)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   {
+    "texto": "Pense em Python (ler grátis)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Livro aberto usado em faculdades (Olin/IBMEC); ensina a pensar como cientista da computação."
+  ],
+  [
+   "Lógica e Algoritmos",
+   5,
+   "Laços de repetição",
+   "for, while, do-while; contador, acumulador, break/continue, laço infinito",
+   {
+    "texto": "Curso de Algoritmos e Lógica (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dmSj0MHol_aoNYCSGFqvfXV"
+   },
+   {
+    "texto": "Pense em Python — Allen Downey (grátis, pt-BR)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   {
+    "texto": "Pense em Python (ler grátis)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Livro aberto usado em faculdades (Olin/IBMEC); ensina a pensar como cientista da computação."
+  ],
+  [
+   "Lógica e Algoritmos",
+   6,
+   "Funções",
+   "Parâmetros, retorno, escopo local/global, passagem por valor/referência, função pura",
+   {
+    "texto": "Python Mundo 3 (Guanabara) — funções",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dksnH2jVTIVNviIMBVYyFnH"
+   },
+   {
+    "texto": "Pense em Python — Allen Downey (grátis, pt-BR)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   {
+    "texto": "Pense em Python (ler grátis)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Livro aberto usado em faculdades (Olin/IBMEC); ensina a pensar como cientista da computação."
+  ],
+  [
+   "Lógica e Algoritmos",
+   7,
+   "Strings",
+   "Indexação, fatiamento, concatenação, métodos (split/join/upper), imutabilidade",
+   {
+    "texto": "Python Mundo 1 (Guanabara) — strings",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dlKP6QQCekuIPky1CiwmdI6"
+   },
+   {
+    "texto": "Pense em Python — Allen Downey (grátis, pt-BR)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   {
+    "texto": "Pense em Python (ler grátis)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Livro aberto usado em faculdades (Olin/IBMEC); ensina a pensar como cientista da computação."
+  ],
+  [
+   "Lógica e Algoritmos",
+   8,
+   "Vetores e matrizes",
+   "Array 1D/2D, percorrer, somar, maior/menor, busca linear",
+   {
+    "texto": "Curso de Algoritmos e Lógica (Guanabara) — vetores",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dmSj0MHol_aoNYCSGFqvfXV"
+   },
+   {
+    "texto": "Pense em Python — Allen Downey (grátis, pt-BR)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   {
+    "texto": "Pense em Python (ler grátis)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Livro aberto usado em faculdades (Olin/IBMEC); ensina a pensar como cientista da computação."
+  ],
+  [
+   "Lógica e Algoritmos",
+   9,
+   "Recursividade",
+   "Caso base, chamada recursiva, pilha de chamadas, fatorial/Fibonacci, quando NÃO usar",
+   {
+    "texto": "Data Structures and Algorithms in Python (freeCodeCamp, EN)",
+    "link": "https://www.youtube.com/watch?v=ybe6EGe_wjo"
+   },
+   {
+    "texto": "Pense em Python — Allen Downey (grátis, pt-BR)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   {
+    "texto": "Pense em Python (ler grátis)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Livro aberto usado em faculdades (Olin/IBMEC); ensina a pensar como cientista da computação."
+  ],
+  [
+   "Lógica e Algoritmos",
+   10,
+   "Complexidade e Big O",
+   "O(1), O(log n), O(n), O(n log n), O(n²); pior/médio caso; tempo x espaço",
+   {
+    "texto": "Data Structures and Algorithms in Python (freeCodeCamp, EN) — Big O",
+    "link": "https://www.youtube.com/watch?v=ybe6EGe_wjo"
+   },
+   {
+    "texto": "CS50 — Harvard: notação assintótica (grátis)",
+    "link": "https://cs50.harvard.edu/x/2025/"
+   },
+   {
+    "texto": "CS50 Harvard (grátis)",
+    "link": "https://cs50.harvard.edu/x/2025/"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Referência mundial gratuita para Big O e análise de algoritmos."
+  ],
+  [
+   "Lógica e Algoritmos",
+   11,
+   "Busca binária",
+   "Pré-requisito: ordenado; meio, esquerda/direita; escrever na mão sem olhar; O(log n)",
+   {
+    "texto": "Data Structures and Algorithms in Python (freeCodeCamp, EN) — searching",
+    "link": "https://www.youtube.com/watch?v=ybe6EGe_wjo"
+   },
+   {
+    "texto": "CS50 — Harvard: algoritmos e busca (grátis)",
+    "link": "https://cs50.harvard.edu/x/2025/"
+   },
+   {
+    "texto": "CS50 Harvard (grátis)",
+    "link": "https://cs50.harvard.edu/x/2025/"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "CS50 ensina busca binária do jeito clássico, com a demonstração da lista telefônica."
+  ],
+  [
+   "Lógica e Algoritmos",
+   12,
+   "Ordenação básica",
+   "Bubble, selection, insertion sort: como funcionam, custo O(n²), quando servem",
+   {
+    "texto": "Algoritmos de Ordenação (Bruno Ribas)",
+    "link": "https://www.youtube.com/playlist?list=PLzZut2slkqywtFxqTY8AQwIG65h_2oMBL"
+   },
+   {
+    "texto": "Pense em Python — Allen Downey (grátis, pt-BR)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   {
+    "texto": "Pense em Python (ler grátis)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   "Intermediário",
+   "Média",
+   "Não iniciado",
+   null,
+   "Livro aberto usado em faculdades (Olin/IBMEC); ensina a pensar como cientista da computação."
+  ],
+  [
+   "Lógica e Algoritmos",
+   13,
+   "Ordenação eficiente",
+   "Merge sort, quicksort, dividir para conquistar, pivô, O(n log n)",
+   {
+    "texto": "Algoritmos de Ordenação (Bruno Ribas)",
+    "link": "https://www.youtube.com/playlist?list=PLzZut2slkqywtFxqTY8AQwIG65h_2oMBL"
+   },
+   {
+    "texto": "CS50 — Harvard: merge sort e complexidade (grátis)",
+    "link": "https://cs50.harvard.edu/x/2025/"
+   },
+   {
+    "texto": "CS50 Harvard (grátis)",
+    "link": "https://cs50.harvard.edu/x/2025/"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "CS50 mostra merge sort passo a passo, de graça."
+  ],
+  [
+   "Lógica e Algoritmos",
+   14,
+   "Resolução de problemas",
+   "Ler enunciado, exemplos, casos de borda, força bruta primeiro, depois otimizar",
+   {
+    "texto": "Curso de Algoritmos e Lógica (Guanabara) — exercícios",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dmSj0MHol_aoNYCSGFqvfXV"
+   },
+   {
+    "texto": "Pense em Python — Allen Downey (grátis, pt-BR)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   {
+    "texto": "Pense em Python (ler grátis)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Livro aberto usado em faculdades (Olin/IBMEC); ensina a pensar como cientista da computação."
+  ],
+  [
+   "Estruturas de Dados",
+   1,
+   "Array / lista dinâmica",
+   "Acesso por índice O(1), inserir no fim x no meio, crescimento (ArrayList/list)",
+   {
+    "texto": "Estruturas de dados com JavaScript (Mario Souto)",
+    "link": "https://www.youtube.com/watch?v=MweeZn1rR8s"
+   },
+   {
+    "texto": "Open Data Structures — Pat Morin (grátis, EN) + CS50",
+    "link": "https://opendatastructures.org/"
+   },
+   {
+    "texto": "Open Data Structures (grátis)",
+    "link": "https://opendatastructures.org/"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Livro aberto de referência mundial em estruturas de dados; CS50 (Harvard) complementa em vídeo."
+  ],
+  [
+   "Estruturas de Dados",
+   2,
+   "Lista ligada",
+   "Nó, ponteiro/referência, inserir/remover, simples x dupla, custo de busca O(n)",
+   {
+    "texto": "Estrutura de Dados com Java — Lista Encadeada (Loiane)",
+    "link": "https://www.youtube.com/watch?v=RW0oD2L_tSg"
+   },
+   {
+    "texto": "Open Data Structures — Pat Morin (grátis, EN) + CS50",
+    "link": "https://opendatastructures.org/"
+   },
+   {
+    "texto": "Open Data Structures (grátis)",
+    "link": "https://opendatastructures.org/"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Livro aberto de referência mundial em estruturas de dados; CS50 (Harvard) complementa em vídeo."
+  ],
+  [
+   "Estruturas de Dados",
+   3,
+   "Pilha (stack)",
+   "LIFO, push/pop/peek, uso: desfazer, call stack, parênteses balanceados",
+   {
+    "texto": "Estrutura de Dados com Java — Pilhas (Loiane)",
+    "link": "https://www.youtube.com/watch?v=ZdU4wMyiTSs"
+   },
+   {
+    "texto": "Open Data Structures — Pat Morin (grátis, EN) + CS50",
+    "link": "https://opendatastructures.org/"
+   },
+   {
+    "texto": "Open Data Structures (grátis)",
+    "link": "https://opendatastructures.org/"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Livro aberto de referência mundial em estruturas de dados; CS50 (Harvard) complementa em vídeo."
+  ],
+  [
+   "Estruturas de Dados",
+   4,
+   "Fila (queue)",
+   "FIFO, enqueue/dequeue, deque, fila circular, uso: BFS, tarefas",
+   {
+    "texto": "Estrutura de Dados com Java — Filas (Loiane)",
+    "link": "https://www.youtube.com/watch?v=RdoLTgJSV_c"
+   },
+   {
+    "texto": "Open Data Structures — Pat Morin (grátis, EN) + CS50",
+    "link": "https://opendatastructures.org/"
+   },
+   {
+    "texto": "Open Data Structures (grátis)",
+    "link": "https://opendatastructures.org/"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Livro aberto de referência mundial em estruturas de dados; CS50 (Harvard) complementa em vídeo."
+  ],
+  [
+   "Estruturas de Dados",
+   5,
+   "Hash / dicionário / mapa",
+   "Chave-valor, função hash, colisão, O(1) médio; dict/Map/HashMap",
+   {
+    "texto": "Data Structures and Algorithms in Python (freeCodeCamp, EN) — hash tables",
+    "link": "https://www.youtube.com/watch?v=ybe6EGe_wjo"
+   },
+   {
+    "texto": "Open Data Structures — Pat Morin (grátis, EN) + CS50",
+    "link": "https://opendatastructures.org/"
+   },
+   {
+    "texto": "Open Data Structures (grátis)",
+    "link": "https://opendatastructures.org/"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Livro aberto de referência mundial em estruturas de dados; CS50 (Harvard) complementa em vídeo."
+  ],
+  [
+   "Estruturas de Dados",
+   6,
+   "Conjunto (set)",
+   "Sem duplicados, pertinência O(1), união/interseção, quando usar x lista",
+   {
+    "texto": "Python Mundo 3 (Guanabara) — estruturas compostas",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dksnH2jVTIVNviIMBVYyFnH"
+   },
+   {
+    "texto": "Open Data Structures — Pat Morin (grátis, EN) + CS50",
+    "link": "https://opendatastructures.org/"
+   },
+   {
+    "texto": "Open Data Structures (grátis)",
+    "link": "https://opendatastructures.org/"
+   },
+   "Base",
+   "Média",
+   "Não iniciado",
+   null,
+   "Livro aberto de referência mundial em estruturas de dados; CS50 (Harvard) complementa em vídeo."
+  ],
+  [
+   "Estruturas de Dados",
+   7,
+   "Árvore e BST",
+   "Raiz, folha, altura; árvore binária de busca; percursos pré/em/pós-ordem",
+   {
+    "texto": "Árvores (Fabio Akita)",
+    "link": "https://www.youtube.com/watch?v=9GdesxWtOgs"
+   },
+   {
+    "texto": "Open Data Structures — Pat Morin (grátis, EN) + CS50",
+    "link": "https://opendatastructures.org/"
+   },
+   {
+    "texto": "Open Data Structures (grátis)",
+    "link": "https://opendatastructures.org/"
+   },
+   "Avançado",
+   "Média",
+   "Não iniciado",
+   null,
+   "Livro aberto de referência mundial em estruturas de dados; CS50 (Harvard) complementa em vídeo."
+  ],
+  [
+   "Estruturas de Dados",
+   8,
+   "Grafo",
+   "Vértice/aresta, lista de adjacência, BFS x DFS, caminho mais curto (ideia Dijkstra)",
+   {
+    "texto": "Data Structures and Algorithms in Python (freeCodeCamp, EN) — graphs",
+    "link": "https://www.youtube.com/watch?v=ybe6EGe_wjo"
+   },
+   {
+    "texto": "Open Data Structures — Pat Morin (grátis, EN) + CS50",
+    "link": "https://opendatastructures.org/"
+   },
+   {
+    "texto": "Open Data Structures (grátis)",
+    "link": "https://opendatastructures.org/"
+   },
+   "Avançado",
+   "Média",
+   "Não iniciado",
+   null,
+   "Livro aberto de referência mundial em estruturas de dados; CS50 (Harvard) complementa em vídeo."
+  ],
+  [
+   "Estruturas de Dados",
+   9,
+   "Heap / fila de prioridade",
+   "Min/max-heap, uso em agendamento e Dijkstra (conceito)",
+   {
+    "texto": "Data Structures and Algorithms in Python (freeCodeCamp, EN) — heaps",
+    "link": "https://www.youtube.com/watch?v=ybe6EGe_wjo"
+   },
+   {
+    "texto": "Open Data Structures — Pat Morin (grátis, EN) + CS50",
+    "link": "https://opendatastructures.org/"
+   },
+   {
+    "texto": "Open Data Structures (grátis)",
+    "link": "https://opendatastructures.org/"
+   },
+   "Avançado",
+   "Baixa",
+   "Não iniciado",
+   null,
+   "Livro aberto de referência mundial em estruturas de dados; CS50 (Harvard) complementa em vídeo."
+  ],
+  [
+   "POO (Orientação a Objetos)",
+   1,
+   "Classe e objeto",
+   "Molde x instância, atributos, métodos, construtor, new; classe em Java x JS x Python",
+   {
+    "texto": "Curso POO Java (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dkqe2aR0tQK74m8SFe-aGsY"
+   },
+   {
+    "texto": "The Java Tutorials — Oracle (oficial, grátis)",
+    "link": "https://docs.oracle.com/javase/tutorial/java/index.html"
+   },
+   {
+    "texto": "Oracle Java Tutorials (oficial)",
+    "link": "https://docs.oracle.com/javase/tutorial/java/index.html"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Documentação/tutorial oficial da Oracle, dona do Java: fonte primária de POO em Java."
+  ],
+  [
+   "POO (Orientação a Objetos)",
+   2,
+   "Encapsulamento",
+   "private/public, getters/setters, proteger estado, invariantes",
+   {
+    "texto": "Curso POO Java (Guanabara) — encapsulamento",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dkqe2aR0tQK74m8SFe-aGsY"
+   },
+   {
+    "texto": "The Java Tutorials — Oracle (oficial, grátis)",
+    "link": "https://docs.oracle.com/javase/tutorial/java/index.html"
+   },
+   {
+    "texto": "Oracle Java Tutorials (oficial)",
+    "link": "https://docs.oracle.com/javase/tutorial/java/index.html"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Documentação/tutorial oficial da Oracle, dona do Java: fonte primária de POO em Java."
+  ],
+  [
+   "POO (Orientação a Objetos)",
+   3,
+   "Herança",
+   "extends, super, reuso, hierarquia, quando herança vira problema",
+   {
+    "texto": "Curso POO Java (Guanabara) — herança",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dkqe2aR0tQK74m8SFe-aGsY"
+   },
+   {
+    "texto": "The Java Tutorials — Oracle (oficial, grátis)",
+    "link": "https://docs.oracle.com/javase/tutorial/java/index.html"
+   },
+   {
+    "texto": "Oracle Java Tutorials (oficial)",
+    "link": "https://docs.oracle.com/javase/tutorial/java/index.html"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Documentação/tutorial oficial da Oracle, dona do Java: fonte primária de POO em Java."
+  ],
+  [
+   "POO (Orientação a Objetos)",
+   4,
+   "Polimorfismo",
+   "Sobrescrita (@Override), sobrecarga, ligação dinâmica, tratar filhos como pai",
+   {
+    "texto": "Curso POO Java (Guanabara) — polimorfismo",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dkqe2aR0tQK74m8SFe-aGsY"
+   },
+   {
+    "texto": "The Java Tutorials — Oracle (oficial, grátis)",
+    "link": "https://docs.oracle.com/javase/tutorial/java/index.html"
+   },
+   {
+    "texto": "Oracle Java Tutorials (oficial)",
+    "link": "https://docs.oracle.com/javase/tutorial/java/index.html"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Documentação/tutorial oficial da Oracle, dona do Java: fonte primária de POO em Java."
+  ],
+  [
+   "POO (Orientação a Objetos)",
+   5,
+   "Abstração",
+   "Classe abstrata, método abstrato, esconder detalhe, modelar o domínio",
+   {
+    "texto": "Curso POO Java (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dkqe2aR0tQK74m8SFe-aGsY"
+   },
+   {
+    "texto": "The Java Tutorials — Oracle (oficial, grátis)",
+    "link": "https://docs.oracle.com/javase/tutorial/java/index.html"
+   },
+   {
+    "texto": "Oracle Java Tutorials (oficial)",
+    "link": "https://docs.oracle.com/javase/tutorial/java/index.html"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Documentação/tutorial oficial da Oracle, dona do Java: fonte primária de POO em Java."
+  ],
+  [
+   "POO (Orientação a Objetos)",
+   6,
+   "Interface x classe abstrata",
+   "Contrato x base parcial; implements múltiplo x extends único; default methods",
+   {
+    "texto": "Maratona Java (DevDojo)",
+    "link": "https://www.youtube.com/playlist?list=PL62G310vn6nHrMr1tFLNOYP_c73m6nAzL"
+   },
+   {
+    "texto": "The Java Tutorials — Oracle (oficial, grátis)",
+    "link": "https://docs.oracle.com/javase/tutorial/java/index.html"
+   },
+   {
+    "texto": "Oracle Java Tutorials (oficial)",
+    "link": "https://docs.oracle.com/javase/tutorial/java/index.html"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Documentação/tutorial oficial da Oracle, dona do Java: fonte primária de POO em Java."
+  ],
+  [
+   "POO (Orientação a Objetos)",
+   7,
+   "Composição x herança",
+   "'Tem-um' x 'é-um'; preferir composição; delegação",
+   {
+    "texto": "Curso POO Java (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dkqe2aR0tQK74m8SFe-aGsY"
+   },
+   {
+    "texto": "The Java Tutorials — Oracle (oficial, grátis)",
+    "link": "https://docs.oracle.com/javase/tutorial/java/index.html"
+   },
+   {
+    "texto": "Oracle Java Tutorials (oficial)",
+    "link": "https://docs.oracle.com/javase/tutorial/java/index.html"
+   },
+   "Intermediário",
+   "Média",
+   "Não iniciado",
+   null,
+   "Documentação/tutorial oficial da Oracle, dona do Java: fonte primária de POO em Java."
+  ],
+  [
+   "POO (Orientação a Objetos)",
+   8,
+   "SOLID (noções)",
+   "Responsabilidade única, aberto/fechado, inversão de dependência (ideia geral)",
+   {
+    "texto": "Maratona Java (DevDojo)",
+    "link": "https://www.youtube.com/playlist?list=PL62G310vn6nHrMr1tFLNOYP_c73m6nAzL"
+   },
+   {
+    "texto": "The Java Tutorials — Oracle (oficial, grátis)",
+    "link": "https://docs.oracle.com/javase/tutorial/java/index.html"
+   },
+   {
+    "texto": "Oracle Java Tutorials (oficial)",
+    "link": "https://docs.oracle.com/javase/tutorial/java/index.html"
+   },
+   "Avançado",
+   "Média",
+   "Não iniciado",
+   null,
+   "Documentação/tutorial oficial da Oracle, dona do Java: fonte primária de POO em Java."
+  ],
+  [
+   "Python",
+   1,
+   "Fundamentos",
+   "print/input, tipos, operadores, f-strings, indentação",
+   {
+    "texto": "Python Mundo 1 — Fundamentos (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dlKP6QQCekuIPky1CiwmdI6"
+   },
+   {
+    "texto": "Pense em Python — Allen Downey (grátis, pt-BR)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   {
+    "texto": "Pense em Python (ler grátis)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Livro aberto consagrado; tradução pt-BR gratuita sob licença Creative Commons."
+  ],
+  [
+   "Python",
+   2,
+   "Condicionais e laços",
+   "if/elif/else, for, while, range, break/continue",
+   {
+    "texto": "Python Mundo 2 — Estruturas de Controle (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dk_nZHmxxf_J0WRAqy5Czye"
+   },
+   {
+    "texto": "Pense em Python — Allen Downey (grátis, pt-BR)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   {
+    "texto": "Pense em Python (ler grátis)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Livro aberto consagrado; tradução pt-BR gratuita sob licença Creative Commons."
+  ],
+  [
+   "Python",
+   3,
+   "Listas, tuplas, dicionários",
+   "Métodos de lista, slicing, dict chave-valor, comprehension",
+   {
+    "texto": "Python Mundo 3 — Estruturas Compostas (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dksnH2jVTIVNviIMBVYyFnH"
+   },
+   {
+    "texto": "Pense em Python — Allen Downey (grátis, pt-BR)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   {
+    "texto": "Pense em Python (ler grátis)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Livro aberto consagrado; tradução pt-BR gratuita sob licença Creative Commons."
+  ],
+  [
+   "Python",
+   4,
+   "Funções e módulos",
+   "def, *args/**kwargs, import, pacotes, pip, ambiente virtual (venv)",
+   {
+    "texto": "Python Mundo 3 (Guanabara) — funções e módulos",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dksnH2jVTIVNviIMBVYyFnH"
+   },
+   {
+    "texto": "Pense em Python — Allen Downey (grátis, pt-BR)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   {
+    "texto": "Pense em Python (ler grátis)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Livro aberto consagrado; tradução pt-BR gratuita sob licença Creative Commons."
+  ],
+  [
+   "Python",
+   5,
+   "Arquivos e exceções",
+   "open/with, ler/escrever texto e CSV, try/except/finally",
+   {
+    "texto": "Python Mundo 3 (Guanabara) — erros e arquivos",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dksnH2jVTIVNviIMBVYyFnH"
+   },
+   {
+    "texto": "Automate the Boring Stuff — Al Sweigart (grátis online, EN)",
+    "link": "https://automatetheboringstuff.com/"
+   },
+   {
+    "texto": "Automate the Boring Stuff (grátis)",
+    "link": "https://automatetheboringstuff.com/"
+   },
+   "Intermediário",
+   "Média",
+   "Não iniciado",
+   null,
+   "Livro gratuito consagrado de Python prático: arquivos, automação, mundo real."
+  ],
+  [
+   "Python",
+   6,
+   "POO em Python",
+   "class, __init__, self, herança, métodos especiais (__str__)",
+   {
+    "texto": "Python Mundo 4 — POO (Guanabara)",
+    "link": "https://youtube.com/playlist?list=PLHz_AreHm4dn_RXXoa3Ameh77f95Hgwv3"
+   },
+   {
+    "texto": "Pense em Python — Allen Downey (grátis, pt-BR)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   {
+    "texto": "Pense em Python (ler grátis)",
+    "link": "https://penseallen.github.io/PensePython2e/"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Livro aberto consagrado; tradução pt-BR gratuita sob licença Creative Commons."
+  ],
+  [
+   "Python",
+   7,
+   "Python além do básico",
+   "Programação em Python (Bóson) como segunda fonte; geradores, decoradores (noção)",
+   {
+    "texto": "Programação em Python (Bóson Treinamentos)",
+    "link": "https://www.youtube.com/playlist?list=PLucm8g_ezqNrrtduPx7s4BM8phepMn9I2"
+   },
+   {
+    "texto": "Tutorial oficial do Python (pt-BR, grátis)",
+    "link": "https://docs.python.org/pt-br/3.12/tutorial/index.html"
+   },
+   {
+    "texto": "Tutorial oficial Python (pt-BR)",
+    "link": "https://docs.python.org/pt-br/3.12/tutorial/index.html"
+   },
+   "Avançado",
+   "Baixa",
+   "Não iniciado",
+   null,
+   "Documentação oficial da linguagem, em português."
+  ],
+  [
+   "Java",
+   1,
+   "Fundamentos e JVM",
+   "JDK/JRE/JVM, compilar x interpretar, main, tipos primitivos, Scanner",
+   {
+    "texto": "Java para Iniciantes (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dkI2ZdjTwZA4mPMxWTfNSpR"
+   },
+   {
+    "texto": "The Java Tutorials — Oracle (oficial, grátis)",
+    "link": "https://docs.oracle.com/javase/tutorial/index.html"
+   },
+   {
+    "texto": "Oracle Java Tutorials (oficial)",
+    "link": "https://docs.oracle.com/javase/tutorial/index.html"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Tutorial oficial da Oracle: a referência primária da linguagem Java."
+  ],
+  [
+   "Java",
+   2,
+   "Controle e vetores",
+   "if/switch, for/while, arrays, for-each, métodos estáticos",
+   {
+    "texto": "Java para Iniciantes (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dkI2ZdjTwZA4mPMxWTfNSpR"
+   },
+   {
+    "texto": "The Java Tutorials — Oracle (oficial, grátis)",
+    "link": "https://docs.oracle.com/javase/tutorial/index.html"
+   },
+   {
+    "texto": "Oracle Java Tutorials (oficial)",
+    "link": "https://docs.oracle.com/javase/tutorial/index.html"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Tutorial oficial da Oracle: a referência primária da linguagem Java."
+  ],
+  [
+   "Java",
+   3,
+   "POO em Java",
+   "Classe, construtor, this, static, encapsulamento, herança, polimorfismo",
+   {
+    "texto": "POO em Java (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dkqe2aR0tQK74m8SFe-aGsY"
+   },
+   {
+    "texto": "The Java Tutorials — Oracle (oficial, grátis)",
+    "link": "https://docs.oracle.com/javase/tutorial/index.html"
+   },
+   {
+    "texto": "Oracle Java Tutorials (oficial)",
+    "link": "https://docs.oracle.com/javase/tutorial/index.html"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Tutorial oficial da Oracle: a referência primária da linguagem Java."
+  ],
+  [
+   "Java",
+   4,
+   "Strings e wrappers",
+   "String imutável, equals x ==, Integer/Double, autoboxing",
+   {
+    "texto": "Java Básico (Loiane Groner)",
+    "link": "https://www.youtube.com/watch?v=LnORjqZUMIQ&list=PLGxZ4Rq3BOBq0KXHsp5J3PxyFaBIXVs3r"
+   },
+   {
+    "texto": "The Java Tutorials — Oracle (oficial, grátis)",
+    "link": "https://docs.oracle.com/javase/tutorial/index.html"
+   },
+   {
+    "texto": "Oracle Java Tutorials (oficial)",
+    "link": "https://docs.oracle.com/javase/tutorial/index.html"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Tutorial oficial da Oracle: a referência primária da linguagem Java."
+  ],
+  [
+   "Java",
+   5,
+   "Collections",
+   "List/ArrayList, Set/HashSet, Map/HashMap, Iterator, Generics <T>",
+   {
+    "texto": "Java Intermediário (Loiane Groner)",
+    "link": "https://www.youtube.com/watch?v=EdEKx24xHGc&list=PLGxZ4Rq3BOBoqYyFWOV_YbfBW80YGAGEI"
+   },
+   {
+    "texto": "The Java Tutorials — Oracle (oficial, grátis)",
+    "link": "https://docs.oracle.com/javase/tutorial/index.html"
+   },
+   {
+    "texto": "Oracle Java Tutorials (oficial)",
+    "link": "https://docs.oracle.com/javase/tutorial/index.html"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Tutorial oficial da Oracle: a referência primária da linguagem Java."
+  ],
+  [
+   "Java",
+   6,
+   "Exceções",
+   "try/catch/finally, checked x unchecked, throw/throws, exceção própria",
+   {
+    "texto": "Maratona Java (DevDojo)",
+    "link": "https://www.youtube.com/playlist?list=PL62G310vn6nHrMr1tFLNOYP_c73m6nAzL"
+   },
+   {
+    "texto": "The Java Tutorials — Oracle (oficial, grátis)",
+    "link": "https://docs.oracle.com/javase/tutorial/index.html"
+   },
+   {
+    "texto": "Oracle Java Tutorials (oficial)",
+    "link": "https://docs.oracle.com/javase/tutorial/index.html"
+   },
+   "Intermediário",
+   "Média",
+   "Não iniciado",
+   null,
+   "Tutorial oficial da Oracle: a referência primária da linguagem Java."
+  ],
+  [
+   "Java",
+   7,
+   "Java moderno (noções)",
+   "Lambda, Stream API, Optional, var, records (visão geral)",
+   {
+    "texto": "Maratona Java (DevDojo)",
+    "link": "https://www.youtube.com/playlist?list=PL62G310vn6nHrMr1tFLNOYP_c73m6nAzL"
+   },
+   {
+    "texto": "The Java Tutorials — Oracle (oficial, grátis)",
+    "link": "https://docs.oracle.com/javase/tutorial/index.html"
+   },
+   {
+    "texto": "Oracle Java Tutorials (oficial)",
+    "link": "https://docs.oracle.com/javase/tutorial/index.html"
+   },
+   "Avançado",
+   "Média",
+   "Não iniciado",
+   null,
+   "Tutorial oficial da Oracle: a referência primária da linguagem Java."
+  ],
+  [
+   "JavaScript",
+   1,
+   "Fundamentos",
+   "let/const/var, tipos, == x ===, truthy/falsy, template strings, console.log",
+   {
+    "texto": "JavaScript e ECMAScript para Iniciantes (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dlsK3Nr9GVvXCbpQyHQl1o1"
+   },
+   {
+    "texto": "Eloquent JavaScript — Haverbeke (grátis online)",
+    "link": "https://eloquentjavascript.net/index.html"
+   },
+   {
+    "texto": "Eloquent JavaScript (ler grátis)",
+    "link": "https://eloquentjavascript.net/index.html"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Livro de JS mais recomendado no mundo, gratuito online com exercícios interativos."
+  ],
+  [
+   "JavaScript",
+   2,
+   "Condicionais e laços",
+   "if/else, switch, for, while, for...of, for...in",
+   {
+    "texto": "JavaScript (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dlsK3Nr9GVvXCbpQyHQl1o1"
+   },
+   {
+    "texto": "Eloquent JavaScript — Haverbeke (grátis online)",
+    "link": "https://eloquentjavascript.net/index.html"
+   },
+   {
+    "texto": "Eloquent JavaScript (ler grátis)",
+    "link": "https://eloquentjavascript.net/index.html"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Livro de JS mais recomendado no mundo, gratuito online com exercícios interativos."
+  ],
+  [
+   "JavaScript",
+   3,
+   "Funções",
+   "Declaração x expressão, arrow function, parâmetros padrão, rest/spread",
+   {
+    "texto": "Curso de JavaScript Completo (Programação Web)",
+    "link": "https://www.youtube.com/playlist?list=PL2Fdisxwzt_d590u3uad46W-kHA0PTjjw"
+   },
+   {
+    "texto": "Eloquent JavaScript — Haverbeke (grátis online)",
+    "link": "https://eloquentjavascript.net/index.html"
+   },
+   {
+    "texto": "Eloquent JavaScript (ler grátis)",
+    "link": "https://eloquentjavascript.net/index.html"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Livro de JS mais recomendado no mundo, gratuito online com exercícios interativos."
+  ],
+  [
+   "JavaScript",
+   4,
+   "Escopo e closures",
+   "Escopo de bloco/função, hoisting, closure (função que lembra o ambiente)",
+   {
+    "texto": "Curso de JavaScript Completo (Programação Web)",
+    "link": "https://www.youtube.com/playlist?list=PL2Fdisxwzt_d590u3uad46W-kHA0PTjjw"
+   },
+   {
+    "texto": "You Don't Know JS Yet: Scope & Closures — Kyle Simpson (grátis)",
+    "link": "https://github.com/getify/You-Dont-Know-JS"
+   },
+   {
+    "texto": "You Don't Know JS (grátis)",
+    "link": "https://github.com/getify/You-Dont-Know-JS"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "A referência gratuita definitiva sobre escopo e closures em JS."
+  ],
+  [
+   "JavaScript",
+   5,
+   "Arrays e métodos",
+   "map/filter/reduce/find, push/pop, destructuring, spread, imutabilidade",
+   {
+    "texto": "JavaScript (Guanabara) — arrays",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dlsK3Nr9GVvXCbpQyHQl1o1"
+   },
+   {
+    "texto": "Eloquent JavaScript — Haverbeke (grátis online)",
+    "link": "https://eloquentjavascript.net/index.html"
+   },
+   {
+    "texto": "Eloquent JavaScript (ler grátis)",
+    "link": "https://eloquentjavascript.net/index.html"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Livro de JS mais recomendado no mundo, gratuito online com exercícios interativos."
+  ],
+  [
+   "JavaScript",
+   6,
+   "Objetos",
+   "Objeto literal, propriedades/métodos, this, destructuring, JSON",
+   {
+    "texto": "JavaScript (Guanabara) — objetos",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dlsK3Nr9GVvXCbpQyHQl1o1"
+   },
+   {
+    "texto": "Eloquent JavaScript — Haverbeke (grátis online)",
+    "link": "https://eloquentjavascript.net/index.html"
+   },
+   {
+    "texto": "Eloquent JavaScript (ler grátis)",
+    "link": "https://eloquentjavascript.net/index.html"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Livro de JS mais recomendado no mundo, gratuito online com exercícios interativos."
+  ],
+  [
+   "JavaScript",
+   7,
+   "Classes e protótipos",
+   "class/constructor/extends por cima de protótipos; diferença p/ classe em Java",
+   {
+    "texto": "Curso de JavaScript Completo (Programação Web)",
+    "link": "https://www.youtube.com/playlist?list=PL2Fdisxwzt_d590u3uad46W-kHA0PTjjw"
+   },
+   {
+    "texto": "You Don't Know JS: this & Object Prototypes (grátis)",
+    "link": "https://github.com/getify/You-Dont-Know-JS"
+   },
+   {
+    "texto": "You Don't Know JS (grátis)",
+    "link": "https://github.com/getify/You-Dont-Know-JS"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Explica protótipos a fundo — é o que diferencia classe em JS de classe em Java."
+  ],
+  [
+   "JavaScript",
+   8,
+   "DOM e eventos",
+   "querySelector, textContent, classList, addEventListener, criar/remover elementos",
+   {
+    "texto": "Javascript DOM (Felipe Aguiar)",
+    "link": "https://www.youtube.com/watch?v=G31EuXNMDPk"
+   },
+   {
+    "texto": "MDN Web Docs — Mozilla (grátis, pt-BR)",
+    "link": "https://developer.mozilla.org/pt-BR/docs/Learn_web_development/Core/Scripting/Object_basics"
+   },
+   {
+    "texto": "MDN Web Docs (pt-BR)",
+    "link": "https://developer.mozilla.org/pt-BR/docs/Learn_web_development/Core/Scripting/Object_basics"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Referência oficial da plataforma web (DOM/eventos)."
+  ],
+  [
+   "JavaScript",
+   9,
+   "Módulos",
+   "import/export, type=module, organizar arquivos, npm (noção)",
+   {
+    "texto": "Curso de JavaScript Completo (Programação Web)",
+    "link": "https://www.youtube.com/playlist?list=PL2Fdisxwzt_d590u3uad46W-kHA0PTjjw"
+   },
+   {
+    "texto": "MDN — Módulos JavaScript (pt-BR, grátis)",
+    "link": "https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Guide/Modules"
+   },
+   {
+    "texto": "MDN — Módulos (pt-BR)",
+    "link": "https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Guide/Modules"
+   },
+   "Intermediário",
+   "Média",
+   "Não iniciado",
+   null,
+   "Referência oficial da Mozilla sobre módulos JS."
+  ],
+  [
+   "JavaScript",
+   10,
+   "Async: callbacks e promises",
+   "Código assíncrono, Promise then/catch, estados, encadeamento",
+   {
+    "texto": "Curso de JavaScript Completo (Programação Web)",
+    "link": "https://www.youtube.com/playlist?list=PL2Fdisxwzt_d590u3uad46W-kHA0PTjjw"
+   },
+   {
+    "texto": "JavaScript.info — Promises, async/await (grátis)",
+    "link": "https://javascript.info/"
+   },
+   {
+    "texto": "JavaScript.info (grátis)",
+    "link": "https://javascript.info/"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Explicação de referência gratuita sobre código assíncrono em JS."
+  ],
+  [
+   "JavaScript",
+   11,
+   "Async/await e fetch",
+   "async/await, try/catch em async, fetch GET/POST, tratar erro HTTP",
+   {
+    "texto": "Curso de JavaScript Completo (Programação Web)",
+    "link": "https://www.youtube.com/playlist?list=PL2Fdisxwzt_d590u3uad46W-kHA0PTjjw"
+   },
+   {
+    "texto": "JavaScript.info — The Modern JavaScript Tutorial (grátis)",
+    "link": "https://javascript.info/"
+   },
+   {
+    "texto": "JavaScript.info (grátis)",
+    "link": "https://javascript.info/"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Tutorial moderno de JS mais recomendado; promises/async com exercícios e soluções."
+  ],
+  [
+   "JavaScript",
+   12,
+   "Node.js (noções)",
+   "JS fora do navegador, npm, package.json, rodar script no terminal",
+   {
+    "texto": "Curso de Node.js (Guia do Programador)",
+    "link": "https://www.youtube.com/playlist?list=PLJ_KhUnlXUPtbtLwaxxUxHqvcNQndmI4B"
+   },
+   {
+    "texto": "Node.js — site/documentação oficial (grátis)",
+    "link": "https://nodejs.org"
+   },
+   {
+    "texto": "Node.js oficial",
+    "link": "https://nodejs.org"
+   },
+   "Intermediário",
+   "Média",
+   "Não iniciado",
+   null,
+   "Fonte primária do Node.js."
+  ],
+  [
+   "TypeScript",
+   1,
+   "Por que TypeScript",
+   "JS + tipos, erro em tempo de compilação, transpila para JS",
+   {
+    "texto": "TypeScript, o início, de forma prática (Rocketseat)",
+    "link": "https://www.youtube.com/watch?v=0mYq5LrQN1s"
+   },
+   {
+    "texto": "TypeScript Handbook — Microsoft (oficial, grátis)",
+    "link": "https://www.typescriptlang.org/docs/handbook/"
+   },
+   {
+    "texto": "TypeScript Handbook (oficial)",
+    "link": "https://www.typescriptlang.org/docs/handbook/"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Handbook oficial da equipe do TypeScript na Microsoft."
+  ],
+  [
+   "TypeScript",
+   2,
+   "Tipos básicos",
+   "string/number/boolean, arrays tipados, any x unknown, union types",
+   {
+    "texto": "Mini-curso de TypeScript (Willian Justen)",
+    "link": "https://www.youtube.com/playlist?list=PLlAbYrWSYTiPanrzauGa7vMuve7_vnXG_"
+   },
+   {
+    "texto": "TypeScript Handbook — Microsoft (oficial, grátis)",
+    "link": "https://www.typescriptlang.org/docs/handbook/"
+   },
+   {
+    "texto": "TypeScript Handbook (oficial)",
+    "link": "https://www.typescriptlang.org/docs/handbook/"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Handbook oficial da equipe do TypeScript na Microsoft."
+  ],
+  [
+   "TypeScript",
+   3,
+   "Interfaces e type",
+   "interface x type alias, propriedades opcionais, readonly",
+   {
+    "texto": "Mini-curso de TypeScript (Willian Justen)",
+    "link": "https://www.youtube.com/playlist?list=PLlAbYrWSYTiPanrzauGa7vMuve7_vnXG_"
+   },
+   {
+    "texto": "TypeScript Handbook — Microsoft (oficial, grátis)",
+    "link": "https://www.typescriptlang.org/docs/handbook/"
+   },
+   {
+    "texto": "TypeScript Handbook (oficial)",
+    "link": "https://www.typescriptlang.org/docs/handbook/"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Handbook oficial da equipe do TypeScript na Microsoft."
+  ],
+  [
+   "TypeScript",
+   4,
+   "Funções e classes tipadas",
+   "Parâmetros/retorno tipados, modificadores public/private, generics (noção)",
+   {
+    "texto": "TypeScript — Aprendendo Junto (DevDojo)",
+    "link": "https://www.youtube.com/playlist?list=PL62G310vn6nGg5OzjxE8FbYDzCs_UqrUs"
+   },
+   {
+    "texto": "TypeScript Handbook — Microsoft (oficial, grátis)",
+    "link": "https://www.typescriptlang.org/docs/handbook/"
+   },
+   {
+    "texto": "TypeScript Handbook (oficial)",
+    "link": "https://www.typescriptlang.org/docs/handbook/"
+   },
+   "Intermediário",
+   "Média",
+   "Não iniciado",
+   null,
+   "Handbook oficial da equipe do TypeScript na Microsoft."
+  ],
+  [
+   "Git e Versionamento",
+   1,
+   "Conceitos",
+   "Repositório, commit como foto, working tree/staging/HEAD, histórico",
+   {
+    "texto": "Git e GitHub (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dm7ZULPAmadvNhH6vk9oNZA"
+   },
+   {
+    "texto": "Pro Git — Chacon & Straub (grátis, pt-BR)",
+    "link": "https://git-scm.com/book/pt-br/v2.html"
+   },
+   {
+    "texto": "Pro Git em português (grátis)",
+    "link": "https://git-scm.com/book/pt-br/v2.html"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "O livro oficial do Git, gratuito e traduzido; referência mundial de versionamento."
+  ],
+  [
+   "Git e Versionamento",
+   2,
+   "Fluxo básico",
+   "init/clone, status, add, commit, log, diff, .gitignore",
+   {
+    "texto": "Curso de Git (Bóson Treinamentos)",
+    "link": "https://www.youtube.com/playlist?list=PLucm8g_ezqNq0dOgug6paAkH0AQSJPlIe"
+   },
+   {
+    "texto": "Pro Git — Chacon & Straub (grátis, pt-BR)",
+    "link": "https://git-scm.com/book/pt-br/v2.html"
+   },
+   {
+    "texto": "Pro Git em português (grátis)",
+    "link": "https://git-scm.com/book/pt-br/v2.html"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "O livro oficial do Git, gratuito e traduzido; referência mundial de versionamento."
+  ],
+  [
+   "Git e Versionamento",
+   3,
+   "GitHub",
+   "push/pull, remote, README, issues, perfil como portfólio",
+   {
+    "texto": "Git e GitHub (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dm7ZULPAmadvNhH6vk9oNZA"
+   },
+   {
+    "texto": "Pro Git — Chacon & Straub (grátis, pt-BR)",
+    "link": "https://git-scm.com/book/pt-br/v2.html"
+   },
+   {
+    "texto": "Pro Git em português (grátis)",
+    "link": "https://git-scm.com/book/pt-br/v2.html"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "O livro oficial do Git, gratuito e traduzido; referência mundial de versionamento."
+  ],
+  [
+   "Git e Versionamento",
+   4,
+   "Branches e merge",
+   "branch/checkout/switch, merge, conflito e como resolver, rebase (noção)",
+   {
+    "texto": "Curso de Git (Bóson Treinamentos)",
+    "link": "https://www.youtube.com/playlist?list=PLucm8g_ezqNq0dOgug6paAkH0AQSJPlIe"
+   },
+   {
+    "texto": "Pro Git — Chacon & Straub (grátis, pt-BR)",
+    "link": "https://git-scm.com/book/pt-br/v2.html"
+   },
+   {
+    "texto": "Pro Git em português (grátis)",
+    "link": "https://git-scm.com/book/pt-br/v2.html"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "O livro oficial do Git, gratuito e traduzido; referência mundial de versionamento."
+  ],
+  [
+   "Git e Versionamento",
+   5,
+   "Colaboração",
+   "Fork, pull request, code review, boas mensagens de commit",
+   {
+    "texto": "Git e GitHub (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dm7ZULPAmadvNhH6vk9oNZA"
+   },
+   {
+    "texto": "Pro Git — Chacon & Straub (grátis, pt-BR)",
+    "link": "https://git-scm.com/book/pt-br/v2.html"
+   },
+   {
+    "texto": "Pro Git em português (grátis)",
+    "link": "https://git-scm.com/book/pt-br/v2.html"
+   },
+   "Intermediário",
+   "Média",
+   "Não iniciado",
+   null,
+   "O livro oficial do Git, gratuito e traduzido; referência mundial de versionamento."
+  ],
+  [
+   "Git e Versionamento",
+   6,
+   "Desfazer sem medo",
+   "restore, reset soft/mixed/hard, revert, stash, reflog (noção)",
+   {
+    "texto": "Curso de Git (Bóson Treinamentos)",
+    "link": "https://www.youtube.com/playlist?list=PLucm8g_ezqNq0dOgug6paAkH0AQSJPlIe"
+   },
+   {
+    "texto": "Pro Git — Chacon & Straub (grátis, pt-BR)",
+    "link": "https://git-scm.com/book/pt-br/v2.html"
+   },
+   {
+    "texto": "Pro Git em português (grátis)",
+    "link": "https://git-scm.com/book/pt-br/v2.html"
+   },
+   "Intermediário",
+   "Média",
+   "Não iniciado",
+   null,
+   "O livro oficial do Git, gratuito e traduzido; referência mundial de versionamento."
+  ],
+  [
+   "Terminal e Linux",
+   1,
+   "Primeiros passos",
+   "Terminal x shell, pwd/ls/cd, caminhos absoluto/relativo, ~ e ..",
+   {
+    "texto": "Linux — Primeiros Passos (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dlIXleu20uwPWFOSswqLYbV"
+   },
+   {
+    "texto": "CS50 — Harvard (grátis) + vídeos do Guanabara/Bóson",
+    "link": "https://cs50.harvard.edu/x/2025/"
+   },
+   {
+    "texto": "CS50 Harvard (grátis)",
+    "link": "https://cs50.harvard.edu/x/2025/"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "CS50 é o curso de introdução à computação mais reconhecido do mundo, gratuito."
+  ],
+  [
+   "Terminal e Linux",
+   2,
+   "Arquivos e pastas",
+   "mkdir/touch/cp/mv/rm, cat/less, redirecionar > e >>, pipe |",
+   {
+    "texto": "Linux — Primeiros Passos (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dlIXleu20uwPWFOSswqLYbV"
+   },
+   {
+    "texto": "CS50 — Harvard (grátis) + vídeos do Guanabara/Bóson",
+    "link": "https://cs50.harvard.edu/x/2025/"
+   },
+   {
+    "texto": "CS50 Harvard (grátis)",
+    "link": "https://cs50.harvard.edu/x/2025/"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "CS50 é o curso de introdução à computação mais reconhecido do mundo, gratuito."
+  ],
+  [
+   "Terminal e Linux",
+   3,
+   "Permissões e processos",
+   "chmod, dono/grupo/outros, ps/top, kill, sudo (cuidado)",
+   {
+    "texto": "Shell Scripting (Bóson Treinamentos)",
+    "link": "https://www.youtube.com/playlist?list=PLucm8g_ezqNrYgjXC8_CgbvHbvI7dDfhs"
+   },
+   {
+    "texto": "CS50 — Harvard (grátis) + vídeos do Guanabara/Bóson",
+    "link": "https://cs50.harvard.edu/x/2025/"
+   },
+   {
+    "texto": "CS50 Harvard (grátis)",
+    "link": "https://cs50.harvard.edu/x/2025/"
+   },
+   "Intermediário",
+   "Média",
+   "Não iniciado",
+   null,
+   "CS50 é o curso de introdução à computação mais reconhecido do mundo, gratuito."
+  ],
+  [
+   "Terminal e Linux",
+   4,
+   "Shell script básico",
+   "Variáveis, if/for no bash, script executável, automatizar tarefa repetida",
+   {
+    "texto": "Shell Scripting (Bóson Treinamentos)",
+    "link": "https://www.youtube.com/playlist?list=PLucm8g_ezqNrYgjXC8_CgbvHbvI7dDfhs"
+   },
+   {
+    "texto": "CS50 — Harvard (grátis) + vídeos do Guanabara/Bóson",
+    "link": "https://cs50.harvard.edu/x/2025/"
+   },
+   {
+    "texto": "CS50 Harvard (grátis)",
+    "link": "https://cs50.harvard.edu/x/2025/"
+   },
+   "Intermediário",
+   "Baixa",
+   "Não iniciado",
+   null,
+   "CS50 é o curso de introdução à computação mais reconhecido do mundo, gratuito."
+  ],
+  [
+   "SQL e Banco de Dados",
+   1,
+   "Modelo relacional",
+   "Tabela/linha/coluna, chave primária/estrangeira, relacionamentos 1:N e N:N",
+   {
+    "texto": "Modelagem de Dados (Bóson Treinamentos)",
+    "link": "https://www.youtube.com/playlist?list=PLucm8g_ezqNoNHU8tjVeHmRGBFnjDIlxD"
+   },
+   {
+    "texto": "SQLBolt — tutorial interativo (grátis, EN)",
+    "link": "https://www.sqlbolt.com/lesson/select_queries_with_aggregates"
+   },
+   {
+    "texto": "SQLBolt (praticar grátis)",
+    "link": "https://www.sqlbolt.com/lesson/select_queries_with_aggregates"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Tutorial interativo consagrado de SQL: aprende escrevendo consultas no navegador, sem cadastro."
+  ],
+  [
+   "SQL e Banco de Dados",
+   2,
+   "SELECT essencial",
+   "SELECT/WHERE/ORDER BY/LIMIT, operadores, LIKE, NULL",
+   {
+    "texto": "Banco de Dados MySQL (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dkBs-795Dsgvau_ekxg8g1r"
+   },
+   {
+    "texto": "SQLBolt — tutorial interativo (grátis, EN)",
+    "link": "https://www.sqlbolt.com/lesson/select_queries_with_aggregates"
+   },
+   {
+    "texto": "SQLBolt (praticar grátis)",
+    "link": "https://www.sqlbolt.com/lesson/select_queries_with_aggregates"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Tutorial interativo consagrado de SQL: aprende escrevendo consultas no navegador, sem cadastro."
+  ],
+  [
+   "SQL e Banco de Dados",
+   3,
+   "Criar e alterar dados",
+   "CREATE TABLE, tipos, INSERT/UPDATE/DELETE, constraints",
+   {
+    "texto": "Curso Completo de MySQL (Bóson Treinamentos)",
+    "link": "https://www.youtube.com/playlist?list=PLucm8g_ezqNrWAQH2B_0AnrFY5dJcgOLR"
+   },
+   {
+    "texto": "SQLBolt — tutorial interativo (grátis, EN)",
+    "link": "https://www.sqlbolt.com/lesson/select_queries_with_aggregates"
+   },
+   {
+    "texto": "SQLBolt (praticar grátis)",
+    "link": "https://www.sqlbolt.com/lesson/select_queries_with_aggregates"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Tutorial interativo consagrado de SQL: aprende escrevendo consultas no navegador, sem cadastro."
+  ],
+  [
+   "SQL e Banco de Dados",
+   4,
+   "JOINs",
+   "INNER/LEFT JOIN, juntar tabelas pela chave, alias",
+   {
+    "texto": "Banco de Dados MySQL (Guanabara) — JOINs",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dkBs-795Dsgvau_ekxg8g1r"
+   },
+   {
+    "texto": "SQLBolt — tutorial interativo (grátis, EN)",
+    "link": "https://www.sqlbolt.com/lesson/select_queries_with_aggregates"
+   },
+   {
+    "texto": "SQLBolt (praticar grátis)",
+    "link": "https://www.sqlbolt.com/lesson/select_queries_with_aggregates"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Tutorial interativo consagrado de SQL: aprende escrevendo consultas no navegador, sem cadastro."
+  ],
+  [
+   "SQL e Banco de Dados",
+   5,
+   "Agregação",
+   "GROUP BY, COUNT/SUM/AVG, HAVING, subconsulta (noção)",
+   {
+    "texto": "Curso Completo de MySQL (Bóson Treinamentos)",
+    "link": "https://www.youtube.com/playlist?list=PLucm8g_ezqNrWAQH2B_0AnrFY5dJcgOLR"
+   },
+   {
+    "texto": "SQLBolt — tutorial interativo (grátis, EN)",
+    "link": "https://www.sqlbolt.com/lesson/select_queries_with_aggregates"
+   },
+   {
+    "texto": "SQLBolt (praticar grátis)",
+    "link": "https://www.sqlbolt.com/lesson/select_queries_with_aggregates"
+   },
+   "Intermediário",
+   "Média",
+   "Não iniciado",
+   null,
+   "Tutorial interativo consagrado de SQL: aprende escrevendo consultas no navegador, sem cadastro."
+  ],
+  [
+   "SQL e Banco de Dados",
+   6,
+   "Normalização e índices",
+   "1FN/2FN/3FN (ideia), redundância, índice acelera busca e custa escrita",
+   {
+    "texto": "Modelagem de Dados (Bóson Treinamentos)",
+    "link": "https://www.youtube.com/playlist?list=PLucm8g_ezqNoNHU8tjVeHmRGBFnjDIlxD"
+   },
+   {
+    "texto": "SQLBolt — tutorial interativo (grátis, EN)",
+    "link": "https://www.sqlbolt.com/lesson/select_queries_with_aggregates"
+   },
+   {
+    "texto": "SQLBolt (praticar grátis)",
+    "link": "https://www.sqlbolt.com/lesson/select_queries_with_aggregates"
+   },
+   "Intermediário",
+   "Média",
+   "Não iniciado",
+   null,
+   "Tutorial interativo consagrado de SQL: aprende escrevendo consultas no navegador, sem cadastro."
+  ],
+  [
+   "HTTP e APIs",
+   1,
+   "Como a web funciona",
+   "Cliente/servidor, DNS, URL, requisição/resposta, HTML/CSS/JS no navegador",
+   {
+    "texto": "HTML5 e CSS3 Módulo 1 (Guanabara) — base web",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dkZ9-atkcmcBaMZdmLHft8n"
+   },
+   {
+    "texto": "MDN Web Docs — Mozilla (grátis, pt-BR)",
+    "link": "https://developer.mozilla.org/pt-BR/docs/Learn_web_development/Core/Scripting/Object_basics"
+   },
+   {
+    "texto": "MDN Web Docs (pt-BR)",
+    "link": "https://developer.mozilla.org/pt-BR/docs/Learn_web_development/Core/Scripting/Object_basics"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "MDN é a referência oficial da web mantida pela Mozilla."
+  ],
+  [
+   "HTTP e APIs",
+   2,
+   "HTTP na prática",
+   "Métodos GET/POST/PUT/DELETE, status 200/201/400/404/500, headers, body",
+   {
+    "texto": "Série API NodeJS (Rocketseat)",
+    "link": "https://www.youtube.com/playlist?list=PL85ITvJ7FLoiXVwHXeOsOuVppGbBzo2dp"
+   },
+   {
+    "texto": "MDN Web Docs — Mozilla (grátis, pt-BR)",
+    "link": "https://developer.mozilla.org/pt-BR/docs/Learn_web_development/Core/Scripting/Object_basics"
+   },
+   {
+    "texto": "MDN Web Docs (pt-BR)",
+    "link": "https://developer.mozilla.org/pt-BR/docs/Learn_web_development/Core/Scripting/Object_basics"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "MDN é a referência oficial da web mantida pela Mozilla."
+  ],
+  [
+   "HTTP e APIs",
+   3,
+   "REST e JSON",
+   "Recurso/rota, JSON como formato, consumir API com fetch, Postman/Insomnia",
+   {
+    "texto": "Série API NodeJS (Rocketseat)",
+    "link": "https://www.youtube.com/playlist?list=PL85ITvJ7FLoiXVwHXeOsOuVppGbBzo2dp"
+   },
+   {
+    "texto": "MDN Web Docs — Mozilla (grátis, pt-BR)",
+    "link": "https://developer.mozilla.org/pt-BR/docs/Learn_web_development/Core/Scripting/Object_basics"
+   },
+   {
+    "texto": "MDN Web Docs (pt-BR)",
+    "link": "https://developer.mozilla.org/pt-BR/docs/Learn_web_development/Core/Scripting/Object_basics"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "MDN é a referência oficial da web mantida pela Mozilla."
+  ],
+  [
+   "HTTP e APIs",
+   4,
+   "Redes (base)",
+   "IP, porta, TCP x UDP (ideia), o que é um servidor",
+   {
+    "texto": "Redes de Computadores (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dkd4lr9G0Up-W-YaHYdTDuP"
+   },
+   {
+    "texto": "MDN Web Docs — Mozilla (grátis, pt-BR)",
+    "link": "https://developer.mozilla.org/pt-BR/docs/Learn_web_development/Core/Scripting/Object_basics"
+   },
+   {
+    "texto": "MDN Web Docs (pt-BR)",
+    "link": "https://developer.mozilla.org/pt-BR/docs/Learn_web_development/Core/Scripting/Object_basics"
+   },
+   "Base",
+   "Baixa",
+   "Não iniciado",
+   null,
+   "MDN é a referência oficial da web mantida pela Mozilla."
+  ],
+  [
+   "Testes e Depuração",
+   1,
+   "Depurar de verdade",
+   "Ler erro/stack trace, print/console.log estratégico, breakpoint no VS Code",
+   {
+    "texto": "JavaScript (Guanabara) — depuração no navegador",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dlsK3Nr9GVvXCbpQyHQl1o1"
+   },
+   {
+    "texto": "Pense em Python, Apêndice A: Depuração (grátis)",
+    "link": "https://penseallen.github.io/PensePython2e/A-depuracao.html"
+   },
+   {
+    "texto": "Pense em Python — Depuração",
+    "link": "https://penseallen.github.io/PensePython2e/A-depuracao.html"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Apêndice de depuração de livro aberto consagrado; método, não só ferramenta."
+  ],
+  [
+   "Testes e Depuração",
+   2,
+   "Erros e exceções",
+   "Tipos de erro, try/catch, falhar cedo, mensagem clara",
+   {
+    "texto": "Python Mundo 3 (Guanabara) — tratamento de erros",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dksnH2jVTIVNviIMBVYyFnH"
+   },
+   {
+    "texto": "Pense em Python, Apêndice A: Depuração (grátis)",
+    "link": "https://penseallen.github.io/PensePython2e/A-depuracao.html"
+   },
+   {
+    "texto": "Pense em Python — Depuração",
+    "link": "https://penseallen.github.io/PensePython2e/A-depuracao.html"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Apêndice de depuração de livro aberto consagrado; método, não só ferramenta."
+  ],
+  [
+   "Testes e Depuração",
+   3,
+   "Testes automatizados",
+   "Teste unitário, arrange/act/assert, caso feliz + caso de borda, Jest",
+   {
+    "texto": "Testes no NodeJS aplicando TDD com Jest (Rocketseat)",
+    "link": "https://www.youtube.com/watch?v=2G_mWfG0DZE&list=PL85ITvJ7FLoh7QBmTVzuNYvZaYPYwDmei"
+   },
+   {
+    "texto": "Pense em Python, Apêndice A: Depuração (grátis)",
+    "link": "https://penseallen.github.io/PensePython2e/A-depuracao.html"
+   },
+   {
+    "texto": "Pense em Python — Depuração",
+    "link": "https://penseallen.github.io/PensePython2e/A-depuracao.html"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Apêndice de depuração de livro aberto consagrado; método, não só ferramenta."
+  ],
+  [
+   "Testes e Depuração",
+   4,
+   "TDD (noção)",
+   "Vermelho-verde-refatora; quando teste vem antes e quando não",
+   {
+    "texto": "Testes no NodeJS aplicando TDD com Jest (Rocketseat)",
+    "link": "https://www.youtube.com/watch?v=2G_mWfG0DZE&list=PL85ITvJ7FLoh7QBmTVzuNYvZaYPYwDmei"
+   },
+   {
+    "texto": "Pense em Python, Apêndice A: Depuração (grátis)",
+    "link": "https://penseallen.github.io/PensePython2e/A-depuracao.html"
+   },
+   {
+    "texto": "Pense em Python — Depuração",
+    "link": "https://penseallen.github.io/PensePython2e/A-depuracao.html"
+   },
+   "Intermediário",
+   "Baixa",
+   "Não iniciado",
+   null,
+   "Apêndice de depuração de livro aberto consagrado; método, não só ferramenta."
+  ],
+  [
+   "Boas Práticas",
+   1,
+   "Código limpo",
+   "Nomes que explicam, função pequena fazendo uma coisa, evitar duplicação (DRY)",
+   {
+    "texto": "Maratona Java (DevDojo) — boas práticas ao longo do curso",
+    "link": "https://www.youtube.com/playlist?list=PL62G310vn6nHrMr1tFLNOYP_c73m6nAzL"
+   },
+   {
+    "texto": "You Don't Know JS — Kyle Simpson (grátis no GitHub)",
+    "link": "https://github.com/getify/You-Dont-Know-JS"
+   },
+   {
+    "texto": "You Don't Know JS (grátis)",
+    "link": "https://github.com/getify/You-Dont-Know-JS"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Série gratuita que separa quem usa JS de quem entende JS a fundo."
+  ],
+  [
+   "Boas Práticas",
+   2,
+   "Refatoração",
+   "Melhorar sem mudar comportamento, passos pequenos, teste como rede",
+   {
+    "texto": "Testes no NodeJS aplicando TDD com Jest (Rocketseat)",
+    "link": "https://www.youtube.com/watch?v=2G_mWfG0DZE&list=PL85ITvJ7FLoh7QBmTVzuNYvZaYPYwDmei"
+   },
+   {
+    "texto": "You Don't Know JS — Kyle Simpson (grátis no GitHub)",
+    "link": "https://github.com/getify/You-Dont-Know-JS"
+   },
+   {
+    "texto": "You Don't Know JS (grátis)",
+    "link": "https://github.com/getify/You-Dont-Know-JS"
+   },
+   "Intermediário",
+   "Média",
+   "Não iniciado",
+   null,
+   "Série gratuita que separa quem usa JS de quem entende JS a fundo."
+  ],
+  [
+   "Boas Práticas",
+   3,
+   "Java x JavaScript x Python",
+   "Classe/tipagem/compilação em cada uma; responder em 30s numa entrevista",
+   {
+    "texto": "JavaScript não é Java — ver fundamentos JS e Java nesta planilha",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dlsK3Nr9GVvXCbpQyHQl1o1"
+   },
+   {
+    "texto": "You Don't Know JS (grátis) + Oracle Java Tutorials (oficial)",
+    "link": "https://github.com/getify/You-Dont-Know-JS"
+   },
+   {
+    "texto": "You Don't Know JS (grátis)",
+    "link": "https://github.com/getify/You-Dont-Know-JS"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Duas fontes primárias/gratuitas, uma de cada lado da comparação."
+  ],
+  [
+   "Boas Práticas",
+   4,
+   "Entrevista técnica",
+   "Explicar raciocínio em voz alta, busca binária na mão, Big O da própria solução",
+   {
+    "texto": "Data Structures and Algorithms in Python (freeCodeCamp, EN) — interview prep",
+    "link": "https://www.youtube.com/watch?v=ybe6EGe_wjo"
+   },
+   {
+    "texto": "CS50 — Harvard (grátis) + freeCodeCamp",
+    "link": "https://cs50.harvard.edu/x/2025/"
+   },
+   {
+    "texto": "CS50 Harvard (grátis)",
+    "link": "https://cs50.harvard.edu/x/2025/"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Base de algoritmos de Harvard + prática gratuita do freeCodeCamp."
+  ],
+  [
+   "Resumo (automático)",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   "Total de conteúdos",
+   null,
+   89,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   "Concluídos",
+   null,
+   0,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   "% concluído",
+   null,
+   0,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   "Confiança média (preenchidos)",
+   null,
+   0,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ ]
+}

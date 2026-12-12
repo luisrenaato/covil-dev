@@ -1,0 +1,899 @@
+{
+ "aba": "TCE-GO 2026",
+ "linhas": [
+  [
+   "🟠 BLOCO 3 · TCE-GO 2026 — ✅ 100% GRATUITO — Técnico de Controle Externo · TI (FCC) · prova 17/01/2027 em Goiânia",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   "SELO 100% GRATUITO: montado pelo conteúdo programático oficial do Edital nº 01/2026 (FCC) — 70 questões: Gerais 25 (peso 1) + Específicos de TI 45 (peso 2) + discursiva (estudo de caso). Prioridade segue o peso: disciplinas de 5 questões peso 2 e Português/Matemática (10q) primeiro. Suas anotações do TCE estão no ZIP “Luis no TCE-20261020T113316Z-1-001.zip” do repositório privado Obsidian no GitHub — esta aba foi montada pelo edital; marque Status/Confiança conforme o que você já estudou nas anotações.",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   "Área / Linguagem",
+   "Ordem",
+   "Tópico",
+   "O que estudar (subtópicos)",
+   "Vídeo / Playlist no YouTube — grátis (clique)",
+   "Livro / material GRÁTIS (clique)",
+   "Documentação / site grátis (clique)",
+   "Nível",
+   "Prioridade",
+   "Status",
+   "Confiança (0-10)",
+   "Por que esse recurso (reconhecido)"
+  ],
+  [
+   "Gerais · Língua Portuguesa (10q · peso 1)",
+   1,
+   "Interpretação e redação oficial",
+   "Compreensão/interpretação de texto, denotação x conotação, discurso, intertextualidade, figuras de linguagem e redação oficial",
+   {
+    "texto": "Português para concursos — Prof.ª Flávia Rita (YouTube)",
+    "link": "https://youtu.be/Ec4Enyg6kcw"
+   },
+   {
+    "texto": "Manual de Redação da Presidência da República (oficial, PDF)",
+    "link": "https://portaldalegislacao.presidencia.gov.br/assets/docs/manual-de-redacao.pdf"
+   },
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "10 questões: maior bloco dos Gerais. Manual de Redação é a fonte oficial do tema."
+  ],
+  [
+   "Gerais · Língua Portuguesa (10q · peso 1)",
+   2,
+   "Ortografia, crase e pontuação",
+   "Ortografia, acentuação, crase, pontuação, pronomes e colocação pronominal",
+   {
+    "texto": "Gramática do Zero para concursos — Cursa (grátis)",
+    "link": "https://cursa.app/pt/curso-gratuito/gramatica-do-zero-para-concursos-publicos-ejdg"
+   },
+   {
+    "texto": "Manual de Redação da Presidência da República (oficial, PDF)",
+    "link": "https://portaldalegislacao.presidencia.gov.br/assets/docs/manual-de-redacao.pdf"
+   },
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Curso gratuito de gramática para concursos + Manual oficial para tirar dúvida de regra."
+  ],
+  [
+   "Gerais · Língua Portuguesa (10q · peso 1)",
+   3,
+   "Morfossintaxe e reescrita",
+   "Concordância, regência, coordenação/subordinação, conectivos e reescrita de frases sem mudar o sentido",
+   {
+    "texto": "Português para concursos — Prof.ª Flávia Rita (YouTube)",
+    "link": "https://youtu.be/Ec4Enyg6kcw"
+   },
+   {
+    "texto": "Gramática do Zero para concursos — Cursa (grátis)",
+    "link": "https://cursa.app/pt/curso-gratuito/gramatica-do-zero-para-concursos-publicos-ejdg"
+   },
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "É onde a FCC mais derruba candidato: treinar reescrita com o edital do lado."
+  ],
+  [
+   "Gerais · Matemática e Raciocínio Lógico (10q · peso 1)",
+   1,
+   "Números, frações e divisibilidade",
+   "Inteiros, racionais, frações, múltiplos, divisores, MMC/MDC e operações com rapidez",
+   {
+    "texto": "Aulão razão, proporção e porcentagem — Descomplica (YouTube)",
+    "link": "https://www.youtube.com/watch?v=8hLlwI51R8M"
+   },
+   {
+    "texto": "Khan Academy pt-BR — Probabilidade e análise combinatória (grátis)",
+    "link": "https://pt.khanacademy.org/math/precalculus/x9e81a4f98389efdf:prob-comb"
+   },
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "10 questões peso 1: matemática básica bem feita é ponto garantido."
+  ],
+  [
+   "Gerais · Matemática e Raciocínio Lógico (10q · peso 1)",
+   2,
+   "Razões, proporções e porcentagem",
+   "Razão/proporção, regra de três simples/composta, porcentagem, acréscimos e descontos",
+   {
+    "texto": "Aulão razão, proporção e porcentagem — Descomplica (YouTube)",
+    "link": "https://www.youtube.com/watch?v=8hLlwI51R8M"
+   },
+   {
+    "texto": "Khan Academy pt-BR — Probabilidade e análise combinatória (grátis)",
+    "link": "https://pt.khanacademy.org/math/precalculus/x9e81a4f98389efdf:prob-comb"
+   },
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Aulão gratuito do Descomplica exatamente nesses temas; Khan reforça com exercícios."
+  ],
+  [
+   "Gerais · Matemática e Raciocínio Lógico (10q · peso 1)",
+   3,
+   "Raciocínio lógico",
+   "Relações lógicas, raciocínio verbal/matemático/sequencial, orientação espacial/temporal e hipóteses → conclusões",
+   {
+    "texto": "Raciocínio Lógico-Matemático — Cursa (grátis; base geral)",
+    "link": "https://cursa.app/pt/curso-gratuito/raciocinio-logico-matematico-para-concursos-ibest-do-zero-ao-gabarito-ejjd"
+   },
+   {
+    "texto": "Khan Academy pt-BR — Probabilidade e análise combinatória (grátis)",
+    "link": "https://pt.khanacademy.org/math/precalculus/x9e81a4f98389efdf:prob-comb"
+   },
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Curso gratuito de RL como base geral; conferir sempre o recorte no edital FCC."
+  ],
+  [
+   "Gerais · Legislação Institucional (5q · peso 1)",
+   1,
+   "CF/88 e Constituição de Goiás",
+   "Administração Pública, fiscalização contábil/financeira/orçamentária/operacional/patrimonial, controle interno x externo; TCE-GO na Constituição estadual",
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   {
+    "texto": "Constituição Federal de 1988 — STF (oficial)",
+    "link": "https://constituicao.stf.jus.br/"
+   },
+   {
+    "texto": "Constituição do Estado de Goiás — Casa Civil GO (oficial)",
+    "link": "https://legisla.casacivil.go.gov.br/api/v1/arquivos/17142"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Texto oficial no STF e na Casa Civil de Goiás: lei seca, sem resumo de terceiro."
+  ],
+  [
+   "Gerais · Legislação Institucional (5q · peso 1)",
+   2,
+   "Lei Orgânica e Regimento Interno do TCE-GO",
+   "Lei Est. 16.168/2007 (competência, jurisdição, julgamento de contas) e Regimento Interno, Res. 22/2008 (Plenário, Câmaras, processos)",
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   {
+    "texto": "Regimento Interno do TCE-GO, Res. 22/2008 — TCE-GO (oficial)",
+    "link": "https://gnoi.tce.go.gov.br/atoNormativo/Publicado?id=9544"
+   },
+   {
+    "texto": "Regimento Interno do TCE-GO (PDF, portal oficial)",
+    "link": "https://portal.tce.go.gov.br/documents/20181/100758/Regimento/a3664468-8b83-4e4a-a7b7-64b5158ae2de?version=1.0&download=true"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Normas do próprio Tribunal, no portal oficial — é o que curso geral costuma resumir pouco."
+  ],
+  [
+   "Gerais · Legislação Institucional (5q · peso 1)",
+   3,
+   "Plano de Cargos, Regime Jurídico e Ética",
+   "Plano de Cargos (Lei Est. 15.122/2005), Regime Jurídico dos Servidores de Goiás (Lei Est. 20.756/2020), Código de Ética e resoluções/políticas do TCE-GO do edital",
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   {
+    "texto": "Lei Est. 20.756/2020 — Regime Jurídico GO (Casa Civil, oficial)",
+    "link": "https://legisla.casacivil.go.gov.br/pesquisa_legislacao/100979"
+   },
+   {
+    "texto": "Regimento Interno do TCE-GO, Res. 22/2008 — TCE-GO (oficial)",
+    "link": "https://gnoi.tce.go.gov.br/atoNormativo/Publicado?id=9544"
+   },
+   "Intermediário",
+   "Média",
+   "Não iniciado",
+   null,
+   "Lei seca oficial da Casa Civil de Goiás; as resoluções estão listadas no Anexo II do edital."
+  ],
+  [
+   "Específicos · Engenharia de Software (4q · peso 2)",
+   1,
+   "Ciclo de vida, ágil e requisitos",
+   "Preditivo/iterativo/incremental/ágil; Scrum, Kanban, Lean, XP; requisitos, histórias de usuário, casos de uso e critérios de aceite. Ver também: Faculdade 2027, ES II",
+   {
+    "texto": "Engenharia de Software — Aula 01 (Univesp)",
+    "link": "https://www.youtube.com/watch?v=kO1PSkzTsYc"
+   },
+   {
+    "texto": "Scrum Guide oficial — baixar pt-BR (grátis)",
+    "link": "https://scrumguides.org/download"
+   },
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Peso 2: cada questão vale o dobro. Scrum Guide oficial + Univesp."
+  ],
+  [
+   "Específicos · Engenharia de Software (4q · peso 2)",
+   2,
+   "Arquitetura, UML, padrões e testes",
+   "Camadas/SOA/microsserviços/eventos; SOLID/DRY/KISS/YAGNI, coesão/acoplamento; UML/BPMN, design patterns; testes unitário/integração/funcional/regressão/carga e refatoração",
+   {
+    "texto": "Curso de UML (Bóson Treinamentos) — aulas em vídeo grátis",
+    "link": "https://cursa.com.br/curso-de-uml-unified-modeling-language/360"
+   },
+   {
+    "texto": "Curso de UML (Bóson Treinamentos) — aulas em vídeo grátis",
+    "link": "https://cursa.com.br/curso-de-uml-unified-modeling-language/360"
+   },
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "UML do Bóson gratuito; o recorte exato está no Anexo II do edital."
+  ],
+  [
+   "Específicos · Desenvolvimento de Sistemas (5q · peso 2)",
+   1,
+   "Algoritmos, ED, POO e linguagens",
+   "Algoritmos e estruturas de dados, POO x funcional, Java básico, JavaScript/Node, React, Python e TypeScript. Ver também: Base 2026 (Java, JS, TS, POO, ED)",
+   {
+    "texto": "Maratona Java (DevDojo)",
+    "link": "https://www.youtube.com/playlist?list=PL62G310vn6nHrMr1tFLNOYP_c73m6nAzL"
+   },
+   {
+    "texto": "The Java Tutorials — Oracle (oficial, grátis)",
+    "link": "https://docs.oracle.com/javase/tutorial/index.html"
+   },
+   {
+    "texto": "React — documentação oficial, Learn (EN)",
+    "link": "https://react.dev/learn"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "5 questões peso 2: maior bloco específico. Oracle e React são as documentações oficiais."
+  ],
+  [
+   "Específicos · Desenvolvimento de Sistemas (5q · peso 2)",
+   2,
+   "APIs e integração",
+   "APIs RESTful, GraphQL, WebSockets, JSON/XML, OpenAPI/Swagger e autenticação OAuth 2.0/OIDC/JWT. Ver também: Base 2026, HTTP e APIs",
+   {
+    "texto": "Maratona Java (DevDojo)",
+    "link": "https://www.youtube.com/playlist?list=PL62G310vn6nHrMr1tFLNOYP_c73m6nAzL"
+   },
+   {
+    "texto": "MDN — Aprendendo desenvolvimento web (pt-BR, grátis)",
+    "link": "https://developer.mozilla.org/pt-BR/docs/Learn_web_development"
+   },
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "MDN é a referência oficial da web; edital define o recorte de protocolos e formatos."
+  ],
+  [
+   "Específicos · Desenvolvimento de Sistemas (5q · peso 2)",
+   3,
+   "Web front-end e Git",
+   "HTML5, CSS3, TypeScript no navegador; Git, dependências e empacotamento. Ver também: Faculdade 2027, Programação Web I; Base 2026, Git",
+   {
+    "texto": "HTML5 e CSS3 Módulo 1 (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dkZ9-atkcmcBaMZdmLHft8n"
+   },
+   {
+    "texto": "MDN — Iniciando com HTML (pt-BR, grátis)",
+    "link": "https://developer.mozilla.org/pt-BR/docs/Learn_web_development/Core/Structuring_content/Basic_HTML_syntax"
+   },
+   {
+    "texto": "MDN — CSS (pt-BR, grátis)",
+    "link": "https://developer.mozilla.org/pt-BR/docs/Web/CSS"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Guanabara + MDN pt-BR: o mesmo material da faculdade serve para a prova."
+  ],
+  [
+   "Específicos · ES com IA e Sistemas Agentivos (4q · peso 2)",
+   1,
+   "LLMs, contexto e ciclo agentivo",
+   "LLMs, intent-based programming, engenharia de contexto/prompts, assistentes em CLI/IDE, geração/revisão/depuração/testes com IA e validação de alucinações",
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   {
+    "texto": "Estratégia Brasileira de IA — MCTI (gov.br, oficial)",
+    "link": "https://www.gov.br/mcti/pt-br/acompanhe-o-mcti/transformacaodigital/estrategia-brasileira-de-inteligencia-artificial"
+   },
+   {
+    "texto": "Model Context Protocol — especificação oficial (EN)",
+    "link": "https://modelcontextprotocol.io/specification/2024-11-05"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Tema novo e peso 2: estudar pelo recorte do edital, com EBIA (oficial) como pano de fundo."
+  ],
+  [
+   "Específicos · ES com IA e Sistemas Agentivos (4q · peso 2)",
+   2,
+   "RAG, MCP, skills e segurança com IA",
+   "RAG e bancos vetoriais/embeddings, MCP, skills/tool use; segurança, privacidade, propriedade intelectual e ética no uso de IA",
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   {
+    "texto": "Model Context Protocol — especificação oficial (EN)",
+    "link": "https://modelcontextprotocol.io/specification/2024-11-05"
+   },
+   {
+    "texto": "LGPD, Lei 13.709/2018 — texto oficial (gov.br, PDF)",
+    "link": "https://www.gov.br/mj/pt-br/assuntos/sua-protecao/sedigi/Lei13709.pdf"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Especificação oficial do MCP e texto oficial da LGPD — fontes primárias, grátis."
+  ],
+  [
+   "Específicos · DevOps e Engenharia de Entrega (4q · peso 2)",
+   1,
+   "CI/CD, pipelines e IaC",
+   "Integração/entrega contínua, pipelines, infraestrutura como código, ambientes dev/homologação/produção e observabilidade (métricas, logs, traces)",
+   {
+    "texto": "GitHub Actions — documentação oficial (EN)",
+    "link": "https://docs.github.com/en/enterprise-cloud@latest/actions/get-started/understand-github-actions"
+   },
+   {
+    "texto": "GitHub Actions — documentação oficial (EN)",
+    "link": "https://docs.github.com/en/enterprise-cloud@latest/actions/get-started/understand-github-actions"
+   },
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Documentação oficial do GitHub Actions cobre CI/CD com exemplos reais."
+  ],
+  [
+   "Específicos · DevOps e Engenharia de Entrega (4q · peso 2)",
+   2,
+   "Git avançado, Docker e Kubernetes",
+   "Git/GitHub/GitLab, Git Flow x trunk-based, pull requests; Docker/Compose, Kubernetes e ferramentas de CI (Actions, GitLab CI, Jenkins). Ver também: Base 2026, Git",
+   {
+    "texto": "GitHub Actions — documentação oficial (EN)",
+    "link": "https://docs.github.com/en/enterprise-cloud@latest/actions/get-started/understand-github-actions"
+   },
+   {
+    "texto": "Começando com Kubernetes — kubernetes.io (oficial, EN)",
+    "link": "https://kubernetes.io/blog/2019/07/23/get-started-with-kubernetes-using-python"
+   },
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "kubernetes.io é o site oficial do projeto; GitHub Docs é a fonte oficial do Actions."
+  ],
+  [
+   "Específicos · Banco de Dados (4q · peso 2)",
+   1,
+   "Modelagem, SQL e transações",
+   "MER, normalização/desnormalização, SQL, álgebra relacional, transações ACID, índices/otimização, procedures/triggers/views (PostgreSQL/Oracle). Ver também: Faculdade 2027, BD I",
+   {
+    "texto": "Modelagem de Dados (Bóson Treinamentos)",
+    "link": "https://www.youtube.com/playlist?list=PLucm8g_ezqNoNHU8tjVeHmRGBFnjDIlxD"
+   },
+   {
+    "texto": "SQLBolt — tutorial interativo (grátis, EN)",
+    "link": "https://www.sqlbolt.com/lesson/select_queries_with_aggregates"
+   },
+   {
+    "texto": "Banco de Dados MySQL (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dkBs-795Dsgvau_ekxg8g1r"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Bóson (modelagem) + SQLBolt (prática) + Guanabara (MySQL): tudo grátis em pt-BR/EN."
+  ],
+  [
+   "Específicos · Banco de Dados (4q · peso 2)",
+   2,
+   "NoSQL, vetores e alta disponibilidade",
+   "NoSQL documento/chave-valor/wide-column/grafos (MongoDB, Redis), bancos vetoriais/embeddings, replicação, backup, HA e governança de dados",
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   {
+    "texto": "SQLBolt — tutorial interativo (grátis, EN)",
+    "link": "https://www.sqlbolt.com/lesson/select_queries_with_aggregates"
+   },
+   {
+    "texto": "LGPD, Lei 13.709/2018 — texto oficial (gov.br, PDF)",
+    "link": "https://www.gov.br/mj/pt-br/assuntos/sua-protecao/sedigi/Lei13709.pdf"
+   },
+   "Intermediário",
+   "Média",
+   "Não iniciado",
+   null,
+   "Recorte pelo edital; LGPD oficial para a parte de segurança/governança de dados."
+  ],
+  [
+   "Específicos · IA, Ciência de Dados e Automação (5q · peso 2)",
+   1,
+   "Machine learning e redes neurais",
+   "ML supervisionado/não supervisionado/por reforço, redes neurais e deep learning, PLN e IA generativa/agentes multimodais",
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   {
+    "texto": "Estratégia Brasileira de IA — MCTI (gov.br, oficial)",
+    "link": "https://www.gov.br/mcti/pt-br/acompanhe-o-mcti/transformacaodigital/estrategia-brasileira-de-inteligencia-artificial"
+   },
+   {
+    "texto": "Model Context Protocol — especificação oficial (EN)",
+    "link": "https://modelcontextprotocol.io/specification/2024-11-05"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "5 questões peso 2: conceitos e vocabulário pelo edital, EBIA oficial como referência nacional."
+  ],
+  [
+   "Específicos · IA, Ciência de Dados e Automação (5q · peso 2)",
+   2,
+   "Prompts, RAG, automação e dados",
+   "Engenharia de prompts/contexto, RAG, automação com IA, ciência de dados e estatística, Big Data (3Vs)",
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   {
+    "texto": "Estratégia Brasileira de IA — MCTI (gov.br, oficial)",
+    "link": "https://www.gov.br/mcti/pt-br/acompanhe-o-mcti/transformacaodigital/estrategia-brasileira-de-inteligencia-artificial"
+   },
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Mesmo bloco de 5q: dominar os termos que a FCC usa no Anexo II."
+  ],
+  [
+   "Específicos · IA, Ciência de Dados e Automação (5q · peso 2)",
+   3,
+   "Ética, governança de IA e LGPD",
+   "IA responsável, explicabilidade, governança de IA, LGPD aplicada à IA e Estratégia Brasileira de IA",
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   {
+    "texto": "Estratégia Brasileira de IA — MCTI (gov.br, oficial)",
+    "link": "https://www.gov.br/mcti/pt-br/acompanhe-o-mcti/transformacaodigital/estrategia-brasileira-de-inteligencia-artificial"
+   },
+   {
+    "texto": "LGPD, Lei 13.709/2018 — texto oficial (gov.br, PDF)",
+    "link": "https://www.gov.br/mj/pt-br/assuntos/sua-protecao/sedigi/Lei13709.pdf"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "EBIA (MCTI, gov.br) e LGPD oficial: as duas fontes que a banca pode cobrar literalmente."
+  ],
+  [
+   "Específicos · Segurança da Informação (4q · peso 2)",
+   1,
+   "Fundamentos, IAM e criptografia",
+   "Confidencialidade/integridade/disponibilidade/autenticidade/não repúdio, riscos e incidentes, IAM, criptografia simétrica x assimétrica, ICP/certificados/assinatura",
+   {
+    "texto": "Segurança da Informação: criptografia simétrica x assimétrica (YouTube)",
+    "link": "https://www.youtube.com/watch?v=qf46iN9D-CM"
+   },
+   {
+    "texto": "OWASP Top 10:2025 — OWASP (oficial, pt-BR)",
+    "link": "https://top10.owasp.org/2025/pt-BR/0x00_2025-Introduction/"
+   },
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "OWASP é a referência mundial gratuita de segurança de aplicações."
+  ],
+  [
+   "Específicos · Segurança da Informação (4q · peso 2)",
+   2,
+   "OWASP, DevSecOps e defesa",
+   "OWASP Top 10:2025, DevSecOps, segurança em APIs/containers/nuvem, backup/continuidade/DR, malware/ransomware/phishing, firewall/IDS/IPS, pentest, Zero Trust e ISO/IEC 27000",
+   {
+    "texto": "Segurança da Informação: criptografia simétrica x assimétrica (YouTube)",
+    "link": "https://www.youtube.com/watch?v=qf46iN9D-CM"
+   },
+   {
+    "texto": "OWASP Top 10:2025 — OWASP (oficial, pt-BR)",
+    "link": "https://top10.owasp.org/2025/pt-BR/0x00_2025-Introduction/"
+   },
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Top 10:2025 oficial em pt-BR — a edição que o edital cita nominalmente."
+  ],
+  [
+   "Específicos · SO, Redes e Nuvem (5q · peso 2)",
+   1,
+   "Sistemas operacionais e administração",
+   "Windows/Linux, processos/memória/arquivos, shell/PowerShell/scripts, AD/LDAP, virtualização e containers. Ver também: Faculdade 2027, SO",
+   {
+    "texto": "Sistemas Operacionais — Aula 01 (Univesp)",
+    "link": "https://www.youtube.com/watch?v=CCHZ_06DoEA"
+   },
+   {
+    "texto": "Operating Systems: Three Easy Pieces (livro aberto, grátis, EN)",
+    "link": "https://research.cs.wisc.edu/wind/OSTEP/"
+   },
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "5 questões peso 2; Univesp + OSTEP cobrem a teoria, edital define o recorte prático."
+  ],
+  [
+   "Específicos · SO, Redes e Nuvem (5q · peso 2)",
+   2,
+   "Redes: TCP/IP e protocolos",
+   "TCP/IP, IPv4/IPv6, DNS/DHCP, HTTP/2, HTTP/3, HTTPS, SMTP, FTP, SSH, VPN, balanceamento, proxy, firewall e Wi-Fi (noções). Ver também: Faculdade 2027, Redes I",
+   {
+    "texto": "Curso de Redes de Computadores (Bóson Treinamentos)",
+    "link": "http://www.youtube.com/playlist?list=PLucm8g_ezqNpGh95n-OdEk06ity7YYfvU"
+   },
+   {
+    "texto": "Redes de Computadores (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dkd4lr9G0Up-W-YaHYdTDuP"
+   },
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Playlist de Redes do Bóson cobre a base; os protocolos novos estão no recorte do edital."
+  ],
+  [
+   "Específicos · SO, Redes e Nuvem (5q · peso 2)",
+   3,
+   "Computação em nuvem",
+   "IaaS/PaaS/SaaS, serverless, escalabilidade, alta disponibilidade, nuvem híbrida e monitoramento",
+   {
+    "texto": "Começando com Kubernetes — kubernetes.io (oficial, EN)",
+    "link": "https://kubernetes.io/blog/2019/07/23/get-started-with-kubernetes-using-python"
+   },
+   {
+    "texto": "GitHub Actions — documentação oficial (EN)",
+    "link": "https://docs.github.com/en/enterprise-cloud@latest/actions/get-started/understand-github-actions"
+   },
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Conceitos pelo edital, com kubernetes.io e GitHub Docs como referência prática oficial."
+  ],
+  [
+   "Específicos · Governança de TI (4q · peso 2)",
+   1,
+   "COBIT 2019, ITIL v4 e ISO 38500",
+   "Alinhamento estratégico, catálogo/incidentes/problemas/mudanças/configuração, portfólio/ativos/continuidade; COBIT 2019, ITIL v4 e ISO/IEC 38500:2024",
+   {
+    "texto": "COBIT 2019 Foundation — objetivos de governança (YouTube)",
+    "link": "https://www.youtube.com/watch?v=1DUkPhe_gbY"
+   },
+   {
+    "texto": "ITIL 4 completo em uma aula para concursos (YouTube)",
+    "link": "https://www.youtube.com/watch?v=amdAzlvAoqs"
+   },
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Aulas gratuitas focadas em concurso; conferir os termos no Anexo II (versões importam)."
+  ],
+  [
+   "Específicos · Governança de TI (4q · peso 2)",
+   2,
+   "Projetos e contratações de TIC",
+   "PMBOK 8ª edição e ágil em projetos; contratações de TIC (Lei 14.133/2021), Governo Digital (Lei 14.129/2021) e ENGD 2024–2027",
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   {
+    "texto": "Legislação de compras — Lei 14.133/2021 (gov.br, oficial)",
+    "link": "https://www.gov.br/compras/pt-br/acesso-a-informacao/legislacao"
+   },
+   {
+    "texto": "Scrum Guide oficial — baixar pt-BR (grátis)",
+    "link": "https://scrumguides.org/download"
+   },
+   "Intermediário",
+   "Média",
+   "Não iniciado",
+   null,
+   "Portal oficial de compras do gov.br reúne a Lei 14.133/2021 e normas ligadas."
+  ],
+  [
+   "Específicos · Legislação Aplicada à TI (4q · peso 2)",
+   1,
+   "LGPD e Marco Civil aplicados",
+   "LGPD: privacy by design/default, minimização, anonimização/pseudonimização; Marco Civil: neutralidade, proteção de dados e guarda de registros",
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   {
+    "texto": "LGPD, Lei 13.709/2018 — texto oficial (gov.br, PDF)",
+    "link": "https://www.gov.br/mj/pt-br/assuntos/sua-protecao/sedigi/Lei13709.pdf"
+   },
+   {
+    "texto": "Marco Civil da Internet, Lei 12.965/2014 (texto da lei, TJPE)",
+    "link": "https://portal.tjpe.jus.br/documents/157157/672571/Lei%20N%C2%BA%2012.965%2C%20de%2023%20Abril%20de%202014%20-%20Marco%20Civil%20da%20Internet.pdf/caa47edd-43f6-4008-a925-5dd2b7d64bb0?t=1411148554088"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Texto oficial das duas leis: é lei seca aplicada a TI, peso 2."
+  ],
+  [
+   "Específicos · Legislação Aplicada à TI (4q · peso 2)",
+   2,
+   "Normativos de TI do TCE-GO",
+   "Segurança em contratações de TIC, certificação digital, Lei Complementar estadual 205/2025 e normativos do TCE-GO (CETI, governança, segurança da informação, PDTI) listados no edital",
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   {
+    "texto": "Regimento Interno do TCE-GO, Res. 22/2008 — TCE-GO (oficial)",
+    "link": "https://gnoi.tce.go.gov.br/atoNormativo/Publicado?id=9544"
+   },
+   {
+    "texto": "Página do concurso TCE-GO — FCC (oficial)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/index.html"
+   },
+   "Intermediário",
+   "Média",
+   "Não iniciado",
+   null,
+   "Só existe no edital e nos atos do Tribunal: estudar pela lista oficial do Anexo II."
+  ],
+  [
+   "Específicos · Língua Inglesa — Leitura Técnica (2q · peso 2)",
+   1,
+   "Leitura técnica em inglês",
+   "Ideia principal, vocabulário de TI, manuais, documentação e APIs em inglês — ler docs reais como treino",
+   {
+    "texto": "Technical English for Engineers — Cursa (grátis, EN)",
+    "link": "https://cursa.app/en/free-course/technical-english-for-engineers-efbg"
+   },
+   {
+    "texto": "React — documentação oficial, Learn (EN)",
+    "link": "https://react.dev/learn"
+   },
+   {
+    "texto": "MDN — Aprendendo desenvolvimento web (pt-BR, grátis)",
+    "link": "https://developer.mozilla.org/pt-BR/docs/Learn_web_development"
+   },
+   "Base",
+   "Média",
+   "Não iniciado",
+   null,
+   "Curso gratuito de inglês técnico + documentação real (React/MDN) como texto de prova."
+  ],
+  [
+   "Discursiva · Estudo de caso (1 questão)",
+   1,
+   "Estudo de caso de conhecimentos específicos",
+   "Treinar resposta discursiva: ler o caso, identificar o problema de TI, propor solução fundamentada (arquitetura, segurança, LGPD, governança) com redação oficial",
+   {
+    "texto": "Edital nº 01/2026 — FCC (oficial, PDF)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/edital_de_abertura_versaex771_o_15_09_2026_-_consolidado_com_retificacoes__1_.pdf"
+   },
+   {
+    "texto": "Manual de Redação da Presidência da República (oficial, PDF)",
+    "link": "https://portaldalegislacao.presidencia.gov.br/assets/docs/manual-de-redacao.pdf"
+   },
+   {
+    "texto": "Página do concurso TCE-GO — FCC (oficial)",
+    "link": "https://www.concursosfcc.com.br/concursos/tcego125/index.html"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Vale nota própria: o edital e o Manual de Redação oficial são as fontes do formato esperado."
+  ],
+  [
+   "Resumo (automático)",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   "Total de conteúdos",
+   null,
+   34,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   "Concluídos",
+   null,
+   0,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   "% concluído",
+   null,
+   0,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   "Confiança média (preenchidos)",
+   null,
+   0,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ ]
+}

@@ -1,0 +1,3 @@
+# Estado sincronizado pelo backend opcional (dado pessoal, não versionar)
+server/estado.json
+server/.estado.json.tmp-*

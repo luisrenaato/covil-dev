@@ -1,0 +1,761 @@
+{
+ "aba": "Faculdade 2027",
+ "linhas": [
+  [
+   "🟢 BLOCO 2 · FACULDADE 2027 — ✅ 100% GRATUITO — Engenharia de Software Unifan (3º e 4º período completos)",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   "SELO 100% GRATUITO: só material grátis e reconhecido (Univesp, CS50/Harvard, Bóson, Guanabara, Loiane, DevDojo, Oracle, MDN, NN/g, W3C). Aqui está TUDO de 2027, disciplina por disciplina: 3º período (Discretas, ED I, POO I, ES II, IHM), 4º período (ED II, BD I, SO, POO II, Redes I) e adiantamento do 5º (Programação Web I). Onde o assunto já existe na Base 2026, o subtópico indica a referência cruzada. Preencha só Status e Confiança.",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   "Área / Linguagem",
+   "Ordem",
+   "Tópico",
+   "O que estudar (subtópicos)",
+   "Vídeo / Playlist no YouTube — grátis (clique)",
+   "Livro / material GRÁTIS (clique)",
+   "Documentação / site grátis (clique)",
+   "Nível",
+   "Prioridade",
+   "Status",
+   "Confiança (0-10)",
+   "Por que esse recurso (reconhecido)"
+  ],
+  [
+   "3º · Teorias e Técnicas Discretas",
+   1,
+   "Conjuntos, relações e funções",
+   "Conjuntos, operações, produto cartesiano; relações (reflexiva, simétrica, transitiva, equivalência, ordem); funções injetora/sobrejetora/bijetora, composição e inversa",
+   {
+    "texto": "Lógica e Matemática Discreta (Univesp)",
+    "link": "https://www.youtube.com/playlist?list=PLxI8Can9yAHf6oB0nf8FwLhqSOcBLqOxH"
+   },
+   {
+    "texto": "Khan Academy pt-BR — Probabilidade e análise combinatória (grátis)",
+    "link": "https://pt.khanacademy.org/math/precalculus/x9e81a4f98389efdf:prob-comb"
+   },
+   {
+    "texto": "Lógica e Matemática Discreta (Univesp)",
+    "link": "https://www.youtube.com/playlist?list=PLxI8Can9yAHf6oB0nf8FwLhqSOcBLqOxH"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Univesp é universidade pública paulista; a playlist cobre lógica, conjuntos, indução e contagem em 28 aulas grátis."
+  ],
+  [
+   "3º · Teorias e Técnicas Discretas",
+   2,
+   "Lógica proposicional e de predicados",
+   "Proposições, conectivos, tabela-verdade, tautologia/contradição, equivalências; quantificadores ∀/∃, negação e argumentos válidos",
+   {
+    "texto": "Lógica e Matemática Discreta (Univesp)",
+    "link": "https://www.youtube.com/playlist?list=PLxI8Can9yAHf6oB0nf8FwLhqSOcBLqOxH"
+   },
+   {
+    "texto": "Khan Academy pt-BR — Probabilidade e análise combinatória (grátis)",
+    "link": "https://pt.khanacademy.org/math/precalculus/x9e81a4f98389efdf:prob-comb"
+   },
+   {
+    "texto": "Lógica e Matemática Discreta (Univesp)",
+    "link": "https://www.youtube.com/playlist?list=PLxI8Can9yAHf6oB0nf8FwLhqSOcBLqOxH"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Mesma playlist oficial da Univesp; lógica formal é a base de algoritmos, BD e da prova do TCE."
+  ],
+  [
+   "3º · Teorias e Técnicas Discretas",
+   3,
+   "Combinatória, contagem e indução",
+   "Princípio aditivo/multiplicativo, permutação, arranjo, combinação, binômio; indução matemática e recorrências simples",
+   {
+    "texto": "Lógica e Matemática Discreta (Univesp)",
+    "link": "https://www.youtube.com/playlist?list=PLxI8Can9yAHf6oB0nf8FwLhqSOcBLqOxH"
+   },
+   {
+    "texto": "Khan Academy pt-BR — Probabilidade e análise combinatória (grátis)",
+    "link": "https://pt.khanacademy.org/math/precalculus/x9e81a4f98389efdf:prob-comb"
+   },
+   {
+    "texto": "Khan Academy pt-BR — Probabilidade e análise combinatória (grátis)",
+    "link": "https://pt.khanacademy.org/math/precalculus/x9e81a4f98389efdf:prob-comb"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Khan Academy pt-BR é gratuita e reconhecida, com exercícios de análise combinatória."
+  ],
+  [
+   "3º · Teorias e Técnicas Discretas",
+   4,
+   "Grafos teóricos",
+   "Vértices/arestas, graus, caminhos, ciclos, conexidade, árvores como grafo, grafos bipartidos/planares (noções)",
+   {
+    "texto": "Estrutura de Dados — Grafos: Representação (Univesp)",
+    "link": "https://www.youtube.com/watch?v=9m8wDGYWlXA"
+   },
+   {
+    "texto": "Open Data Structures — Pat Morin (grátis, EN)",
+    "link": "https://opendatastructures.org/"
+   },
+   {
+    "texto": "CS50 — Harvard (grátis)",
+    "link": "https://cs50.harvard.edu/x/2025/"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Univesp (aula de grafos) + Open Data Structures, livro aberto usado em universidades."
+  ],
+  [
+   "3º · Estruturas de Dados I",
+   1,
+   "Listas, pilha e fila",
+   "Lista encadeada simples/dupla, pilha (LIFO) e fila (FIFO): inserir, remover, buscar e custo de cada operação. Ver também: aba Base 2026, Estruturas de Dados 2–4",
+   {
+    "texto": "Estrutura de Dados com Java — Lista Encadeada (Loiane)",
+    "link": "https://www.youtube.com/watch?v=RW0oD2L_tSg"
+   },
+   {
+    "texto": "Open Data Structures — Pat Morin (grátis, EN)",
+    "link": "https://opendatastructures.org/"
+   },
+   {
+    "texto": "Data Structures and Algorithms in Python (freeCodeCamp, EN)",
+    "link": "https://www.youtube.com/watch?v=ybe6EGe_wjo"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Loiane Groner é referência brasileira de Java/ED; ODS é o livro aberto da disciplina."
+  ],
+  [
+   "3º · Estruturas de Dados I",
+   2,
+   "Árvores, BST e hash introdutório",
+   "Árvore binária, BST (inserir/buscar/remover), percursos pré/em/pós-ordem; tabela hash: função de espalhamento e ideia de colisão. Ver também: Base 2026, Estruturas de Dados 5 e 7",
+   {
+    "texto": "Árvores (Fabio Akita)",
+    "link": "https://www.youtube.com/watch?v=9GdesxWtOgs"
+   },
+   {
+    "texto": "Open Data Structures — Pat Morin (grátis, EN)",
+    "link": "https://opendatastructures.org/"
+   },
+   {
+    "texto": "CS50 — Harvard (grátis)",
+    "link": "https://cs50.harvard.edu/x/2025/"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Akita explica árvores sem enrolação; CS50 (Harvard) dá a base de memória e custo."
+  ],
+  [
+   "3º · POO I",
+   1,
+   "Classes, objetos e encapsulamento",
+   "Classe x objeto, atributos, métodos, construtor, this, modificadores de acesso, getters/setters com regra. Ver também: Base 2026, POO 1–2",
+   {
+    "texto": "Curso POO Java (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dkqe2aR0tQK74m8SFe-aGsY"
+   },
+   {
+    "texto": "The Java Tutorials — Oracle (oficial, grátis)",
+    "link": "https://docs.oracle.com/javase/tutorial/java/index.html"
+   },
+   {
+    "texto": "The Java Tutorials — Oracle (oficial, grátis)",
+    "link": "https://docs.oracle.com/javase/tutorial/index.html"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Curso em Vídeo (Guanabara) é a porta de entrada clássica; Oracle é a fonte oficial do Java."
+  ],
+  [
+   "3º · POO I",
+   2,
+   "Herança, polimorfismo e interfaces",
+   "Herança, sobrescrita, polimorfismo, classe abstrata x interface, composição x herança. Ver também: Base 2026, POO 3–6",
+   {
+    "texto": "Curso POO Java (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dkqe2aR0tQK74m8SFe-aGsY"
+   },
+   {
+    "texto": "The Java Tutorials — Oracle (oficial, grátis)",
+    "link": "https://docs.oracle.com/javase/tutorial/java/index.html"
+   },
+   {
+    "texto": "Maratona Java (DevDojo)",
+    "link": "https://www.youtube.com/playlist?list=PL62G310vn6nHrMr1tFLNOYP_c73m6nAzL"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Guanabara para o conceito, Oracle/DevDojo para aprofundar do jeito que cai em prova e entrevista."
+  ],
+  [
+   "3º · Engenharia de Software II",
+   1,
+   "Ciclo de vida e métodos ágeis",
+   "Modelos cascata, iterativo e incremental x ágil; Scrum (papéis, eventos, artefatos), Kanban e XP — quando usar cada um",
+   {
+    "texto": "Engenharia de Software — Aula 01 (Univesp)",
+    "link": "https://www.youtube.com/watch?v=kO1PSkzTsYc"
+   },
+   {
+    "texto": "Scrum Guide oficial — baixar pt-BR (grátis)",
+    "link": "https://scrumguides.org/download"
+   },
+   {
+    "texto": "Scrum Guide oficial — baixar pt-BR (grátis)",
+    "link": "https://scrumguides.org/download"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Scrum Guide é o documento oficial do Scrum, gratuito e em pt-BR; Univesp dá a visão acadêmica."
+  ],
+  [
+   "3º · Engenharia de Software II",
+   2,
+   "Engenharia de requisitos",
+   "Requisitos funcionais x não funcionais, elicitação, histórias de usuário, casos de uso e critérios de aceite",
+   {
+    "texto": "Engenharia de Software — Aula 01 (Univesp)",
+    "link": "https://www.youtube.com/watch?v=kO1PSkzTsYc"
+   },
+   {
+    "texto": "Scrum Guide oficial — baixar pt-BR (grátis)",
+    "link": "https://scrumguides.org/download"
+   },
+   {
+    "texto": "Curso de UML (Bóson Treinamentos) — aulas em vídeo grátis",
+    "link": "https://cursa.com.br/curso-de-uml-unified-modeling-language/360"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Univesp + UML do Bóson: requisitos bem escritos são o que separa projeto que entrega de projeto que trava."
+  ],
+  [
+   "3º · Engenharia de Software II",
+   3,
+   "UML essencial",
+   "Diagrama de classes, casos de uso e sequência: ler e desenhar os três sem consultar",
+   {
+    "texto": "Curso de UML (Bóson Treinamentos) — aulas em vídeo grátis",
+    "link": "https://cursa.com.br/curso-de-uml-unified-modeling-language/360"
+   },
+   {
+    "texto": "Curso de UML (Bóson Treinamentos) — aulas em vídeo grátis",
+    "link": "https://cursa.com.br/curso-de-uml-unified-modeling-language/360"
+   },
+   {
+    "texto": "Engenharia de Software — Aula 01 (Univesp)",
+    "link": "https://www.youtube.com/watch?v=kO1PSkzTsYc"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Curso de UML do Bóson Treinamentos, gratuito, com os diagramas que a faculdade cobra."
+  ],
+  [
+   "3º · Interface Homem-Máquina",
+   1,
+   "Usabilidade e heurísticas de Nielsen",
+   "As 10 heurísticas, avaliação heurística, testes de usabilidade e erros clássicos de interface",
+   {
+    "texto": "Princípios de Usabilidade e Heurísticas de Nielsen (Kultivi)",
+    "link": "https://www.youtube.com/watch?v=69IfgjN_w28"
+   },
+   {
+    "texto": "10 Heurísticas de Nielsen — Nielsen Norman Group (grátis, EN)",
+    "link": "https://www.nngroup.com/articles/ten-usability-heuristics/"
+   },
+   {
+    "texto": "10 Heurísticas de Nielsen — Nielsen Norman Group (grátis, EN)",
+    "link": "https://www.nngroup.com/articles/ten-usability-heuristics/"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Nielsen Norman Group é a referência mundial de UX; os artigos são gratuitos (EN)."
+  ],
+  [
+   "3º · Interface Homem-Máquina",
+   2,
+   "Prototipação e acessibilidade",
+   "Protótipo de baixa/alta fidelidade, fluxo do usuário; acessibilidade: contraste, foco, leitor de tela e WCAG",
+   {
+    "texto": "Princípios de Usabilidade e Heurísticas de Nielsen (Kultivi)",
+    "link": "https://www.youtube.com/watch?v=69IfgjN_w28"
+   },
+   {
+    "texto": "WCAG 2.2 — W3C (oficial, grátis)",
+    "link": "https://www.w3.org/TR/2023/REC-WCAG22-20231005/"
+   },
+   {
+    "texto": "Escola Virtual — Fundação Bradesco (grátis)",
+    "link": "https://www.ev.org.br/"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "WCAG é a norma oficial do W3C; Escola Virtual (Bradesco) tem cursos grátis de UX/acessibilidade."
+  ],
+  [
+   "4º · Estruturas de Dados II",
+   1,
+   "Árvores balanceadas (AVL) e heap",
+   "Rotação simples/dupla, fator de balanceamento; heap máximo/mínimo, fila de prioridade e heapsort",
+   {
+    "texto": "Árvores (Fabio Akita)",
+    "link": "https://www.youtube.com/watch?v=9GdesxWtOgs"
+   },
+   {
+    "texto": "Open Data Structures — Pat Morin (grátis, EN)",
+    "link": "https://opendatastructures.org/"
+   },
+   {
+    "texto": "CS50 — Harvard (grátis)",
+    "link": "https://cs50.harvard.edu/x/2025/"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Aprofundamento que não estava na Base 2026; ODS traz a análise de custo completa."
+  ],
+  [
+   "4º · Estruturas de Dados II",
+   2,
+   "Hashing, colisões, ordenação e busca",
+   "Encadeamento x endereçamento aberto, fator de carga; quicksort/mergesort, busca binária e custo médio x pior caso",
+   {
+    "texto": "Data Structures and Algorithms in Python (freeCodeCamp, EN)",
+    "link": "https://www.youtube.com/watch?v=ybe6EGe_wjo"
+   },
+   {
+    "texto": "Open Data Structures — Pat Morin (grátis, EN)",
+    "link": "https://opendatastructures.org/"
+   },
+   {
+    "texto": "CS50 — Harvard (grátis)",
+    "link": "https://cs50.harvard.edu/x/2025/"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "freeCodeCamp (EN) + ODS: o par teoria/prática mais reconhecido e gratuito."
+  ],
+  [
+   "4º · Estruturas de Dados II",
+   3,
+   "Grafos: BFS, DFS e Dijkstra",
+   "Representação por matriz/lista de adjacência; busca em largura/profundidade; caminho mínimo com Dijkstra",
+   {
+    "texto": "Estrutura de Dados — Grafos: Representação (Univesp)",
+    "link": "https://www.youtube.com/watch?v=9m8wDGYWlXA"
+   },
+   {
+    "texto": "Open Data Structures — Pat Morin (grátis, EN)",
+    "link": "https://opendatastructures.org/"
+   },
+   {
+    "texto": "CS50 — Harvard (grátis)",
+    "link": "https://cs50.harvard.edu/x/2025/"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Univesp para representação, ODS/CS50 para os algoritmos — base de redes e de entrevista."
+  ],
+  [
+   "4º · Banco de Dados I",
+   1,
+   "MER/DER e modelagem conceitual",
+   "Entidades, atributos, relacionamentos, cardinalidade, chave primária/estrangeira; conceitual → lógico → físico",
+   {
+    "texto": "Modelagem de Dados (Bóson Treinamentos)",
+    "link": "https://www.youtube.com/playlist?list=PLucm8g_ezqNoNHU8tjVeHmRGBFnjDIlxD"
+   },
+   {
+    "texto": "Bancos de Dados — MER Parte I (Univesp)",
+    "link": "https://www.youtube.com/watch?v=oPlXecD-gZM"
+   },
+   {
+    "texto": "Modelagem de Dados (Bóson Treinamentos)",
+    "link": "https://www.youtube.com/playlist?list=PLucm8g_ezqNoNHU8tjVeHmRGBFnjDIlxD"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Playlist de Modelagem de Dados do Bóson, gratuita e direta ao ponto da disciplina."
+  ],
+  [
+   "4º · Banco de Dados I",
+   2,
+   "Modelo relacional e normalização",
+   "Tabelas, álgebra relacional (seleção, projeção, junção); 1FN, 2FN, 3FN e anomalias. Ver também: Base 2026, SQL 1 e 6",
+   {
+    "texto": "Banco de Dados MySQL (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dkBs-795Dsgvau_ekxg8g1r"
+   },
+   {
+    "texto": "SQLBolt — tutorial interativo (grátis, EN)",
+    "link": "https://www.sqlbolt.com/lesson/select_queries_with_aggregates"
+   },
+   {
+    "texto": "Bancos de Dados — MER Parte I (Univesp)",
+    "link": "https://www.youtube.com/watch?v=oPlXecD-gZM"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Guanabara (MySQL) para praticar SQL e SQLBolt para treinar consultas no navegador, grátis."
+  ],
+  [
+   "4º · Sistemas Operacionais",
+   1,
+   "Processos, threads e escalonamento",
+   "Processo x thread, estados, troca de contexto, escalonadores (FCFS, SJF, round-robin, prioridade)",
+   {
+    "texto": "Sistemas Operacionais — Aula 01 (Univesp)",
+    "link": "https://www.youtube.com/watch?v=CCHZ_06DoEA"
+   },
+   {
+    "texto": "Operating Systems: Three Easy Pieces (livro aberto, grátis, EN)",
+    "link": "https://research.cs.wisc.edu/wind/OSTEP/"
+   },
+   {
+    "texto": "Operating Systems: Three Easy Pieces (livro aberto, grátis, EN)",
+    "link": "https://research.cs.wisc.edu/wind/OSTEP/"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "OSTEP é o livro aberto de SO mais usado no mundo (grátis online; ignore PDF/impresso pago)."
+  ],
+  [
+   "4º · Sistemas Operacionais",
+   2,
+   "Memória virtual e paginação",
+   "Espaço de endereçamento, páginas/frames, tabela de páginas, TLB, page fault e algoritmos de substituição",
+   {
+    "texto": "Sistemas Operacionais — Aula 01 (Univesp)",
+    "link": "https://www.youtube.com/watch?v=CCHZ_06DoEA"
+   },
+   {
+    "texto": "Operating Systems: Three Easy Pieces (livro aberto, grátis, EN)",
+    "link": "https://research.cs.wisc.edu/wind/OSTEP/"
+   },
+   {
+    "texto": "Operating Systems: Three Easy Pieces (livro aberto, grátis, EN)",
+    "link": "https://research.cs.wisc.edu/wind/OSTEP/"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Univesp em pt-BR + OSTEP para a profundidade que a prova cobra."
+  ],
+  [
+   "4º · Sistemas Operacionais",
+   3,
+   "Deadlock e sistemas de arquivos",
+   "Condições de deadlock, prevenção/detecção; arquivos, diretórios, permissões e alocação em disco",
+   {
+    "texto": "Sistemas Operacionais — Aula 01 (Univesp)",
+    "link": "https://www.youtube.com/watch?v=CCHZ_06DoEA"
+   },
+   {
+    "texto": "Operating Systems: Three Easy Pieces (livro aberto, grátis, EN)",
+    "link": "https://research.cs.wisc.edu/wind/OSTEP/"
+   },
+   {
+    "texto": "Operating Systems: Three Easy Pieces (livro aberto, grátis, EN)",
+    "link": "https://research.cs.wisc.edu/wind/OSTEP/"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Mesmo par Univesp + OSTEP (concorrência e persistência são os pilares do livro)."
+  ],
+  [
+   "4º · POO II",
+   1,
+   "Coleções, generics e exceções",
+   "List/Set/Map, generics, Iterator, Comparable/Comparator; try/catch/finally e exceções próprias. Ver também: Base 2026, Java 5–6",
+   {
+    "texto": "Maratona Java (DevDojo)",
+    "link": "https://www.youtube.com/playlist?list=PL62G310vn6nHrMr1tFLNOYP_c73m6nAzL"
+   },
+   {
+    "texto": "The Java Tutorials — Oracle (oficial, grátis)",
+    "link": "https://docs.oracle.com/javase/tutorial/index.html"
+   },
+   {
+    "texto": "Java Intermediário (Loiane Groner)",
+    "link": "https://www.youtube.com/watch?v=EdEKx24xHGc&list=PLGxZ4Rq3BOBoqYyFWOV_YbfBW80YGAGEI"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "DevDojo (Maratona Java) e Loiane Intermediário são os cursos grátis de referência em pt-BR."
+  ],
+  [
+   "4º · POO II",
+   2,
+   "Threads e JDBC",
+   "Thread/Runnable, sincronização básica; JDBC: conexão, PreparedStatement, ResultSet e CRUD no banco",
+   {
+    "texto": "Java Intermediário (Loiane Groner)",
+    "link": "https://www.youtube.com/watch?v=EdEKx24xHGc&list=PLGxZ4Rq3BOBoqYyFWOV_YbfBW80YGAGEI"
+   },
+   {
+    "texto": "The Java Tutorials — Oracle (oficial, grátis)",
+    "link": "https://docs.oracle.com/javase/tutorial/index.html"
+   },
+   {
+    "texto": "Maratona Java (DevDojo)",
+    "link": "https://www.youtube.com/playlist?list=PL62G310vn6nHrMr1tFLNOYP_c73m6nAzL"
+   },
+   "Intermediário",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Oracle é a documentação oficial; Loiane/DevDojo mostram o código funcionando."
+  ],
+  [
+   "4º · Redes de Computadores I",
+   1,
+   "Modelos OSI e TCP/IP",
+   "As 7 camadas do OSI x 4 do TCP/IP, encapsulamento e o que cada camada faz de verdade",
+   {
+    "texto": "Curso de Redes de Computadores (Bóson Treinamentos)",
+    "link": "http://www.youtube.com/playlist?list=PLucm8g_ezqNpGh95n-OdEk06ity7YYfvU"
+   },
+   {
+    "texto": "Redes de Computadores (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dkd4lr9G0Up-W-YaHYdTDuP"
+   },
+   {
+    "texto": "Curso de Redes de Computadores (Bóson Treinamentos)",
+    "link": "http://www.youtube.com/playlist?list=PLucm8g_ezqNpGh95n-OdEk06ity7YYfvU"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Curso de Redes do Bóson é a playlist gratuita mais completa em pt-BR sobre o tema."
+  ],
+  [
+   "4º · Redes de Computadores I",
+   2,
+   "Endereçamento IP e sub-redes",
+   "IPv4, máscara, CIDR, cálculo de sub-rede na mão, IP privado x público e noções de IPv6",
+   {
+    "texto": "Curso de Redes de Computadores (Bóson Treinamentos)",
+    "link": "http://www.youtube.com/playlist?list=PLucm8g_ezqNpGh95n-OdEk06ity7YYfvU"
+   },
+   {
+    "texto": "Redes de Computadores (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dkd4lr9G0Up-W-YaHYdTDuP"
+   },
+   {
+    "texto": "Escola Virtual — Fundação Bradesco (grátis)",
+    "link": "https://www.ev.org.br/"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Bóson para o cálculo passo a passo; Escola Virtual reforça com exercícios grátis."
+  ],
+  [
+   "4º · Redes de Computadores I",
+   3,
+   "TCP x UDP, DNS, DHCP e roteamento",
+   "Handshake TCP, portas, DNS (resolução de nomes), DHCP, gateway e ideia de roteamento",
+   {
+    "texto": "Curso de Redes de Computadores (Bóson Treinamentos)",
+    "link": "http://www.youtube.com/playlist?list=PLucm8g_ezqNpGh95n-OdEk06ity7YYfvU"
+   },
+   {
+    "texto": "Redes de Computadores (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dkd4lr9G0Up-W-YaHYdTDuP"
+   },
+   {
+    "texto": "Curso de Redes de Computadores (Bóson Treinamentos)",
+    "link": "http://www.youtube.com/playlist?list=PLucm8g_ezqNpGh95n-OdEk06ity7YYfvU"
+   },
+   "Base",
+   "Alta",
+   "Não iniciado",
+   null,
+   "Mesma playlist do Bóson cobre DNS, DHCP, TCP/UDP e máscara — exatamente o programa da disciplina."
+  ],
+  [
+   "5º · Programação Web I (adiantamento)",
+   1,
+   "HTML semântico e formulários",
+   "Tags semânticas, links, listas, tabelas, formulários e validação nativa do navegador",
+   {
+    "texto": "HTML5 e CSS3 Módulo 1 (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dkZ9-atkcmcBaMZdmLHft8n"
+   },
+   {
+    "texto": "MDN — Iniciando com HTML (pt-BR, grátis)",
+    "link": "https://developer.mozilla.org/pt-BR/docs/Learn_web_development/Core/Structuring_content/Basic_HTML_syntax"
+   },
+   {
+    "texto": "MDN — Aprendendo desenvolvimento web (pt-BR, grátis)",
+    "link": "https://developer.mozilla.org/pt-BR/docs/Learn_web_development"
+   },
+   "Base",
+   "Média",
+   "Não iniciado",
+   null,
+   "MDN (Mozilla) é a referência oficial da web em pt-BR; Guanabara guia a prática."
+  ],
+  [
+   "5º · Programação Web I (adiantamento)",
+   2,
+   "CSS: layout e responsivo",
+   "Seletores, box model, flexbox, grid, media queries e design responsivo mobile-first",
+   {
+    "texto": "HTML5 e CSS3 Módulo 1 (Guanabara)",
+    "link": "https://www.youtube.com/playlist?list=PLHz_AreHm4dkZ9-atkcmcBaMZdmLHft8n"
+   },
+   {
+    "texto": "MDN — CSS (pt-BR, grátis)",
+    "link": "https://developer.mozilla.org/pt-BR/docs/Web/CSS"
+   },
+   {
+    "texto": "freeCodeCamp — Responsive Web Design (grátis, EN)",
+    "link": "https://www.freecodecamp.org/learn/responsive-design"
+   },
+   "Base",
+   "Média",
+   "Não iniciado",
+   null,
+   "freeCodeCamp Responsive Web Design é gratuito e com projetos; MDN é a consulta oficial."
+  ],
+  [
+   "Resumo (automático)",
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   "Total de conteúdos",
+   null,
+   28,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   "Concluídos",
+   null,
+   0,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   "% concluído",
+   null,
+   0,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   "Confiança média (preenchidos)",
+   null,
+   0,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ ]
+}
