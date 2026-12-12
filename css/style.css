@@ -272,3 +272,71 @@ img[src*="assets/caras/"]{object-fit:contain;aspect-ratio:1/1;height:auto}
  .hero{padding:18px 16px 40px}
  .icone{width:20px;height:20px;flex-basis:20px}
 }
+
+/* ===== Tijolo SO como molde + selecao Minecraft + chat Copilot ===== */
+/* menu lateral: moldura de tijolinho em volta, interior limpo, sem divisoria moderna */
+.menu-lateral{border:12px solid transparent;border-image:url("../assets/tijolo-pixel.svg") 20 round;border-right:12px solid transparent;background-color:#0d0608;box-shadow:none;padding:14px 10px}
+.menu-lateral::after{display:none}
+.menu-item{border:3px solid transparent;border-left:3px solid transparent;background:none}
+.menu-item:hover{background:rgba(92,18,32,.35);color:var(--texto)}
+/* selecao estilo Minecraft: moldura clara grossa em volta do item escolhido */
+.menu-item.ativa,.abas button.ativa,.bloco.ativo,.secundario.selecionada,.personagem-opcao.selecionada,.avatar-cor.selecionada{
+ background-color:var(--vinho);color:#fff;border-color:#f2e7e4;
+ box-shadow:inset 0 0 0 2px #000,0 0 0 2px #000}
+.bloco:hover,.cartao-area:hover,.linha-topico:hover,.desafio:hover,.cartao-link:hover,.hotbar button:hover,.trilha .no:hover{
+ filter:none;box-shadow:inset 0 0 0 3px #f2e7e4,inset 0 0 0 5px #000,3px 3px 0 #000}
+.bloco:focus-visible,.cartao-area:focus-visible,.linha-topico:focus-visible,.desafio:focus-visible,
+.cartao-link:focus-visible,.menu-item:focus-visible,.hotbar button:focus-visible,button:focus-visible{
+ outline:3px solid #f2e7e4;outline-offset:1px;box-shadow:inset 0 0 0 2px #000}
+.bloco.ativo{box-shadow:inset 0 0 0 3px #f2e7e4,inset 0 0 0 5px #000,3px 3px 0 #000}
+/* sem linhas modernas divisoras */
+.hud-cel{border-right:0;background:none}
+.teste{border-left:0;border:2px solid var(--linha)}
+.teste.ok{border-color:var(--ok)}.teste.erro{border-color:var(--vermelho)}
+footer{border:0;background-color:transparent}
+.btn-som{background:var(--preto);color:var(--muted);border:2px solid var(--linha);padding:8px 12px;font-family:var(--terminal);font-size:1.05rem;min-height:40px}
+.btn-som:hover{color:var(--texto);border-color:var(--vermelho)}
+/* recompensa/Doom: moldura de tijolo, interior limpo, bem visivel no fim do perfil */
+.recompensa-jogos{background-color:var(--painel);border:12px solid transparent;border-image:url("../assets/tijolo-pixel.svg") 20 round;box-shadow:4px 4px 0 #000}
+.btn-jogo{font-size:.85rem;padding:16px 26px}
+.btn-jogo:hover{background:var(--claro);box-shadow:inset 0 0 0 3px #f2e7e4,3px 3px 0 #000}
+/* hero sem lua/ceu: fundo limpo preto/vinho, tijolo so na moldura */
+.hero{background-image:none;background-color:#160a0c}
+.hero::after{display:none}
+.hero{padding:24px}
+#carregando{background-image:none;background-color:#0d0608}
+/* chat do agente: painel flexivel arredondado tipo Copilot, pequeno */
+.painel-caco{border-radius:20px;overflow:hidden;border:1px solid var(--linha);
+ background-color:var(--painel);box-shadow:0 18px 50px rgba(0,0,0,.65);
+ width:min(360px,calc(100vw - 24px))}
+.caco-cabeca{background-color:var(--painel2);border-bottom:0;border-radius:20px 20px 0 0;padding:12px 16px}
+.caco-cabeca img{border-radius:50%}
+.caco-fechar{border-radius:50%}
+.caco-fechar:hover{background:rgba(255,255,255,.08)}
+.caco-abas{gap:6px;padding:10px 14px 0}
+.caco-abas button{border:0;border-radius:999px;padding:8px 14px;background:transparent}
+.caco-abas button.ativa{background:var(--vinho);color:#fff;border-bottom:0}
+.msg{border-radius:16px}
+.msg.caco{border-bottom-left-radius:6px}
+.msg.voce{border-bottom-right-radius:6px}
+.caco-atalhos{gap:6px;padding:4px 14px}
+.caco-atalhos button{border-radius:999px;padding:6px 12px}
+.caco-atalhos button:hover{border-color:var(--vermelho);color:var(--texto)}
+.caco-enviar{padding:12px 14px 14px;align-items:center}
+.caco-enviar input{border-radius:999px;padding:11px 16px;background:var(--preto)}
+.caco-enviar input:focus{outline:2px solid var(--vermelho);border-color:transparent}
+.caco-enviar-btn{border-radius:50%;width:44px;height:44px;flex:0 0 44px}
+.caco-enviar-btn:hover{background:var(--claro)}
+/* Doom em tela cheia de verdade: overlay e player ocupam tudo */
+.jogo-overlay:fullscreen{padding:0;background:#000}
+.jogo-overlay:fullscreen .jogo-caixa{width:100%;height:100%;max-height:none;border:0;box-shadow:none;background-color:#000;display:flex;flex-direction:column}
+.jogo-overlay:fullscreen #doom-player{flex:1;min-height:0}
+#doom-player canvas{outline:none}
+@media (max-width:760px){
+ .menu-lateral{border-width:10px;border-top:10px solid transparent;padding:2px 4px calc(2px + env(safe-area-inset-bottom))}
+ .menu-lateral::after{display:none}
+ .menu-item{border-top:3px solid transparent;background:none}
+ .menu-item.ativa{border-color:#f2e7e4}
+ .painel-caco{border-radius:18px}
+ .btn-som{padding:6px 9px}
+}

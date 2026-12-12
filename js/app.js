@@ -1,15 +1,16 @@
 // Covil Dev — app principal: tópicos, flashcards e prática.
 // Sem framework, sem build: abre com qualquer servidor estático.
-import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212w";
-import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange, definirSessaoAtiva } from "./estado.js?v=20261212w";
-import { consentimentoCookies, definirConsentimentoCookies, verificarConta, cadastrar, entrar, sair } from "./conta.js?v=20261212w";
-import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212w";
-import { gerarCards, filaDoDia, avaliar } from "./flashcards.js?v=20261212w";
-import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212w";
-import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212w";
-import { gerarAtividade, corrigirResposta, avaliarNivel } from "./atividade.js?v=20261212w";
-import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212w";
-import { limitarBolinha, grudarBorda, posicaoPainel } from "./caco-posicao.js?v=20261212w";
+import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212x";
+import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange, definirSessaoAtiva } from "./estado.js?v=20261212x";
+import { consentimentoCookies, definirConsentimentoCookies, verificarConta, cadastrar, entrar, sair } from "./conta.js?v=20261212x";
+import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212x";
+import { gerarCards, filaDoDia, avaliar } from "./flashcards.js?v=20261212x";
+import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212x";
+import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212x";
+import { gerarAtividade, corrigirResposta, avaliarNivel } from "./atividade.js?v=20261212x";
+import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212x";
+import { limitarBolinha, grudarBorda, posicaoPainel } from "./caco-posicao.js?v=20261212x";
+import { tocarSom, alternarSom, somAtivo } from "./sons.js?v=20261212x";
 
 let estado = carregarEstado();
 let mapaExercicios = {};
@@ -40,13 +41,13 @@ function registrarAtividade() {
 /* ---------- perfil de personagem + conta opcional ---------- */
 // Personagens de jogo selecionáveis (só no Perfil; refletem no HUD e no Doom).
 const PERSONAGENS = {
-  caco: { nome: "Caco", img: "assets/caco.png?v=20261212w" },
-  feliz: { nome: "Feliz", img: "assets/caras/feliz.png?v=20261212w" },
-  pensando: { nome: "Pensando", img: "assets/caras/pensando.png?v=20261212w" },
-  comemorando: { nome: "Comemorando", img: "assets/caras/comemorando.png?v=20261212w" },
-  cansado: { nome: "Cansado", img: "assets/caras/cansado.png?v=20261212w" },
-  dormindo: { nome: "Dormindo", img: "assets/caras/dormindo.png?v=20261212w" },
-  acessorios: { nome: "Boné, óculos e fone", img: "assets/caras/acessorios.png?v=20261212w" },
+  caco: { nome: "Caco", img: "assets/caco.png?v=20261212x" },
+  feliz: { nome: "Feliz", img: "assets/caras/feliz.png?v=20261212x" },
+  pensando: { nome: "Pensando", img: "assets/caras/pensando.png?v=20261212x" },
+  comemorando: { nome: "Comemorando", img: "assets/caras/comemorando.png?v=20261212x" },
+  cansado: { nome: "Cansado", img: "assets/caras/cansado.png?v=20261212x" },
+  dormindo: { nome: "Dormindo", img: "assets/caras/dormindo.png?v=20261212x" },
+  acessorios: { nome: "Boné, óculos e fone", img: "assets/caras/acessorios.png?v=20261212x" },
 };
 function perfil() {
   estado.perfil ??= { nickname: "", personagem: "caco",
@@ -72,7 +73,7 @@ let contaMensagem = "";
 let modoConta = "entrar"; // "entrar" | "cadastrar"
 
 function vazio(mensagem) {
-  return `<div class="vazio"><img src="assets/caras/dormindo.png?v=20261212w" alt="Caco dormindo">
+  return `<div class="vazio"><img src="assets/caras/dormindo.png?v=20261212x" alt="Caco dormindo">
     <p>${mensagem}</p></div>`;
 }
 
@@ -197,15 +198,19 @@ function carregarJsDos() {
     const script = document.createElement("script");
     script.src = "https://v8.js-dos.com/latest/js-dos.js";
     script.onload = () => resolve();
-    script.onerror = () => reject(new Error("js-dos não carregou"));
+    script.onerror = () => { doomCarregando = null; reject(new Error("js-dos não carregou")); };
     document.head.appendChild(script);
   });
   return doomCarregando;
 }
 async function abrirDoom() {
-  $("doom-overlay").hidden = false;
+  const overlay = $("doom-overlay");
+  overlay.hidden = false;
+  // Tela cheia de verdade, pedida ja no clique (gesto do usuario),
+  // antes de baixar o emulador. Esc sai da tela cheia (navegador).
+  entrarTelaCheia(overlay);
   const status = $("doom-status");
-  if (doomProps) { status.textContent = "Doom rodando. Bom jogo, Slayer."; return; }
+  if (doomProps) { status.textContent = "Doom rodando. Bom jogo, Slayer. Esc sai da tela cheia."; return; }
   status.textContent = "Carregando o Doom… (primeira vez baixa o emulador, uns segundos)";
   try {
     await carregarJsDos();
@@ -218,30 +223,44 @@ async function abrirDoom() {
       renderAspect: "4/3",
       mouseCapture: false,
       onEvent: (evento) => {
-        if (evento === "ci-ready") status.textContent = "Doom rodando. Bom jogo, Slayer.";
+        if (evento === "ci-ready") {
+          status.textContent = "Doom rodando. Bom jogo, Slayer. Esc sai da tela cheia; Sair fecha o jogo.";
+          $("doom-player").querySelector("canvas")?.focus?.();
+        }
       },
     });
   } catch {
     status.textContent = "Não consegui carregar o emulador agora (rede?). Fecha e tenta de novo.";
   }
 }
-$("doom-fechar")?.addEventListener("click", async () => {
+async function fecharDoom() {
   sairTelaCheia();
   $("doom-overlay").hidden = true;
   if (doomProps) { try { await doomProps.stop(); } catch {} doomProps = null; $("doom-player").innerHTML = ""; }
+}
+$("doom-fechar")?.addEventListener("click", fecharDoom);
+document.addEventListener("keydown", (e) => {
+  // Em tela cheia o Esc e do navegador (sai dela e o jogo continua aberto);
+  // fora dela, Esc fecha o Doom.
+  if (e.key === "Escape" && !$("doom-overlay").hidden && !document.fullscreenElement) fecharDoom();
 });
 
 /* Tela cheia dos jogos: botão entra, Esc do navegador sai */
 function sairTelaCheia() {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else if (document.webkitFullscreenElement) document.webkitExitFullscreen?.();
+}
+function entrarTelaCheia(el) {
+  if (!el || document.fullscreenElement === el) return;
+  const pedir = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!pedir) return; // iPhone/Safari: sem tela cheia de elemento; overlay ja cobre a tela
+  try { pedir.call(el)?.catch?.(() => {}); } catch { /* gesto recusado: segue no overlay */ }
 }
 async function alternarTelaCheia(id) {
   const el = $(id);
   if (!el) return;
-  try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else await el.requestFullscreen();
-  } catch { /* alguns navegadores móveis não permitem; overlay já ocupa a tela */ }
+  if (document.fullscreenElement || document.webkitFullscreenElement) sairTelaCheia();
+  else entrarTelaCheia(el);
 }
 document.querySelectorAll("[data-tela-cheia]").forEach((b) =>
   b.addEventListener("click", () => alternarTelaCheia(b.dataset.telaCheia)));
@@ -455,7 +474,7 @@ function renderTopicoAberto() {
       <h3>Atividade</h3>
       <p class="meta">Responde aqui dentro do app, uma questão de cada vez. O Caco corrige na hora e, no fim, avalia seu nível neste tópico.</p>
       ${questoes.length ? questoes.map((q) => questaoHtml(q, s)).join("")
-        : `<div class="carregando-caco"><img src="assets/caco.png?v=20261212w" alt="Caco"><p>Carregando a atividade<span class="pontinhos"></span></p></div>`}
+        : `<div class="carregando-caco"><img src="assets/caco.png?v=20261212x" alt="Caco"><p>Carregando a atividade<span class="pontinhos"></span></p></div>`}
       <div id="avaliacao-caco">${avaliacao ? avaliacaoHtml(avaliacao, s) : ""}</div>
     </section>
 
@@ -487,13 +506,14 @@ function renderTopicoAberto() {
   el.querySelector("#btn-proxima-palco")?.addEventListener("click", () => abrirTopico(proxima.id));
   el.querySelector("#btn-proxima-aula")?.addEventListener("click", () => abrirTopico(proxima.id));
   el.querySelector("#btn-concluir-aula").addEventListener("click", () => {
+    tocarSom("concluir");
     s.feito = true;
     s.status = "Concluído";
     registrarAtividade(); salvar(); renderProgresso();
     renderTopicoAberto();
     const caixa = $("aula-concluida");
     caixa.innerHTML = `<div class="avaliacao-caco">
-      <img src="assets/caras/comemorando.png?v=20261212w" alt="Caco comemorando">
+      <img src="assets/caras/comemorando.png?v=20261212x" alt="Caco comemorando">
       <div><b>Aula concluída.</b>
       <p>${proxima ? `Próxima da trilha: <b>${escapar(proxima.titulo)}</b> (${escapar(proxima.area)}).` : "Era a última da trilha. Agora é revisar e praticar."}</p>
       <div class="controles">
@@ -508,6 +528,7 @@ function renderTopicoAberto() {
   });
   el.querySelector(".feito").addEventListener("change", (e) => {
     s.feito = e.target.checked;
+    if (s.feito) tocarSom("concluir");
     s.status = s.feito ? "Concluído" : "Estudando";
     registrarAtividade(); salvar(); renderTopicoAberto(); renderProgresso();
   });
@@ -582,6 +603,7 @@ function ligarQuestao(q, s) {
       const correcao = corrigirResposta(q.exercicio, resposta);
       Object.assign(reg, correcao, { gabarito: q.gabarito, detalhe: "" });
     }
+    tocarSom(reg.nota >= 55 ? "acerto" : "erro");
     s.exercicios[q.indice] = reg.nota >= 55;
     registrarAtividade(); salvar();
     renderTopicoAberto();
@@ -592,7 +614,7 @@ function ligarQuestao(q, s) {
 
 function avaliacaoHtml(av, s) {
   return `<div class="avaliacao-caco">
-    <img src="assets/caras/${av.media >= 55 ? "feliz" : "pensando"}.png?v=20261212w" alt="Caco">
+    <img src="assets/caras/${av.media >= 55 ? "feliz" : "pensando"}.png?v=20261212x" alt="Caco">
     <div><b>Avaliação do Caco</b>
     <p>${escapar(av.porque)}</p>
     <p class="meta">Sugestão: confiança ${av.sugerida}/10 · status ${escapar(av.statusSugerido)} · sua confiança atual: ${s.confianca}/10</p>
@@ -605,6 +627,7 @@ function avaliacaoHtml(av, s) {
 function ligarAvaliacao(av, s) {
   if (!av) return;
   $("btn-aceitar-avaliacao")?.addEventListener("click", () => {
+    tocarSom("acerto");
     s.confianca = av.sugerida;
     s.status = av.statusSugerido;
     s.feito = s.status === "Concluído";
@@ -663,6 +686,7 @@ function renderFlashcards() {
   });
   document.querySelectorAll("[data-nota]").forEach((btn) =>
     btn.addEventListener("click", () => {
+      tocarSom(btn.dataset.nota === "errei" ? "erro" : btn.dataset.nota === "dificil" ? "clique" : "acerto");
       avaliar(estado, cardAtual.id, btn.dataset.nota);
       registrarAtividade(); salvar(); cardAtual = null; renderFlashcards();
     }));
@@ -793,17 +817,19 @@ function abrirDesafio(id) {
       : rodarTestes(d, $("editor").value);
     // Testes como inimigos da fase: caem um a um; o que falha mostra onde quebrou.
     const arena = $("arena");
-    arena.innerHTML = `<p class="arena-titulo">INIMIGOS DA FASE — ${resultados.length} testes</p><div class="inimigos">${resultados.map((r,i)=>`<span class="inimigo" data-inimigo="${i}"><img src="assets/caras/cansado.png?v=20261212w" alt=""><small>${i+1}</small></span>`).join("")}</div><div id="arena-log"></div>`;
+    arena.innerHTML = `<p class="arena-titulo">INIMIGOS DA FASE — ${resultados.length} testes</p><div class="inimigos">${resultados.map((r,i)=>`<span class="inimigo" data-inimigo="${i}"><img src="assets/caras/cansado.png?v=20261212x" alt=""><small>${i+1}</small></span>`).join("")}</div><div id="arena-log"></div>`;
     const reduzido = matchMedia("(prefers-reduced-motion: reduce)").matches;
     for (let i = 0; i < resultados.length; i++) {
       if (!reduzido) await new Promise((r) => setTimeout(r, 420));
       const el = arena.querySelector(`[data-inimigo="${i}"]`);
       el.classList.add(resultados[i].ok ? "derrotado" : "vivo");
-      el.querySelector("img").src = resultados[i].ok ? "assets/caras/comemorando.png?v=20261212w" : "assets/caras/cansado.png?v=20261212w";
+      el.querySelector("img").src = resultados[i].ok ? "assets/caras/comemorando.png?v=20261212x" : "assets/caras/cansado.png?v=20261212x";
+      tocarSom(resultados[i].ok ? "acerto" : "erro");
       $("arena-log").innerHTML += `<div class="teste ${resultados[i].ok ? "ok" : "erro"}">${resultados[i].ok ? "Inimigo derrotado" : "Ele sobreviveu — quebrou aqui"}: ${escapar(resultados[i].detalhe)}</div>`;
     }
     e.target.disabled = false;
     s.resolvido = resultados.length > 0 && resultados.every((r) => r.ok);
+    if (s.resolvido) setTimeout(() => tocarSom("concluir"), 180);
     if (s.resolvido) registrarAtividade();
     salvar(); renderHud();
     $("resultado").innerHTML = s.resolvido
@@ -813,6 +839,7 @@ function abrirDesafio(id) {
   });
   document.querySelectorAll("[data-auto]").forEach((btn) =>
     btn.addEventListener("click", () => {
+      tocarSom(btn.dataset.auto === "acertei" ? "acerto" : btn.dataset.auto === "errei" ? "erro" : "clique");
       s.autoavaliacao = btn.dataset.auto;
       s.resolvido = btn.dataset.auto === "acertei";
       s.tentativas++; salvar(); renderPratica();
@@ -1103,7 +1130,7 @@ function renderPerfil() {
     <div class="evolucao">${s.ultimos7Dias.map((d) => `<span title="${d.data}: ${d.acoes} ações"><i style="height:${Math.max(8, Math.min(100, d.acoes * 20))}%"></i><small>${d.rotulo}</small></span>`).join("")}</div>
     <h3 id="conquistas-titulo">Suas Conquistas</h3><div class="conquistas">${CONQUISTAS.map(([nome, desc, teste]) => `
       <div class="conquista ${teste(s) ? "desbloqueada" : ""}">
-        <img src="assets/caras/${teste(s) ? "comemorando" : "dormindo"}.png?v=20261212w" alt="">
+        <img src="assets/caras/${teste(s) ? "comemorando" : "dormindo"}.png?v=20261212x" alt="">
         <b>${nome}</b><small>${desc}</small>
       </div>`).join("")}</div>`;
   ligarPerfil();
@@ -1158,12 +1185,12 @@ function renderDesempenho() {
 
 /* Caras do agente (desenho do Luis): mudam conforme a conversa. */
 const CARAS_CACO = {
-  normal: ["assets/caco.png?v=20261212w", "acompanha seu desempenho e tira dúvidas"],
-  pensando: ["assets/caras/pensando.png?v=20261212w", "pensando na sua pergunta…"],
-  feliz: ["assets/caras/feliz.png?v=20261212w", "de boa, bora estudar"],
-  comemorando: ["assets/caras/comemorando.png?v=20261212w", "mandou bem!"],
-  cansado: ["assets/caras/cansado.png?v=20261212w", "calma, um passo de cada vez"],
-  dormindo: ["assets/caras/dormindo.png?v=20261212w", "cochilando… toca pra acordar"],
+  normal: ["assets/caco.png?v=20261212x", "acompanha seu desempenho e tira dúvidas"],
+  pensando: ["assets/caras/pensando.png?v=20261212x", "pensando na sua pergunta…"],
+  feliz: ["assets/caras/feliz.png?v=20261212x", "de boa, bora estudar"],
+  comemorando: ["assets/caras/comemorando.png?v=20261212x", "mandou bem!"],
+  cansado: ["assets/caras/cansado.png?v=20261212x", "calma, um passo de cada vez"],
+  dormindo: ["assets/caras/dormindo.png?v=20261212x", "cochilando… toca pra acordar"],
 };
 let timerCochiloCaco = null;
 function mudarCaraCaco(cara) {
@@ -1199,10 +1226,12 @@ async function enviarAoCaco(pergunta) {
     const { resposta } = await perguntarAoCaco(texto, topicos, estado, DESAFIOS, mapaExercicios);
     estado.cacoMensagens[estado.cacoMensagens.length - 1] = { autor: "caco", texto: resposta };
     mudarCaraCaco(caraDaResposta(texto, resposta));
+    tocarSom(caraDaResposta(texto, resposta) === "comemorando" ? "acerto" : "clique");
   } catch {
     estado.cacoMensagens[estado.cacoMensagens.length - 1] =
       { autor: "caco", texto: "Deu um erro aqui do meu lado. Tenta de novo daqui a pouco." };
     mudarCaraCaco("cansado");
+    tocarSom("erro");
   }
   estado.cacoMensagens = estado.cacoMensagens.slice(-60);
   salvar(); renderCaco();
@@ -1274,6 +1303,7 @@ function alternarPainelCaco(abrir) {
   painelCaco.hidden = !abrir;
   btnCaco.setAttribute("aria-expanded", String(abrir));
   btnCaco.classList.toggle("aberto", abrir);
+  tocarSom(abrir ? "abrir" : "fechar");
   if (abrir) { posicionarPainelCaco(); renderCaco(); mudarCaraCaco("feliz"); }
 }
 
@@ -1348,6 +1378,28 @@ $("caco-form").addEventListener("submit", (e) => {
   const entrada = $("caco-entrada");
   enviarAoCaco(entrada.value);
   entrada.value = "";
+});
+
+/* ---------- sons em tudo + silenciar ---------- */
+function atualizarBotaoSom() {
+  const b = $("btn-som"); if (!b) return;
+  b.textContent = somAtivo() ? "♪ Som ligado" : "♪ Som desligado";
+  b.setAttribute("aria-pressed", String(!somAtivo()));
+  b.title = somAtivo() ? "Silenciar os sons do covil" : "Ligar os sons do covil";
+}
+$("btn-som")?.addEventListener("click", () => { alternarSom(); atualizarBotaoSom(); });
+atualizarBotaoSom();
+// Clique em qualquer botao/link: "pique" de selecao nas escolhas, clique comum no resto.
+// Botoes com som proprio (acerto/erro/concluir) ficam de fora pra nao duplicar.
+document.addEventListener("click", (e) => {
+  const alvo = e.target.closest?.("button, a, summary");
+  if (!alvo || alvo.disabled || alvo.id === "btn-som" || alvo.id === "btn-caco") return;
+  if (alvo.matches("#btn-concluir-aula, [data-corrigir], #btn-testar, [data-nota], [data-auto], #btn-aceitar-avaliacao, #caco-fechar")) return;
+  const escolha = alvo.closest(".menu-item, .bloco, .cartao-area, .linha-topico, .desafio, .cartao-link, .hotbar, .abas, .caco-abas, .personagem-opcao, .avatar-cor, .trilha");
+  tocarSom(escolha ? "selecionar" : "clique");
+}, true);
+document.addEventListener("change", (e) => {
+  if (e.target.matches?.("select, input[type=radio]")) tocarSom("selecionar");
 });
 
 /* ---------- navegação e início ---------- */
@@ -1484,11 +1536,11 @@ async function atualizarConta() {
 async function iniciar() {
   // Lobby limpo: ao abrir, aparecem de imediato as áreas do bloco Base.
   blocoAtivo = "base";
-  $("lista-areas").innerHTML = `<div class="carregando-caco"><img src="assets/caco.png?v=20261212w" alt="Caco"><p>Carregando o covil<span class="pontinhos"></span></p></div>`;
+  $("lista-areas").innerHTML = `<div class="carregando-caco"><img src="assets/caco.png?v=20261212x" alt="Caco"><p>Carregando o covil<span class="pontinhos"></span></p></div>`;
   try {
     topicos = await carregarTopicos();
   } catch (erro) {
-    $("lista-areas").innerHTML = `<div class="vazio"><img src="assets/caco.png?v=20261212w" alt="Caco">
+    $("lista-areas").innerHTML = `<div class="vazio"><img src="assets/caco.png?v=20261212x" alt="Caco">
       <p>Não consegui carregar os tópicos (${escapar(erro.message)}). Confere a conexão e tenta de novo.</p>
       <button class="primario" id="btn-retry-topicos">Tentar de novo</button></div>`;
     $("btn-retry-topicos").addEventListener("click", iniciar);

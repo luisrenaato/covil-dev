@@ -55,7 +55,7 @@ const HEADERS_SEGURANCA = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "no-referrer",
   "X-Frame-Options": "DENY",
-  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), fullscreen=(self)",
   "Cross-Origin-Opener-Policy": "same-origin",
 };
 // Rate limit simples em memória, por IP e rota (janela fixa de 1 minuto).
