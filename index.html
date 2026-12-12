@@ -11,8 +11,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Press+Start+2P&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261212s">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css?v=20261212t">
 </head>
 <body>
 <div id="carregando" role="status" aria-live="polite">
@@ -44,7 +44,7 @@
 <header class="topo">
   <div class="progresso-geral" id="progresso-geral"></div>
   <div class="topo-stats" aria-label="Seu ritmo">
-    <span title="Dias seguidos de estudo">🔥 <b id="topo-dias">0 dias</b></span>
+    <span title="Dias seguidos de estudo"><b id="topo-dias">0 dias</b></span>
     <span title="Experiência acumulada">★ <b id="topo-xp">0 XP</b></span>
     <button class="btn-perfil" id="btn-perfil" aria-expanded="false"><span id="topo-nickname">DevCovil</span> <span aria-hidden="true">▾</span></button>
   </div>
@@ -62,25 +62,20 @@
   <!-- ===== Lobby: opções de área compactas, por bloco ===== -->
   <section id="secao-topicos">
     <div class="hero">
-      <img class="hero-arte" src="assets/cena-hero.svg" alt="" aria-hidden="true">
+      <img class="hero-caco" src="assets/caco.png" alt="Caco, desenho do Luis">
       <div class="hero-texto">
         <p class="hero-ola">Bem-vindo ao</p>
-        <h2>Covil <span>Dev</span></h2>
+        <h2>COVIL <span>DEV</span></h2>
         <p class="hero-lema">Estude. Pratique. Evolua.</p>
         <div class="continuar" id="continuar"></div>
       </div>
-      <div class="hero-murinho" aria-hidden="true">
-        <span class="hero-muralha"></span>
-        <img class="hero-caco-muro" src="assets/caco-muro.jpg" alt="">
-      </div>
     </div>
     <div class="estudos-cabeca" id="estudos-cabeca" hidden>
-      <img src="assets/cena-hero.svg" alt="" aria-hidden="true">
-      <div><h2>Estudos</h2><p>Escolha uma fase para continuar sua jornada.</p></div>
+      <div><h2>Estudos</h2><p>Escolha uma área para continuar.</p></div>
     </div>
-    <h3 class="titulo-secao" id="jornadas">Suas Jornadas</h3>
+    <h3 class="titulo-secao" id="jornadas">Suas áreas</h3>
     <div class="blocos" id="blocos"></div>
-    <h3 class="titulo-secao" id="fases-titulo">Fases da jornada</h3>
+    <h3 class="titulo-secao" id="fases-titulo">Áreas de estudo</h3>
     <div id="lista-areas"></div>
   </section>
 
@@ -96,7 +91,7 @@
 
   <!-- ===== Flashcards ===== -->
   <section id="secao-flashcards" hidden>
-    <div class="tela-cabeca cabeca-flashcards"><div><h2 class="titulo-tela">Flashcards</h2><p class="subtitulo-tela">Revise os conceitos de forma rápida.</p></div></div>
+    <div class="tela-cabeca cabeca-flashcards"><div><h2 class="titulo-tela">Flashcards</h2><p class="subtitulo-tela">Revise um conceito de cada vez.</p></div></div>
     <div class="blocos" id="baralhos"></div>
     <div id="revisao"></div>
     <details class="criar-card">
@@ -117,7 +112,7 @@
 
   <!-- ===== Prática ===== -->
   <section id="secao-pratica" hidden>
-    <div class="tela-cabeca cabeca-pratica"><div><h2 class="titulo-tela">Prática</h2><p class="subtitulo-tela">Desafios de código executando aqui dentro, fase por fase.</p></div></div>
+    <div class="tela-cabeca cabeca-pratica"><div><h2 class="titulo-tela">Prática</h2><p class="subtitulo-tela">Desafios de código que executam aqui dentro.</p></div></div>
     <div class="filtros">
       <select id="filtro-linguagem" aria-label="Filtrar por linguagem">
         <option value="">Todas as linguagens</option>
@@ -217,6 +212,6 @@
     <p class="meta">Teclado: WASD/setas anda e vira · espaço atira · toque nos botões no celular</p>
   </div>
 </section>
-<script type="module" src="js/app.js?v=20261212s"></script>
+<script type="module" src="js/app.js?v=20261212t"></script>
 </body>
 </html>

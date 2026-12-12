@@ -1,15 +1,15 @@
 // Covil Dev — app principal: tópicos, flashcards e prática.
 // Sem framework, sem build: abre com qualquer servidor estático.
-import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212s";
-import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange, definirSessaoAtiva } from "./estado.js?v=20261212s";
-import { consentimentoCookies, definirConsentimentoCookies, verificarConta, cadastrar, entrar, sair } from "./conta.js?v=20261212s";
-import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212s";
-import { gerarCards, filaDoDia, avaliar } from "./flashcards.js?v=20261212s";
-import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212s";
-import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212s";
-import { gerarAtividade, corrigirResposta, avaliarNivel } from "./atividade.js?v=20261212s";
-import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212s";
-import { limitarBolinha, grudarBorda, posicaoPainel } from "./caco-posicao.js?v=20261212s";
+import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212t";
+import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange, definirSessaoAtiva } from "./estado.js?v=20261212t";
+import { consentimentoCookies, definirConsentimentoCookies, verificarConta, cadastrar, entrar, sair } from "./conta.js?v=20261212t";
+import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212t";
+import { gerarCards, filaDoDia, avaliar } from "./flashcards.js?v=20261212t";
+import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212t";
+import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212t";
+import { gerarAtividade, corrigirResposta, avaliarNivel } from "./atividade.js?v=20261212t";
+import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212t";
+import { limitarBolinha, grudarBorda, posicaoPainel } from "./caco-posicao.js?v=20261212t";
 
 let estado = carregarEstado();
 let mapaExercicios = {};
@@ -40,11 +40,13 @@ function registrarAtividade() {
 /* ---------- perfil de personagem + conta opcional ---------- */
 // Personagens de jogo selecionáveis (só no Perfil; refletem no HUD e no Doom).
 const PERSONAGENS = {
-  caco: { nome: "Caco", emoji: "", img: "assets/caco.png" },
-  slayer: { nome: "Slayer", emoji: "🪖" },
-  imp: { nome: "Imp", emoji: "👺" },
-  cacodemon: { nome: "Cacodemon", emoji: "👹" },
-  esqueleto: { nome: "Esqueleto", emoji: "💀" },
+  caco: { nome: "Caco", img: "assets/caco.png" },
+  feliz: { nome: "Feliz", img: "assets/caras/feliz.png" },
+  pensando: { nome: "Pensando", img: "assets/caras/pensando.png" },
+  comemorando: { nome: "Comemorando", img: "assets/caras/comemorando.png" },
+  cansado: { nome: "Cansado", img: "assets/caras/cansado.png" },
+  dormindo: { nome: "Dormindo", img: "assets/caras/dormindo.png" },
+  acessorios: { nome: "Boné, óculos e fone", img: "assets/caras/acessorios.png" },
 };
 function perfil() {
   estado.perfil ??= { nickname: "", personagem: "caco",
@@ -58,8 +60,7 @@ function rostoHtml(classe = "") {
   const pf = perfil();
   if (pf.foto) return `<img class="${classe}" src="${escapar(pf.foto)}" alt="Foto de perfil">`;
   const personagem = PERSONAGENS[pf.personagem] ?? PERSONAGENS.caco;
-  if (personagem.img) return `<img class="${classe}" src="${personagem.img}" alt="${personagem.nome}">`;
-  return `<span class="rosto-emoji ${classe}" role="img" aria-label="${personagem.nome}">${personagem.emoji}</span>`;
+  return `<img class="${classe}" src="${personagem.img}" alt="${personagem.nome}">`;
 }
 function jogadorBadgeHtml() {
   const nome = nickname() || "Visitante do covil";
@@ -71,7 +72,7 @@ let contaMensagem = "";
 let modoConta = "entrar"; // "entrar" | "cadastrar"
 
 function vazio(mensagem) {
-  return `<div class="vazio"><img src="assets/caco.png" alt="Caco">
+  return `<div class="vazio"><img src="assets/caras/dormindo.png" alt="Caco dormindo">
     <p>${mensagem}</p></div>`;
 }
 
@@ -111,15 +112,14 @@ function renderProgresso() {
   $("progresso-geral").innerHTML =
     `${g.feitos}/${g.total} tópicos · ${g.pct}%<div class="barra"><i style="width:${g.pct}%"></i></div>`;
   const jornadas = {
-    base: ["Base", "Fundamentos da programação e lógica.", "assets/cenas/jornada-base.jpg"],
-    faculdade: ["Faculdade", "Aprofunde seus conhecimentos.", "assets/cenas/jornada-faculdade.jpg"],
-    tce: ["Concurso", "Prepare-se para os desafios das provas.", "assets/cenas/jornada-concurso.jpg"],
+    base: ["Base", "Lógica e fundamentos da programação."],
+    faculdade: ["Faculdade", "O que cai na Unifan, período a período."],
+    tce: ["Concurso TCE-GO", "O edital, direto ao ponto."],
   };
   $("blocos").innerHTML = BLOCOS.map((b) => {
     const p = progresso(topicos.filter((t) => t.bloco === b.id));
-    const [nome, desc, cena] = jornadas[b.id] ?? [b.nome, "", "assets/cenas/hero-castelo.jpg"];
+    const [nome, desc] = jornadas[b.id] ?? [b.nome, ""];
     return `<button class="bloco jornada ${b.id === blocoAtivo ? "ativo" : ""}" data-bloco="${b.id}" aria-pressed="${b.id === blocoAtivo}">
-      <span class="jornada-arte"><img src="${cena}" alt="" aria-hidden="true"></span>
       <b>${nome}</b><small>${desc}</small>
       <span class="jornada-rodape"><span class="barra"><i style="width:${p.pct}%"></i></span><em>${p.pct}%</em><span aria-hidden="true">→</span></span>
       <small class="jornada-contagem">${p.pct}% concluído · ${p.feitos}/${p.total} aulas</small></button>`;
@@ -279,7 +279,7 @@ function renderLobby() {
     return;
   }
   const bonus = areasConcluidas().length;
-  $("lista-areas").innerHTML = (bonus ? `<button class="fase-bonus" id="btn-fase-bonus">🎮 TREINO TEMÁTICO DESBLOQUEADO — ${bonus} área(s) concluída(s). Jogar mini-fase do assunto</button>` : "")
+  $("lista-areas").innerHTML = (bonus ? `<button class="fase-bonus" id="btn-fase-bonus">TREINO TEMÁTICO DESBLOQUEADO — ${bonus} área(s) concluída(s). Jogar mini-fase do assunto</button>` : "")
     + `<div class="lista-areas">${grupos.map((grupo, i) => {
     const p = progresso(grupo.itens);
     const proxima = grupo.itens.find((t) => !estado.topicos[t.id]?.feito);
@@ -343,11 +343,11 @@ function renderAreaAberta() {
       <button class="secundario" id="btn-voltar-lobby">← Voltar ao lobby</button>
     </nav>
     <p class="migalhas">Estudos › ${escapar(BLOCOS.find((b) => b.id === grupo.bloco).nome)} › ${escapar(grupo.area)}</p>
-    <div class="banner-area"><img src="assets/cenas/jornada-${grupo.bloco === "tce" ? "concurso" : grupo.bloco}.jpg" alt="" aria-hidden="true"><span>${escapar(grupo.area)}</span></div>
+    <h2 class="area-titulo">${escapar(grupo.area)}</h2>
     <h2>${escapar(grupo.area)}</h2>
     <p class="meta">${p.feitos} de ${p.total} aulas concluídas · ${p.pct}%</p>
     <div class="barra barra-area"><i style="width:${p.pct}%"></i></div>
-    ${p.feitos === p.total ? `<button class="fase-bonus" id="btn-fase-bonus-area">🎮 Área concluída! Treino temático desbloqueado — jogar mini-fase</button>` : ""}
+    ${p.feitos === p.total ? `<button class="fase-bonus" id="btn-fase-bonus-area">Área concluída! Treino temático desbloqueado — jogar mini-fase</button>` : ""}
     <div class="lista-aulas">
     ${grupo.itens.map((t, k) => {
       const s = estadoTopico(t.id);
@@ -440,19 +440,9 @@ function renderTopicoAberto() {
     <div class="aula-cabeca"><div><h2>${escapar(t.titulo)}</h2>
     <p class="subtitulo-tela">Entenda o conceito e pratique aqui dentro do covil.</p>
     <span class="chip">${escapar(t.nivel)}</span><span class="chip">prioridade ${escapar(t.prioridade)}</span></div></div>
-    <div class="aula-palco">
-      <figure class="aula-cena"><img src="assets/cenas/sala-aula.jpg" alt="Sala de estudos do covil com computadores antigos"></figure>
-      <aside class="aula-progresso"><h3>Progresso da Aula</h3>
-        <div class="barra"><i style="width:${s.feito ? 100 : notas.some((n) => n != null) ? 68 : 34}%"></i></div>
-        <b>${s.feito ? 100 : notas.some((n) => n != null) ? 68 : 34}%</b>
-        <ul>
-          <li class="feito">Ler o conteúdo</li>
-          <li class="${notas.some((n) => n != null) ? "feito" : ""}">Fazer o exercício</li>
-          <li class="${s.status === "Revisar" || s.feito ? "feito" : ""}">Revisar conceitos</li>
-        </ul>
-        ${proxima ? `<button class="primario" id="btn-proxima-palco">Próximo tópico →</button>` : ""}
-      </aside>
-    </div>
+    <div class="aula-progresso"><span>Progresso da aula</span>
+      <div class="barra"><i style="width:${s.feito ? 100 : notas.some((n) => n != null) ? 68 : 34}%"></i></div>
+      <b>${s.feito ? 100 : notas.some((n) => n != null) ? 68 : 34}%</b></div>
     <p class="aula-resumo">${escapar(t.estudar)}</p>${t.porque ? `<details class="porque"><summary>Por que esse recurso</summary><p>${escapar(t.porque)}</p></details>` : ""}
 
     <section class="secao-aula">
@@ -503,7 +493,7 @@ function renderTopicoAberto() {
     renderTopicoAberto();
     const caixa = $("aula-concluida");
     caixa.innerHTML = `<div class="avaliacao-caco">
-      <img src="assets/caco.png" alt="Caco">
+      <img src="assets/caras/comemorando.png" alt="Caco comemorando">
       <div><b>Aula concluída.</b>
       <p>${proxima ? `Próxima da trilha: <b>${escapar(proxima.titulo)}</b> (${escapar(proxima.area)}).` : "Era a última da trilha. Agora é revisar e praticar."}</p>
       <div class="controles">
@@ -602,7 +592,7 @@ function ligarQuestao(q, s) {
 
 function avaliacaoHtml(av, s) {
   return `<div class="avaliacao-caco">
-    <img src="assets/caco.png" alt="Caco">
+    <img src="assets/caras/${av.media >= 55 ? "feliz" : "pensando"}.png" alt="Caco">
     <div><b>Avaliação do Caco</b>
     <p>${escapar(av.porque)}</p>
     <p class="meta">Sugestão: confiança ${av.sugerida}/10 · status ${escapar(av.statusSugerido)} · sua confiança atual: ${s.confianca}/10</p>
@@ -729,7 +719,7 @@ function renderPratica() {
   $("pratica-contador").textContent = `${resolvidos}/${DESAFIOS.length} resolvidos`;
   $("lista-desafios").innerHTML = lista.length ? lista.map((d) => `
     <button class="desafio" data-id="${d.id}">
-      <h3>${estado.pratica[d.id]?.resolvido ? "✅ " : ""}${escapar(d.titulo)}</h3>
+      <h3>${estado.pratica[d.id]?.resolvido ? "✓ " : ""}${escapar(d.titulo)}</h3>
       <span class="chip">${d.linguagem}</span><span class="chip">${d.dificuldade}</span>
       <span class="chip">${escapar(d.tema)}</span>
     </button>`).join("")
@@ -803,13 +793,13 @@ function abrirDesafio(id) {
       : rodarTestes(d, $("editor").value);
     // Testes como inimigos da fase: caem um a um; o que falha mostra onde quebrou.
     const arena = $("arena");
-    arena.innerHTML = `<p class="arena-titulo">INIMIGOS DA FASE — ${resultados.length} testes</p><div class="inimigos">${resultados.map((r,i)=>`<span class="inimigo" data-inimigo="${i}">👹<small>${i+1}</small></span>`).join("")}</div><div id="arena-log"></div>`;
+    arena.innerHTML = `<p class="arena-titulo">INIMIGOS DA FASE — ${resultados.length} testes</p><div class="inimigos">${resultados.map((r,i)=>`<span class="inimigo" data-inimigo="${i}"><img src="assets/caras/cansado.png" alt=""><small>${i+1}</small></span>`).join("")}</div><div id="arena-log"></div>`;
     const reduzido = matchMedia("(prefers-reduced-motion: reduce)").matches;
     for (let i = 0; i < resultados.length; i++) {
       if (!reduzido) await new Promise((r) => setTimeout(r, 420));
       const el = arena.querySelector(`[data-inimigo="${i}"]`);
       el.classList.add(resultados[i].ok ? "derrotado" : "vivo");
-      el.textContent = resultados[i].ok ? "💀" : "👹";
+      el.querySelector("img").src = resultados[i].ok ? "assets/caras/comemorando.png" : "assets/caras/cansado.png";
       $("arena-log").innerHTML += `<div class="teste ${resultados[i].ok ? "ok" : "erro"}">${resultados[i].ok ? "Inimigo derrotado" : "Ele sobreviveu — quebrou aqui"}: ${escapar(resultados[i].detalhe)}</div>`;
     }
     e.target.disabled = false;
@@ -915,24 +905,9 @@ function aplicarAvatar() {
   // HUD: foto/personagem + acessório + nickname (ou nível, sem nickname)
   const foto = $("hud-foto"), emoji = $("hud-personagem");
   const personagem = PERSONAGENS[pf.personagem] ?? PERSONAGENS.caco;
-  if (foto && emoji) {
-    if (pf.foto || personagem.img) {
-      foto.src = pf.foto || personagem.img;
-      foto.hidden = false; emoji.hidden = true;
-      foto.style.filter = `drop-shadow(0 0 6px ${cor})`;
-    } else {
-      foto.hidden = true; emoji.hidden = false;
-      emoji.textContent = personagem.emoji;
-      emoji.style.filter = `drop-shadow(0 0 6px ${cor})`;
-    }
-  }
-  let badge = document.querySelector(".hud-acessorio");
-  const wrap = document.querySelector(".hud-face-wrap") ?? document.querySelector(".hud-face");
-  if (!badge && wrap) {
-    badge = document.createElement("i"); badge.className = "hud-acessorio";
-    wrap.appendChild(badge);
-  }
-  if (badge) badge.textContent = pf.acessorio ?? "";
+  if (foto) { foto.src = pf.foto || personagem.img; foto.hidden = false;
+    foto.style.filter = `drop-shadow(0 0 6px ${cor})`; }
+  if (emoji) emoji.hidden = true;
   // Personagem conectado: badges do Doom/mini-fase e recompensa
   document.querySelectorAll("[data-jogador-badge]").forEach((el) => {
     el.innerHTML = jogadorBadgeHtml();
@@ -1077,7 +1052,7 @@ function renderPerfil() {
   $("perfil").innerHTML = `
     <div class="tela-cabeca cabeca-perfil"><div><h2 class="titulo-tela">Seu Perfil</h2><p class="subtitulo-tela">Acompanhe sua evolução no Covil.</p></div></div>
     <div class="perfil-cabeca">
-      <span class="perfil-retrato" style="--avatar-cor:${escapar(perfil().cor ?? "#b81f2d")}">${rostoHtml("avatar-rosto")}<i>${escapar(perfil().acessorio ?? "")}</i></span>
+      <span class="perfil-retrato" style="--avatar-cor:${escapar(perfil().cor ?? "#b81f2d")}">${rostoHtml("avatar-rosto")}</span>
       <div class="perfil-identidade">
         <b>${escapar(nickname() || "Visitante do covil")}</b>
         <small>Nível ${s.nivel} · ${titulo}</small>
@@ -1085,26 +1060,25 @@ function renderPerfil() {
         <small>${s.xp.toLocaleString("pt-BR")} XP · ${s.progressoNivel}% pro próximo nível</small>
       </div>
       <div class="perfil-stats">
-        <span>🔥<b>${s.ofensiva}</b><small>dias seguidos</small></span>
-        <span>★<b>${s.xp.toLocaleString("pt-BR")}</b><small>XP</small></span>
-        <span>🏆<b>${conquistasFeitas}</b><small>conquistas</small></span>
+        <span><b>${s.ofensiva}</b><small>dias seguidos</small></span>
+        <span><b>${s.xp.toLocaleString("pt-BR")}</b><small>XP</small></span>
+        <span><b>${conquistasFeitas}</b><small>conquistas</small></span>
       </div>
     </div>
     ${s.diasProva >= 0 ? `<p class="meta">Prova do TCE-GO em 17/01/2027: faltam ${s.diasProva} dias.</p>` : ""}
     ${contaHtml()}
-    ${areasConcluidas().length ? `<button class="fase-bonus" id="btn-fase-bonus-perfil">🎮 Treino temático desbloqueado (${areasConcluidas().length} área(s) concluída(s)) — jogar mini-fase</button>` : `<p class="meta">🎮 Conclui uma área inteira pra desbloquear a mini-fase temática dela. O Doom fica na recompensa, mais abaixo no Perfil.</p>`}
+    ${areasConcluidas().length ? `<button class="fase-bonus" id="btn-fase-bonus-perfil">Treino temático desbloqueado (${areasConcluidas().length} área(s) concluída(s)) — jogar mini-fase</button>` : `<p class="meta">Conclui uma área inteira pra desbloquear a mini-fase temática dela. O Doom fica na recompensa, mais abaixo no Perfil.</p>`}
     <h3>Meu personagem</h3>
     <div class="avatar-editor">
       <span class="avatar-preview" style="--avatar-cor:${escapar(perfil().cor ?? "#b81f2d")}">
-        ${rostoHtml("avatar-rosto")}
-        <i>${escapar(perfil().acessorio ?? "")}</i></span>
+        ${rostoHtml("avatar-rosto")}</span>
       <div>
         <label class="perfil-campo">Nickname
           <input id="perfil-nickname" type="text" maxlength="30" placeholder="Ex.: ZeSlayer"
             value="${escapar(perfil().nickname ?? "")}" autocomplete="nickname"></label>
-        <p class="meta">Personagem de jogo</p>
+        <p class="meta">Cara do Caco, no traço do covil</p>
         <div class="avatar-opcoes">${Object.entries(PERSONAGENS).map(([id, pers]) =>
-          `<button type="button" class="secundario personagem-opcao ${perfil().personagem === id && !perfil().foto ? "selecionada" : ""}" data-personagem="${id}" aria-pressed="${perfil().personagem === id && !perfil().foto}">${pers.img ? `<img src="${pers.img}" alt="">` : pers.emoji} ${pers.nome}</button>`).join("")}</div>
+          `<button type="button" class="secundario personagem-opcao ${perfil().personagem === id && !perfil().foto ? "selecionada" : ""}" data-personagem="${id}" aria-pressed="${perfil().personagem === id && !perfil().foto}"><img src="${pers.img}" alt=""> ${pers.nome}</button>`).join("")}</div>
         <p class="meta">Foto de perfil (PNG, JPEG ou WebP, até 2 MB; reduzida aqui no aparelho)</p>
         <div class="controles">
           <label class="secundario btn-foto">Enviar foto<input id="perfil-foto" type="file" accept="image/png,image/jpeg,image/webp" hidden></label>
@@ -1113,10 +1087,7 @@ function renderPerfil() {
         <p class="meta">Cor do covil</p>
         <div class="avatar-opcoes">${["#b81f2d","#7d8c3a","#c97a26","#8a5aa0","#3a7d8c","#e8dcc8"].map((c)=>
           `<button type="button" class="avatar-cor ${(perfil().cor ?? "#b81f2d") === c ? "selecionada" : ""}" data-avatar-cor="${c}" style="background:${c}" aria-label="Cor ${c}" aria-pressed="${(perfil().cor ?? "#b81f2d") === c}"></button>`).join("")}</div>
-        <p class="meta">Acessório</p>
-        <div class="avatar-opcoes">${["","🎧","🕶️","👑","🎩","⚔️"].map((a)=>
-          `<button type="button" class="secundario ${(perfil().acessorio ?? "") === a ? "selecionada" : ""}" data-avatar-acessorio="${a}" aria-pressed="${(perfil().acessorio ?? "") === a}">${a || "nenhum"}</button>`).join("")}</div>
-        <p class="meta">Seu personagem aparece no HUD e na recompensa do Doom, conectado ao seu progresso.</p>
+        <p class="meta">Sua cara aparece no HUD e na recompensa do Doom, conectada ao seu progresso.</p>
       </div>
     </div>
     <h3>Fases já feitas</h3>
@@ -1132,6 +1103,7 @@ function renderPerfil() {
     <div class="evolucao">${s.ultimos7Dias.map((d) => `<span title="${d.data}: ${d.acoes} ações"><i style="height:${Math.max(8, Math.min(100, d.acoes * 20))}%"></i><small>${d.rotulo}</small></span>`).join("")}</div>
     <h3 id="conquistas-titulo">Suas Conquistas</h3><div class="conquistas">${CONQUISTAS.map(([nome, desc, teste]) => `
       <div class="conquista ${teste(s) ? "desbloqueada" : ""}">
+        <img src="assets/caras/${teste(s) ? "comemorando" : "dormindo"}.png" alt="">
         <b>${nome}</b><small>${desc}</small>
       </div>`).join("")}</div>`;
   ligarPerfil();
