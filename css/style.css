@@ -892,3 +892,116 @@ html[data-tema="branco"] #carregando{background-color:#f7f3ee;background-image:n
 html[data-tema="branco"]{scrollbar-color:#b81f2d #e9ddd4}
 html[data-tema="branco"] ::-webkit-scrollbar-track{background-color:#e9ddd4}
 html[data-tema="branco"] .msg.voce{color:#fff}
+
+/* ===== Tema escuro/claro ADAPTATIVO no site inteiro + flexivel mobile/PC =====
+   Escuro = covil preto/vinho. Claro = TODAS as superficies clareiam junto
+   (menu, hero, cartoes, chat, perfil, configuracoes, cookies, carregando);
+   so o Doom/fase bonus e o editor de codigo continuam escuros de proposito.
+   "Automatico" nas Configuracoes segue o aparelho (prefers-color-scheme). */
+:root{color-scheme:dark;--sombra:rgba(0,0,0,.8);--selecao:#f2e7e4;--superficie-hover:rgba(92,18,32,.35)}
+html[data-tema="branco"]{color-scheme:light;--vermelho:#b81f2d;--ok:#4f6d2c;
+ --sombra:rgba(60,25,25,.28);--selecao:#7d1626;--superficie-hover:#f3e9e2}
+body{overflow-x:clip;transition:background-color .2s,color .2s}
+a{color:var(--claro)}
+img,canvas,video{max-width:100%}
+::selection{background:var(--vermelho);color:#fff}
+.rotulo-curto{display:none}
+
+/* --- claro: superficies que ainda estavam presas no escuro --- */
+html[data-tema="branco"] .menu-lateral{background-color:var(--painel)}
+html[data-tema="branco"] .hero{background-color:var(--painel2)}
+html[data-tema="branco"] .hero-texto{background:var(--painel);border-color:#000;
+ box-shadow:inset 0 0 0 2px var(--linha),4px 4px 0 var(--sombra)}
+html[data-tema="branco"] .bloco,html[data-tema="branco"] .cartao-area,
+html[data-tema="branco"] .linha-topico,html[data-tema="branco"] .desafio,
+html[data-tema="branco"] .pagina-area .area-titulo{background-color:var(--painel);color:var(--texto)}
+html[data-tema="branco"] .bloco:hover,html[data-tema="branco"] .cartao-area:hover,
+html[data-tema="branco"] .linha-topico:hover,html[data-tema="branco"] .desafio:hover,
+html[data-tema="branco"] .cartao-link:hover,html[data-tema="branco"] .hotbar button:hover{
+ filter:none;background-color:var(--painel2);
+ box-shadow:inset 0 0 0 3px var(--selecao),3px 3px 0 var(--sombra)}
+html[data-tema="branco"] .menu-item.ativa,html[data-tema="branco"] .abas button.ativa,
+html[data-tema="branco"] .bloco.ativo,html[data-tema="branco"] .secundario.selecionada,
+html[data-tema="branco"] .personagem-opcao.selecionada,html[data-tema="branco"] .avatar-cor.selecionada{
+ background-color:var(--vinho);color:#fff;border-color:#000;
+ box-shadow:inset 0 0 0 2px #fff,0 0 0 2px #000}
+html[data-tema="branco"] .bloco:focus-visible,html[data-tema="branco"] .cartao-area:focus-visible,
+html[data-tema="branco"] .linha-topico:focus-visible,html[data-tema="branco"] .menu-item:focus-visible,
+html[data-tema="branco"] button:focus-visible{outline-color:var(--selecao)}
+html[data-tema="branco"] .barra{background:#e9ddd4;border-color:#000}
+html[data-tema="branco"] .cartao-area .no,html[data-tema="branco"] .linha-topico .no{
+ background:var(--painel2);border-color:var(--vinho);color:var(--texto);box-shadow:inset 0 0 0 2px #fff}
+html[data-tema="branco"] .no.feito,html[data-tema="branco"] .trilha .no.feito{background:var(--vinho);color:#fff}
+html[data-tema="branco"] .avaliacao-caco,html[data-tema="branco"] .aula-progresso,
+html[data-tema="branco"] .criar-card,html[data-tema="branco"] .testes-caixa,
+html[data-tema="branco"] .avatar-editor,html[data-tema="branco"] .mc-painel{
+ background-color:var(--painel);color:var(--texto)}
+html[data-tema="branco"] .teste,html[data-tema="branco"] .gabarito{background:var(--painel2);color:var(--texto)}
+html[data-tema="branco"] .perfil-stats span{background:var(--painel2)}
+html[data-tema="branco"] .perfil-retrato,html[data-tema="branco"] .avatar-preview,
+html[data-tema="branco"] .mc-retrato{background:color-mix(in srgb,var(--avatar-cor,#b81f2d) 16%,#fff)}
+html[data-tema="branco"] .mc-slot{background:#efe4da;border-color:#000;
+ box-shadow:inset 2px 2px 0 #fff,inset -2px -2px 0 #cbb3a6}
+html[data-tema="branco"] .mc-slot:hover{border-color:var(--selecao)}
+html[data-tema="branco"] .acessorio-previa{background:transparent}
+html[data-tema="branco"] .conquista{opacity:.68}
+html[data-tema="branco"] .conquista.desbloqueada{opacity:1}
+html[data-tema="branco"] .caco-cabeca{background-color:var(--painel2);color:var(--texto)}
+html[data-tema="branco"] .caco-abas button{background:transparent;color:var(--muted)}
+html[data-tema="branco"] .caco-abas button.ativa{background:var(--vinho);color:#fff}
+html[data-tema="branco"] .caco-atalhos button{color:var(--muted);border-color:var(--linha)}
+html[data-tema="branco"] .caco-fechar:hover,html[data-tema="branco"] .caco-minimizar:hover{background:rgba(0,0,0,.07)}
+html[data-tema="branco"] .painel-caco{box-shadow:6px 6px 0 var(--sombra)}
+html[data-tema="branco"] .banner-cookies{box-shadow:4px 4px 0 var(--sombra)}
+html[data-tema="branco"] .balao-caco{background:#fff;color:#1c1114;box-shadow:3px 3px 0 var(--sombra)}
+html[data-tema="branco"] .avaliacoes button,html[data-tema="branco"] .jogo-controles button{
+ background:#fff;color:var(--texto);border-color:var(--linha)}
+html[data-tema="branco"] input::placeholder,html[data-tema="branco"] textarea::placeholder{color:#9a7a72}
+html[data-tema="branco"] .menu-item .icone-pixel,html[data-tema="branco"] .hotbar .icone-pixel{
+ filter:drop-shadow(1px 1px 0 rgba(60,25,25,.35))}
+html[data-tema="branco"] ::-webkit-scrollbar-thumb{background-color:#8a3a34;
+ box-shadow:inset 0 0 0 1px #e9ddd4}
+html[data-tema="branco"] ::-webkit-scrollbar-corner{background:#e9ddd4}
+/* jogo continua escuro nos dois temas (e o Doom, nao a interface) */
+.jogo-overlay,.doom-caixa{background:#000}
+.jogo-caixa{color:#f2e7e4}
+.jogo-caixa .meta{color:#c9a9a4}
+.jogo-caixa .secundario{background:#1a0b0e;color:#f2e7e4;border-color:#3a1a20}
+
+/* --- flexivel: PC estreito, tablet e celular --- */
+@media (max-width:1024px){.conteudo{max-width:100%}}
+@media (max-width:900px){
+ .menu-lateral{width:168px;flex-basis:168px}
+ .pratica-palco{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+ /* Configuracoes agora esta no menu principal: barra inferior com os 8 itens,
+    rotulos curtos, nada cortado e nada escondido (so o Sair fica fora). */
+ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ .menu-lateral{left:0;right:0;bottom:0;width:auto;flex-basis:auto}
+ .menu-itens{flex-direction:row;width:100%;min-width:0;gap:0}
+ .menu-item{flex:1 1 0;min-width:0;min-height:54px;padding:6px 1px 7px;gap:3px;
+  font-size:.62rem;line-height:1.15;text-align:center;justify-content:center;
+  white-space:nowrap;overflow:hidden}
+ .menu-item .icone-pixel{width:23px;height:23px;flex-basis:23px}
+ .rotulo-longo{display:none}
+ .rotulo-curto{display:inline}
+ .menu-rodape{display:none}
+ .conteudo{min-width:0}
+ .topo-stats{row-gap:6px}
+ .blocos,.links-grid,#lista-desafios,.conquistas{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+ .config-bloco{padding:14px 12px}
+ .config-bloco .controles{gap:8px}
+ .config-bloco .controles .secundario{flex:1 1 0;min-width:0;padding:10px 6px;white-space:nowrap}
+ .mc-linha{gap:8px}
+ .perfil-stats span{flex:1 1 72px}
+ input,select,textarea{font-size:16px}
+ .btn-caco{bottom:calc(96px + env(safe-area-inset-bottom))}
+ .banner-cookies{bottom:calc(96px + env(safe-area-inset-bottom))}
+}
+@media (max-width:380px){
+ .menu-item{font-size:.57rem}
+ .menu-item .icone-pixel{width:21px;height:21px;flex-basis:21px}
+ .topo-stats{font-size:.92rem;gap:6px 9px}
+ .btn-som,.btn-perfil{padding:7px 9px}
+}

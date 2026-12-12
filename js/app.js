@@ -77,26 +77,34 @@ function perfil() {
   return estado.perfil;
 }
 const nickname = () => (perfil().nickname || "").trim();
-/* Configurações: tema do site (preto/branco) e Doom (HUD + iluminação).
-   Ficam no estado salvo (local e sincronizado) e aplicam na hora. */
+/* Configurações: tema do site (automático/escuro/claro) e Doom (HUD + iluminação).
+   Ficam no estado salvo (local e sincronizado) e aplicam na hora.
+   "auto" segue o tema do aparelho e muda junto com ele. */
+const midiaTemaClaro = window.matchMedia?.("(prefers-color-scheme: light)");
 function configuracoes() {
   estado.configuracoes ??= {};
   const c = estado.configuracoes;
-  if (c.tema !== "branco") c.tema = "preto";
+  if (!["auto", "branco", "preto"].includes(c.tema)) c.tema = "preto";
   if (c.doomHud !== "oculto") c.doomHud = "completo";
   c.doomBrilho = Math.min(140, Math.max(60, Number(c.doomBrilho) || 100));
   return c;
 }
 function aplicarConfiguracoes() {
   const c = configuracoes();
-  document.documentElement.dataset.tema = c.tema;
+  const temaEfetivo = c.tema === "auto" ? (midiaTemaClaro?.matches ? "branco" : "preto") : c.tema;
+  document.documentElement.dataset.tema = temaEfetivo;
+  document.documentElement.dataset.temaEscolha = c.tema;
+  document.documentElement.style.colorScheme = temaEfetivo === "branco" ? "light" : "dark";
   document.documentElement.dataset.doomHud = c.doomHud;
   document.documentElement.style.setProperty("--doom-brilho", String(c.doomBrilho / 100));
   document.querySelector('meta[name="theme-color"]')
-    ?.setAttribute("content", c.tema === "branco" ? "#f7f3ee" : "#000000");
+    ?.setAttribute("content", temaEfetivo === "branco" ? "#f7f3ee" : "#000000");
   $("doom-overlay")?.classList.toggle("doom-sem-hud", c.doomHud === "oculto");
 }
 aplicarConfiguracoes();
+midiaTemaClaro?.addEventListener?.("change", () => {
+  if (configuracoes().tema === "auto") aplicarConfiguracoes();
+});
 // Rosto do personagem: foto enviada > personagem escolhido.
 function rostoHtml(classe = "") {
   const pf = perfil();
@@ -1240,10 +1248,11 @@ function renderPerfil() {
       ${sair ? "" : `
       <section class="config-bloco" aria-label="Aparência">
         <h3>Aparência</h3>
-        <p class="meta">Tema do site, aplicado na hora e salvo neste aparelho.</p>
+        <p class="meta">Tema do site inteiro, aplicado na hora e salvo neste aparelho. Automático segue o tema do celular/computador.</p>
         <div class="controles" role="group" aria-label="Tema do site">
-          <button class="secundario ${cfg.tema === "preto" ? "selecionada" : ""}" type="button" data-config-tema="preto" aria-pressed="${cfg.tema === "preto"}">⬛ Preto</button>
-          <button class="secundario ${cfg.tema === "branco" ? "selecionada" : ""}" type="button" data-config-tema="branco" aria-pressed="${cfg.tema === "branco"}">⬜ Branco</button>
+          <button class="secundario ${cfg.tema === "auto" ? "selecionada" : ""}" type="button" data-config-tema="auto" aria-pressed="${cfg.tema === "auto"}">◐ Automático</button>
+          <button class="secundario ${cfg.tema === "preto" ? "selecionada" : ""}" type="button" data-config-tema="preto" aria-pressed="${cfg.tema === "preto"}">⬛ Escuro</button>
+          <button class="secundario ${cfg.tema === "branco" ? "selecionada" : ""}" type="button" data-config-tema="branco" aria-pressed="${cfg.tema === "branco"}">⬜ Claro</button>
         </div>
       </section>
       <section class="config-bloco" aria-label="Doom">
