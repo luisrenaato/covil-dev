@@ -1,15 +1,15 @@
 // Covil Dev — app principal: tópicos, flashcards e prática.
 // Sem framework, sem build: abre com qualquer servidor estático.
-import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212v";
-import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange, definirSessaoAtiva } from "./estado.js?v=20261212v";
-import { consentimentoCookies, definirConsentimentoCookies, verificarConta, cadastrar, entrar, sair } from "./conta.js?v=20261212v";
-import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212v";
-import { gerarCards, filaDoDia, avaliar } from "./flashcards.js?v=20261212v";
-import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212v";
-import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212v";
-import { gerarAtividade, corrigirResposta, avaliarNivel } from "./atividade.js?v=20261212v";
-import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212v";
-import { limitarBolinha, grudarBorda, posicaoPainel } from "./caco-posicao.js?v=20261212v";
+import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212w";
+import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange, definirSessaoAtiva } from "./estado.js?v=20261212w";
+import { consentimentoCookies, definirConsentimentoCookies, verificarConta, cadastrar, entrar, sair } from "./conta.js?v=20261212w";
+import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212w";
+import { gerarCards, filaDoDia, avaliar } from "./flashcards.js?v=20261212w";
+import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212w";
+import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212w";
+import { gerarAtividade, corrigirResposta, avaliarNivel } from "./atividade.js?v=20261212w";
+import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212w";
+import { limitarBolinha, grudarBorda, posicaoPainel } from "./caco-posicao.js?v=20261212w";
 
 let estado = carregarEstado();
 let mapaExercicios = {};
@@ -40,13 +40,13 @@ function registrarAtividade() {
 /* ---------- perfil de personagem + conta opcional ---------- */
 // Personagens de jogo selecionáveis (só no Perfil; refletem no HUD e no Doom).
 const PERSONAGENS = {
-  caco: { nome: "Caco", img: "assets/caco.png?v=20261212v" },
-  feliz: { nome: "Feliz", img: "assets/caras/feliz.png?v=20261212v" },
-  pensando: { nome: "Pensando", img: "assets/caras/pensando.png?v=20261212v" },
-  comemorando: { nome: "Comemorando", img: "assets/caras/comemorando.png?v=20261212v" },
-  cansado: { nome: "Cansado", img: "assets/caras/cansado.png?v=20261212v" },
-  dormindo: { nome: "Dormindo", img: "assets/caras/dormindo.png?v=20261212v" },
-  acessorios: { nome: "Boné, óculos e fone", img: "assets/caras/acessorios.png?v=20261212v" },
+  caco: { nome: "Caco", img: "assets/caco.png?v=20261212w" },
+  feliz: { nome: "Feliz", img: "assets/caras/feliz.png?v=20261212w" },
+  pensando: { nome: "Pensando", img: "assets/caras/pensando.png?v=20261212w" },
+  comemorando: { nome: "Comemorando", img: "assets/caras/comemorando.png?v=20261212w" },
+  cansado: { nome: "Cansado", img: "assets/caras/cansado.png?v=20261212w" },
+  dormindo: { nome: "Dormindo", img: "assets/caras/dormindo.png?v=20261212w" },
+  acessorios: { nome: "Boné, óculos e fone", img: "assets/caras/acessorios.png?v=20261212w" },
 };
 function perfil() {
   estado.perfil ??= { nickname: "", personagem: "caco",
@@ -72,7 +72,7 @@ let contaMensagem = "";
 let modoConta = "entrar"; // "entrar" | "cadastrar"
 
 function vazio(mensagem) {
-  return `<div class="vazio"><img src="assets/caras/dormindo.png?v=20261212v" alt="Caco dormindo">
+  return `<div class="vazio"><img src="assets/caras/dormindo.png?v=20261212w" alt="Caco dormindo">
     <p>${mensagem}</p></div>`;
 }
 
@@ -455,7 +455,7 @@ function renderTopicoAberto() {
       <h3>Atividade</h3>
       <p class="meta">Responde aqui dentro do app, uma questão de cada vez. O Caco corrige na hora e, no fim, avalia seu nível neste tópico.</p>
       ${questoes.length ? questoes.map((q) => questaoHtml(q, s)).join("")
-        : `<div class="carregando-caco"><img src="assets/caco.png?v=20261212v" alt="Caco"><p>Carregando a atividade<span class="pontinhos"></span></p></div>`}
+        : `<div class="carregando-caco"><img src="assets/caco.png?v=20261212w" alt="Caco"><p>Carregando a atividade<span class="pontinhos"></span></p></div>`}
       <div id="avaliacao-caco">${avaliacao ? avaliacaoHtml(avaliacao, s) : ""}</div>
     </section>
 
@@ -493,7 +493,7 @@ function renderTopicoAberto() {
     renderTopicoAberto();
     const caixa = $("aula-concluida");
     caixa.innerHTML = `<div class="avaliacao-caco">
-      <img src="assets/caras/comemorando.png?v=20261212v" alt="Caco comemorando">
+      <img src="assets/caras/comemorando.png?v=20261212w" alt="Caco comemorando">
       <div><b>Aula concluída.</b>
       <p>${proxima ? `Próxima da trilha: <b>${escapar(proxima.titulo)}</b> (${escapar(proxima.area)}).` : "Era a última da trilha. Agora é revisar e praticar."}</p>
       <div class="controles">
@@ -592,7 +592,7 @@ function ligarQuestao(q, s) {
 
 function avaliacaoHtml(av, s) {
   return `<div class="avaliacao-caco">
-    <img src="assets/caras/${av.media >= 55 ? "feliz" : "pensando"}.png?v=20261212v" alt="Caco">
+    <img src="assets/caras/${av.media >= 55 ? "feliz" : "pensando"}.png?v=20261212w" alt="Caco">
     <div><b>Avaliação do Caco</b>
     <p>${escapar(av.porque)}</p>
     <p class="meta">Sugestão: confiança ${av.sugerida}/10 · status ${escapar(av.statusSugerido)} · sua confiança atual: ${s.confianca}/10</p>
@@ -793,13 +793,13 @@ function abrirDesafio(id) {
       : rodarTestes(d, $("editor").value);
     // Testes como inimigos da fase: caem um a um; o que falha mostra onde quebrou.
     const arena = $("arena");
-    arena.innerHTML = `<p class="arena-titulo">INIMIGOS DA FASE — ${resultados.length} testes</p><div class="inimigos">${resultados.map((r,i)=>`<span class="inimigo" data-inimigo="${i}"><img src="assets/caras/cansado.png?v=20261212v" alt=""><small>${i+1}</small></span>`).join("")}</div><div id="arena-log"></div>`;
+    arena.innerHTML = `<p class="arena-titulo">INIMIGOS DA FASE — ${resultados.length} testes</p><div class="inimigos">${resultados.map((r,i)=>`<span class="inimigo" data-inimigo="${i}"><img src="assets/caras/cansado.png?v=20261212w" alt=""><small>${i+1}</small></span>`).join("")}</div><div id="arena-log"></div>`;
     const reduzido = matchMedia("(prefers-reduced-motion: reduce)").matches;
     for (let i = 0; i < resultados.length; i++) {
       if (!reduzido) await new Promise((r) => setTimeout(r, 420));
       const el = arena.querySelector(`[data-inimigo="${i}"]`);
       el.classList.add(resultados[i].ok ? "derrotado" : "vivo");
-      el.querySelector("img").src = resultados[i].ok ? "assets/caras/comemorando.png?v=20261212v" : "assets/caras/cansado.png?v=20261212v";
+      el.querySelector("img").src = resultados[i].ok ? "assets/caras/comemorando.png?v=20261212w" : "assets/caras/cansado.png?v=20261212w";
       $("arena-log").innerHTML += `<div class="teste ${resultados[i].ok ? "ok" : "erro"}">${resultados[i].ok ? "Inimigo derrotado" : "Ele sobreviveu — quebrou aqui"}: ${escapar(resultados[i].detalhe)}</div>`;
     }
     e.target.disabled = false;
@@ -1103,7 +1103,7 @@ function renderPerfil() {
     <div class="evolucao">${s.ultimos7Dias.map((d) => `<span title="${d.data}: ${d.acoes} ações"><i style="height:${Math.max(8, Math.min(100, d.acoes * 20))}%"></i><small>${d.rotulo}</small></span>`).join("")}</div>
     <h3 id="conquistas-titulo">Suas Conquistas</h3><div class="conquistas">${CONQUISTAS.map(([nome, desc, teste]) => `
       <div class="conquista ${teste(s) ? "desbloqueada" : ""}">
-        <img src="assets/caras/${teste(s) ? "comemorando" : "dormindo"}.png?v=20261212v" alt="">
+        <img src="assets/caras/${teste(s) ? "comemorando" : "dormindo"}.png?v=20261212w" alt="">
         <b>${nome}</b><small>${desc}</small>
       </div>`).join("")}</div>`;
   ligarPerfil();
@@ -1158,12 +1158,12 @@ function renderDesempenho() {
 
 /* Caras do agente (desenho do Luis): mudam conforme a conversa. */
 const CARAS_CACO = {
-  normal: ["assets/caco.png?v=20261212v", "acompanha seu desempenho e tira dúvidas"],
-  pensando: ["assets/caras/pensando.png?v=20261212v", "pensando na sua pergunta…"],
-  feliz: ["assets/caras/feliz.png?v=20261212v", "de boa, bora estudar"],
-  comemorando: ["assets/caras/comemorando.png?v=20261212v", "mandou bem!"],
-  cansado: ["assets/caras/cansado.png?v=20261212v", "calma, um passo de cada vez"],
-  dormindo: ["assets/caras/dormindo.png?v=20261212v", "cochilando… toca pra acordar"],
+  normal: ["assets/caco.png?v=20261212w", "acompanha seu desempenho e tira dúvidas"],
+  pensando: ["assets/caras/pensando.png?v=20261212w", "pensando na sua pergunta…"],
+  feliz: ["assets/caras/feliz.png?v=20261212w", "de boa, bora estudar"],
+  comemorando: ["assets/caras/comemorando.png?v=20261212w", "mandou bem!"],
+  cansado: ["assets/caras/cansado.png?v=20261212w", "calma, um passo de cada vez"],
+  dormindo: ["assets/caras/dormindo.png?v=20261212w", "cochilando… toca pra acordar"],
 };
 let timerCochiloCaco = null;
 function mudarCaraCaco(cara) {
@@ -1484,11 +1484,11 @@ async function atualizarConta() {
 async function iniciar() {
   // Lobby limpo: ao abrir, aparecem de imediato as áreas do bloco Base.
   blocoAtivo = "base";
-  $("lista-areas").innerHTML = `<div class="carregando-caco"><img src="assets/caco.png?v=20261212v" alt="Caco"><p>Carregando o covil<span class="pontinhos"></span></p></div>`;
+  $("lista-areas").innerHTML = `<div class="carregando-caco"><img src="assets/caco.png?v=20261212w" alt="Caco"><p>Carregando o covil<span class="pontinhos"></span></p></div>`;
   try {
     topicos = await carregarTopicos();
   } catch (erro) {
-    $("lista-areas").innerHTML = `<div class="vazio"><img src="assets/caco.png?v=20261212v" alt="Caco">
+    $("lista-areas").innerHTML = `<div class="vazio"><img src="assets/caco.png?v=20261212w" alt="Caco">
       <p>Não consegui carregar os tópicos (${escapar(erro.message)}). Confere a conexão e tenta de novo.</p>
       <button class="primario" id="btn-retry-topicos">Tentar de novo</button></div>`;
     $("btn-retry-topicos").addEventListener("click", iniciar);

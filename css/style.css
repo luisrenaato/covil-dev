@@ -125,7 +125,7 @@ textarea.codigo,textarea.terminal-codigo{font-family:ui-monospace,Consolas,monos
 .avatar-editor>div{flex:1;min-width:260px}
 .avatar-opcoes{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .personagem-opcao{display:flex;flex-direction:column;align-items:center;gap:4px;width:104px}
-.personagem-opcao img{width:88px;height:56px;object-fit:cover}
+.personagem-opcao img{width:88px;height:56px;object-fit:contain}
 .avatar-cor{width:38px;height:38px;border:2px solid var(--linha)}.avatar-cor.selecionada{border-color:#fff}
 .btn-foto{cursor:pointer}
 .stat{border:2px solid #000;box-shadow:inset 0 0 0 1px var(--linha);padding:14px 16px;margin:8px 0}
@@ -143,13 +143,13 @@ textarea.codigo,textarea.terminal-codigo{font-family:ui-monospace,Consolas,monos
 .recompensa-jogos{border:3px solid #000;box-shadow:inset 0 0 0 2px var(--vinho),4px 4px 0 #000;padding:20px;margin:26px 0}
 .recompensa-jogos h3{font-family:var(--pixel);font-size:.85rem;margin-top:0}
 .btn-jogo{background:var(--vermelho);color:#fff;border:2px solid #000;box-shadow:3px 3px 0 #000;padding:14px 22px;font-family:var(--pixel);font-size:.75rem}
-.jogador-badge{display:inline-flex;align-items:center;gap:8px}.jogador-foto{width:44px;height:30px;object-fit:cover}
+.jogador-badge{display:inline-flex;align-items:center;gap:8px}.jogador-foto{width:44px;height:30px;object-fit:contain}
 .form-conta{max-width:420px}
 .hud{position:fixed;left:0;right:0;bottom:0;z-index:40;background-size:96px 64px;border-top:3px solid #000;box-shadow:inset 0 2px 0 var(--vinho);display:flex;justify-content:center}
 .hud-cel{padding:6px 22px;text-align:center;border-right:2px solid rgba(0,0,0,.55);background:rgba(0,0,0,.28)}
 .hud-cel small{display:block;color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em}
 .hud-cel b{font-family:var(--terminal);font-size:1.55rem;color:var(--claro);line-height:1}
-.hud-face img{height:34px;width:56px;object-fit:cover;display:block;margin:0 auto}
+.hud-face img{height:34px;width:56px;object-fit:contain;display:block;margin:0 auto}
 .hud-face small{color:var(--texto);text-transform:none;letter-spacing:0}
 .btn-caco{position:fixed;right:18px;bottom:92px;z-index:60;background:none;border:0;padding:0;width:72px;touch-action:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.7))}
 .btn-caco img{width:100%;display:block;pointer-events:none}
@@ -219,3 +219,56 @@ img[src*="assets/caras/"]{mix-blend-mode:lighten}
 .btn-caco img{width:100%}
 .caco-cabeca img{width:64px}
 @media (max-width:760px){.hero{padding:20px 16px 46px}.hero-caco{width:132px}.hero-texto{min-width:0;width:100%}.btn-caco{width:76px}}
+
+/* ===== Correcao: tijolo SO na moldura, interior limpo ===== */
+body{background-image:none;background-color:var(--fundo)}
+.menu-lateral,.hud,.bloco,.cartao-area,.linha-topico,.desafio,.cartao-link,.questao,.avaliacao-caco,.aula-progresso,.card-flash,.criar-card,.testes-caixa,.perfil-cabeca,.avatar-editor,.stat,.conquista,.recompensa-jogos,.painel-caco,.banner-cookies,.jogo-caixa,.topo,footer{background-image:none;background-color:var(--painel)}
+.caco-cabeca{background-image:none;background-color:var(--painel2)}
+/* moldura de tijolinho: so a borda */
+.bloco,.cartao-area,.linha-topico,.desafio,.cartao-link,.questao,.card-flash,.perfil-cabeca,.conquista,.topo{border:10px solid transparent;border-image:url("../assets/tijolo-pixel.svg") 20 round;box-shadow:3px 3px 0 #000}
+.bloco{border-top:10px solid transparent}
+.hero{border:12px solid transparent;border-image:url("../assets/tijolo-pixel.svg") 20 round;box-shadow:4px 4px 0 #000;padding:24px 24px 44px}
+.hero::after{height:22px}
+.hero-texto{background:rgba(10,5,6,.85)}
+.hotbar button{background-image:none;background-color:var(--painel);border:2px solid var(--linha);box-shadow:3px 3px 0 #000}
+.hotbar button:hover{border-color:var(--vermelho);filter:none}
+.menu-lateral{background-color:#0d0608;position:sticky}
+.menu-lateral::after{content:"";position:absolute;top:0;right:0;bottom:0;width:14px;background-image:var(--muro);background-size:96px 64px;image-rendering:pixelated;border-left:2px solid #000}
+.hud{background-color:#0d0608}
+.hud::before{content:"";position:absolute;top:0;left:0;right:0;height:10px;background-image:var(--muro);background-size:96px 64px;image-rendering:pixelated}
+.hud{padding-top:10px}
+.perfil-retrato{background-image:none;background-color:var(--preto);border:8px solid transparent;border-image:url("../assets/tijolo-pixel.svg") 20 round;padding:4px}
+footer{border:2px solid var(--linha)}
+/* caras inteiras, sem corte */
+img[src*="assets/caras/"]{object-fit:contain;aspect-ratio:1/1;height:auto}
+.personagem-opcao img{width:84px;height:84px;object-fit:contain}
+.hud-face img{width:44px;height:44px;object-fit:contain}
+.jogador-foto{width:40px;height:40px;object-fit:contain}
+.perfil-retrato img,.avatar-preview img{width:140px;height:140px;object-fit:contain}
+.avaliacao-caco img{width:130px;height:130px;object-fit:contain}
+.conquista img{width:100px;height:100px;object-fit:contain}
+.inimigo{width:70px}.inimigo img{width:70px;height:70px;object-fit:contain}
+.carregando-caco img,.vazio img{width:140px;height:140px;object-fit:contain}
+.caco-cabeca img{width:48px;height:48px;object-fit:contain}
+/* agente pequeno, tamanho de botao */
+.btn-caco{width:56px;height:56px;bottom:92px}
+.btn-caco img{width:56px;height:56px;object-fit:contain}
+.painel-caco{bottom:160px}
+/* inicio proporcional */
+.hero-caco{width:128px;height:128px;object-fit:contain}
+.hero{gap:20px;align-items:center}
+.balao-caco{font-size:1.15rem}
+/* icones pixel do menu */
+.icone{width:22px;height:22px;flex:0 0 22px;image-rendering:pixelated}
+.icone-codigo{font-family:var(--terminal);font-size:1.35rem;line-height:1;width:26px;text-align:center;color:var(--claro)}
+.menu-item .icone-caco{width:22px;height:22px;object-fit:contain;flex:0 0 22px}
+@media (max-width:760px){
+ .menu-lateral{position:fixed}
+ .menu-lateral::after{top:0;left:0;right:0;bottom:auto;width:auto;height:10px}
+ .btn-caco{width:52px;height:52px;bottom:150px}
+ .btn-caco img{width:52px;height:52px}
+ .painel-caco{bottom:214px}
+ .hero-caco{width:96px;height:96px}
+ .hero{padding:18px 16px 40px}
+ .icone{width:20px;height:20px;flex-basis:20px}
+}
