@@ -37,7 +37,9 @@ A trilha é dividida em três blocos separados, cada um com seu progresso própr
 
 ## 👹 As carinhas do Caco
 
-O Caco é desenho original do Luis, no traço e na hachura dele — nada de emoji e nada pixelado nele. As expressões aparecem inteiras, sem corte, no agente, no Perfil, nas conquistas e nas telas de estudo:
+O Caco é desenho original do Luis, no traço e na hachura dele — nada de emoji e nada pixelado nele. As expressões aparecem inteiras, sem corte, centralizadas e com **fundo transparente**, no agente, no Perfil, nas conquistas e nas telas de estudo.
+
+**Sem acessório** — feliz, dormindo, pensando, comemorando, cansado, apaixonado, surpreso e lendo:
 
 <p align="center">
   <img src="assets/caras/feliz.png" alt="Caco feliz" width="110">
@@ -45,10 +47,21 @@ O Caco é desenho original do Luis, no traço e na hachura dele — nada de emoj
   <img src="assets/caras/pensando.png" alt="Caco pensando" width="110">
   <img src="assets/caras/comemorando.png" alt="Caco comemorando" width="110">
   <img src="assets/caras/cansado.png" alt="Caco cansado" width="110">
-  <img src="assets/caras/acessorios.png" alt="Caco de boné, óculos e fone" width="110">
+  <img src="assets/caras/apaixonado.png" alt="Caco apaixonado" width="110">
+  <img src="assets/caras/surpreso.png" alt="Caco surpreso" width="110">
+  <img src="assets/caras/lendo.png" alt="Caco lendo" width="110">
 </p>
 
-Feliz, dormindo, pensando, comemorando, cansado e de boné/óculos/fone. No Perfil dá pra escolher a sua carinha e o acessório; o agente troca de expressão sozinho conforme a pergunta e o seu desempenho.
+**Com acessório** — boné/óculos/fone, coroa, chapéu de mago e capacete de cavaleiro, desenhados no mesmo traço:
+
+<p align="center">
+  <img src="assets/caras/acessorios.png" alt="Caco de boné, óculos e fone" width="110">
+  <img src="assets/caras/coroa.png" alt="Caco de coroa" width="110">
+  <img src="assets/caras/mago.png" alt="Caco de chapéu de mago" width="110">
+  <img src="assets/caras/cavaleiro.png" alt="Caco de capacete de cavaleiro" width="110">
+</p>
+
+No Perfil dá pra escolher a sua carinha e o acessório; o agente troca de expressão sozinho conforme a pergunta e o seu desempenho. Todas as carinhas separadas, em alta qualidade e fundo transparente, junto com os itens de interface, ficam organizadas na pasta do Drive: **[Covil Dev no Google Drive](https://drive.google.com/drive/folders/1IwT_Gl3EGTefM3CVl3JkdYbgoH0Vpgln)**.
 
 ## 🖼️ Como o app é por dentro
 
@@ -140,7 +153,7 @@ O app declara `manifest.webmanifest` e os ícones do Caco (`assets/icone-180.png
 - `js/pratica.js` — 41 desafios de código: JavaScript e Python executando com testes, Java com gabarito e autocorreção honesta.
 - `js/caco.js` — estatísticas de desempenho e o agente Caco, local ou via IA do backend.
 - `assets/caco.png` — o Caco, Cacodemon cartunesco desenhado à mão pelo Luis, só a carinha com fundo transparente, arte original do projeto.
-- `assets/caras/` — as expressões inteiras do Caco no mesmo traço (feliz, dormindo, pensando, comemorando, cansado, acessórios), usadas no agente, no Perfil e nas telas.
+- `assets/caras/` — as expressões inteiras do Caco no mesmo traço, centralizadas e com fundo transparente: sem acessório (feliz, dormindo, pensando, comemorando, cansado, apaixonado, surpreso, lendo) e com acessório (boné/óculos/fone, coroa, mago, cavaleiro), usadas no agente, no Perfil e nas telas. Cópias separadas e os itens de interface ficam na pasta [Covil Dev no Google Drive](https://drive.google.com/drive/folders/1IwT_Gl3EGTefM3CVl3JkdYbgoH0Vpgln).
 - `assets/tijolo-pixel.svg` — tijolinho pixel usado só como molde nas bordas de menus e cartões.
 - `js/sons.js` — sons sintetizados no navegador (seleção estilo Minecraft, acerto, erro, conclusão), com botão de silenciar.
 - `assets/icone-*.png` — ícones do app gerados do Caco sobre preto.
