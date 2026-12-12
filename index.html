@@ -9,15 +9,26 @@
 <link rel="icon" href="assets/caco.png" type="image/png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icone-180.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Teko:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<div id="carregando" role="status" aria-live="polite">
+  <img src="assets/caco.png" alt="">
+  <div class="wm-carga">Covil <span>Dev</span></div>
+  <div class="barra-carga"><i></i></div>
+  <p class="mono">descendo pro covil<b>_</b></p>
+</div>
 <header class="topo">
-  <div class="logo"><img src="assets/caco.png" alt="Caco, mascote do Covil Dev"></div>
-  <div>
-    <h1>Covil <span>Dev</span></h1>
-    <p class="terminal mono">~/covil-dev <b>$_</b> constrói a base em silêncio</p>
-  </div>
+  <a class="home" id="home" href="./" aria-label="Voltar ao início">
+    <div class="logo"><img src="assets/caco.png" alt="Caco, mascote do Covil Dev"></div>
+    <div>
+      <h1>Covil <span>Dev</span></h1>
+      <p class="terminal mono">~/covil-dev <b>$_</b> constrói a base em silêncio</p>
+    </div>
+  </a>
   <div class="progresso-geral" id="progresso-geral"></div>
   <button class="btn-perfil" id="btn-perfil" aria-expanded="false">Perfil</button>
 </header>

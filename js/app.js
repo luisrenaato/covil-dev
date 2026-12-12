@@ -102,9 +102,9 @@ function mapaTrilhaHtml() {
 }
 
 /* ---------- lobby de áreas -> página da área -> página da aula ---------- */
-function linkHtml(rotulo, celula) {
+function cartaoLink(rotulo, celula) {
   if (!celula?.link) return "";
-  return `<a href="${escapar(celula.link)}" target="_blank" rel="noopener">${rotulo}: ${escapar(celula.texto)}</a>`;
+  return `<a class="cartao-link" href="${escapar(celula.link)}" target="_blank" rel="noopener noreferrer"><small>${rotulo}</small><span>${escapar(celula.texto)}</span></a>`;
 }
 
 // Áreas do bloco na ordem em que aparecem na trilha (ordem de aprendizado).
@@ -129,10 +129,10 @@ function renderLobby() {
   $("lista-areas").innerHTML = `<div class="lista-areas">${grupos.map((grupo, i) => {
     const p = progresso(grupo.itens);
     const proxima = grupo.itens.find((t) => !estado.topicos[t.id]?.feito);
-    return `<button class="cartao-area" data-area="${escapar(grupo.area)}" data-bloco="${grupo.bloco}">
+    return `<button class="cartao-area" style="--i:${i}" data-area="${escapar(grupo.area)}" data-bloco="${grupo.bloco}">
       <span class="no ${p.feitos === p.total ? "feito" : ""}">${p.feitos === p.total ? "✓" : i + 1}</span>
       <span class="linha-texto"><b>${escapar(grupo.area)}</b>
-        <small>${p.feitos}/${p.total} aulas · ${p.pct}%${proxima ? ` · próxima: ${escapar(proxima.titulo)}` : " · área concluída"}</small>
+        <small>${p.feitos}/${p.total} aulas · ${p.pct}%${proxima ? "" : " · concluída"}</small>
         <span class="barra"><i style="width:${p.pct}%"></i></span></span>
       <span aria-hidden="true">›</span>
     </button>`;
@@ -177,24 +177,21 @@ function renderAreaAberta() {
     .find((g) => g.area === areaAberta.area);
   if (!grupo) { voltarParaLobby(); return; }
   const p = progresso(grupo.itens);
-  const proxima = grupo.itens.find((t) => !estado.topicos[t.id]?.feito);
   $("area-aberta").innerHTML = `<article class="pagina-area" data-bloco="${grupo.bloco}">
     <nav class="aula-nav">
       <button class="secundario" id="btn-voltar-lobby">← Voltar ao lobby</button>
     </nav>
     <p class="meta">${escapar(BLOCOS.find((b) => b.id === grupo.bloco).nome)}</p>
     <h2>${escapar(grupo.area)}</h2>
-    <p class="meta">${p.feitos} de ${p.total} aulas concluídas · ${p.pct}%${proxima ? ` · próxima aula: <b>${escapar(proxima.titulo)}</b>` : " · área concluída, o Caco aprova"}</p>
+    <p class="meta">${p.feitos} de ${p.total} aulas concluídas · ${p.pct}%</p>
     <div class="barra barra-area"><i style="width:${p.pct}%"></i></div>
     <div class="lista-aulas">
-    ${grupo.itens.map((t) => {
+    ${grupo.itens.map((t, k) => {
       const s = estadoTopico(t.id);
-      const exercicios = exerciciosDoTopico(t, mapaExercicios);
-      const feitosEx = exercicios.filter((_, i) => s.exercicios[i]).length;
-      return `<button class="linha-topico ${s.feito ? "feito" : ""}" data-id="${t.id}">
+      return `<button class="linha-topico ${s.feito ? "feito" : ""}" style="--i:${k}" data-id="${t.id}">
         <span class="no ${s.feito ? "feito" : ""}">${s.feito ? "✓" : t.ordem}</span>
         <span class="linha-texto"><b>${escapar(t.titulo)}</b>
-          <small>${escapar(s.status)}${s.confianca ? ` · confiança ${s.confianca}/10` : ""}${feitosEx ? ` · atividade ${feitosEx}/${exercicios.length}` : ""}</small></span>
+          <small>${escapar(s.status)}</small></span>
         <span aria-hidden="true">›</span>
       </button>`;
     }).join("")}
@@ -276,16 +273,12 @@ function renderTopicoAberto() {
     <p class="meta">${escapar(BLOCOS.find((b) => b.id === t.bloco).nome)} · ${escapar(t.area)} · aula ${t.ordem}</p>
     <h2>${escapar(t.titulo)}</h2>
     <span class="chip">${escapar(t.nivel)}</span><span class="chip">prioridade ${escapar(t.prioridade)}</span>
-    <p>${escapar(t.estudar)}</p>${t.porque ? `<p class="meta">Por que esse recurso: ${escapar(t.porque)}</p>` : ""}
+    <p>${escapar(t.estudar)}</p>${t.porque ? `<details class="porque"><summary>Por que esse recurso</summary><p>${escapar(t.porque)}</p></details>` : ""}
 
     <section class="secao-aula">
-      <h3>Vídeo-aula</h3>
-      <div class="links-coluna">${linkHtml("Assistir", t.video) || `<p class="meta">Sem vídeo indicado nesta aula, vai direto pro material.</p>`}</div>
-    </section>
-
-    <section class="secao-aula">
-      <h3>Livro / material de consulta</h3>
-      <div class="links-coluna">${linkHtml("Material", t.material)}${linkHtml("Documentação", t.doc) || (t.material?.link ? "" : `<p class="meta">Sem material indicado nesta aula.</p>`)}</div>
+      <h3>Recursos</h3>
+      <div class="links-grid">${[cartaoLink("Vídeo-aula", t.video), cartaoLink("Livro / material", t.material),
+        cartaoLink("Documentação", t.doc?.link === t.material?.link ? null : t.doc)].join("") || `<p class="meta">Sem recurso indicado nesta aula.</p>`}</div>
     </section>
 
     <section class="secao-aula">
@@ -760,6 +753,26 @@ document.querySelectorAll("#abas button").forEach((btn) =>
     if (btn.dataset.aba === "pratica") renderPratica();
   }));
 
+// Clicar no logo (ou no Caco do topo) volta pro início: aba Tópicos, lobby, topo da página.
+$("home").addEventListener("click", (e) => {
+  e.preventDefault();
+  document.querySelector('#abas button[data-aba="topicos"]').click();
+  voltarParaLobby();
+  window.scrollTo({ top: 0 });
+});
+
+// Tela de carregamento: some depois que os tópicos carregam (mínimo de 1 s pra animação).
+const inicioCarga = performance.now();
+function esconderCarregando() {
+  const el = $("carregando");
+  if (!el || el.dataset.saindo) return;
+  el.dataset.saindo = "1";
+  setTimeout(() => {
+    el.classList.add("sai");
+    setTimeout(() => el.remove(), 900);
+  }, Math.max(0, 1000 - (performance.now() - inicioCarga)));
+}
+
 $("filtro-linguagem").addEventListener("change", renderPratica);
 $("filtro-dificuldade").addEventListener("change", renderPratica);
 $("btn-criar-card").addEventListener("click", () => {
@@ -796,12 +809,15 @@ async function iniciar() {
       <p>Não consegui carregar os tópicos (${escapar(erro.message)}). Confere a conexão e tenta de novo.</p>
       <button class="primario" id="btn-retry-topicos">Tentar de novo</button></div>`;
     $("btn-retry-topicos").addEventListener("click", iniciar);
+    esconderCarregando();
     return;
   }
   renderTudo();
   aplicarHash();
+  esconderCarregando();
   sincronizarEstado(estado).then((sincronizado) => {
     if (sincronizado) { estado = sincronizado; renderTudo(); }
   }).catch(() => null);
 }
+setTimeout(esconderCarregando, 6000); // garantia
 iniciar();
