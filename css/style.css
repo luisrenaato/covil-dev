@@ -1137,3 +1137,11 @@ html[data-tema="branco"] .menu-item:hover .icone-pixel,
 html[data-tema="branco"] .menu-item.ativa .icone-pixel,
 html[data-tema="branco"] .hotbar button:hover .icone-pixel{
  filter:var(--contorno-icone) brightness(1.18)}
+
+/* Questões objetivas: alternativas clicáveis, certa/errada após corrigir */
+.alternativas{display:grid;gap:8px;margin:12px 0}
+.alternativa{display:flex;gap:10px;align-items:flex-start;padding:12px;border:2px solid var(--linha,#3a3a3a);cursor:pointer;line-height:1.45}
+.alternativa:hover{border-color:var(--cor-covil,#b81f2d)}
+.alternativa input{margin-top:3px;accent-color:var(--cor-covil,#b81f2d);width:18px;height:18px;flex:none}
+.alternativa.correta{border-color:#3f9e4d;background:rgba(63,158,77,.14)}
+.alternativa.errada{border-color:#c0392b;background:rgba(192,57,43,.14)}

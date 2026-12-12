@@ -181,3 +181,35 @@ function mesclar(local, servidor) {
       ? servidor.cacoMensagens : (local?.cacoMensagens ?? []);
   return mesclado;
 }
+
+/* ---------- exportar / importar progresso ----------
+   Backup em JSON pra não perder tudo se limpar o navegador (GitHub
+   Pages não tem servidor). O arquivo leva o estado inteiro — incluindo
+   perfil/foto e conversa com o Caco — então é pra guardar, não postar. */
+export function exportarEstado(estado) {
+  return JSON.stringify({
+    app: "covil-dev", tipo: "backup-progresso", versao: 1,
+    exportadoEm: new Date().toISOString(), estado,
+  }, null, 2);
+}
+
+const ehObjeto = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
+
+/** Valida um backup (texto JSON) e devolve o estado pronto pra usar.
+    Lança Error com mensagem amigável se o arquivo não servir. */
+export function importarEstado(texto) {
+  let dados;
+  try { dados = JSON.parse(texto); }
+  catch { throw new Error("Esse arquivo não é um JSON válido."); }
+  const bruto = ehObjeto(dados?.estado) ? dados.estado : dados;
+  if (!ehObjeto(bruto) || (!ehObjeto(bruto.topicos) && !ehObjeto(bruto.flashcards)))
+    throw new Error("Não parece um backup do Covil Dev (sem progresso dentro).");
+  const estado = { ...structuredClone(padrao), ...bruto };
+  for (const secao of ["topicos", "flashcards", "pratica", "historico"])
+    if (!ehObjeto(estado[secao])) estado[secao] = {};
+  if (!Array.isArray(estado.cardsProprios)) estado.cardsProprios = [];
+  if (!Array.isArray(estado.cacoMensagens)) estado.cacoMensagens = [];
+  for (const secao of ["avatar", "perfil", "configuracoes"])
+    estado[secao] = { ...structuredClone(padrao[secao]), ...(ehObjeto(bruto[secao]) ? bruto[secao] : {}) };
+  return estado;
+}

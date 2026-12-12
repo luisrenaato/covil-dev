@@ -10,6 +10,7 @@
 // Nenhum segredo passa pelo navegador: a chave, se existir, fica no servidor.
 import { BLOCOS } from "./dados.js";
 import { filaDoDia, gerarCards } from "./flashcards.js";
+import { gerarObjetivas } from "./atividade.js";
 
 const PROVA_TCE = new Date("2027-01-17T00:00:00");
 
@@ -62,7 +63,8 @@ export function estatisticas(topicos, estado, desafios, mapaExercicios) {
   const exerciciosFeitos = topicos.reduce((soma, t) =>
     soma + Object.values(estado.topicos[t.id]?.exercicios ?? {}).filter(Boolean).length, 0);
   const exerciciosTotal = topicos.reduce((soma, t) =>
-    soma + (mapaExercicios?.[t.id]?.length ?? 0), 0);
+    soma + (mapaExercicios?.[t.id]?.length ?? 0)
+    + (mapaExercicios?.[t.id]?.length ? gerarObjetivas(t, topicos).length : 0), 0);
 
   const cards = [...gerarCards(topicos), ...estado.cardsProprios];
   const cardsHoje = filaDoDia(cards, estado).length;

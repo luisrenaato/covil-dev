@@ -1,13 +1,13 @@
 // Covil Dev — app principal: tópicos, flashcards e prática.
 // Sem framework, sem build: abre com qualquer servidor estático.
 import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212ai";
-import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange, definirSessaoAtiva } from "./estado.js?v=20261212ai";
+import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange, definirSessaoAtiva, exportarEstado, importarEstado } from "./estado.js?v=20261212bi";
 import { consentimentoCookies, definirConsentimentoCookies, verificarConta, cadastrar, entrar, sair } from "./conta.js?v=20261212ai";
 import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212ai";
-import { gerarCards, filaDoDia, avaliar } from "./flashcards.js?v=20261212ai";
+import { gerarCards, filaDoDia, avaliar, cardsLiberados, LIMITE_NOVOS_DIA } from "./flashcards.js?v=20261212bi";
 import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212ai";
 import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212ai";
-import { gerarAtividade, corrigirResposta, avaliarNivel } from "./atividade.js?v=20261212ai";
+import { gerarAtividade, corrigirResposta, corrigirObjetiva, avaliarNivel } from "./atividade.js?v=20261212bi";
 import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212ai";
 import { limitarBolinha, grudarBorda, posicaoPainel } from "./caco-posicao.js?v=20261212ai";
 import { tocarSom, alternarSom, somAtivo } from "./sons.js?v=20261212ai";
@@ -625,16 +625,42 @@ function cartaoLink(rotulo, celula) {
   if (!celula?.link || !/^https:\/\//i.test(celula.link)) return "";
   return `<a class="cartao-link" href="${escapar(celula.link)}" target="_blank" rel="noopener noreferrer"><small>${rotulo}</small><span>${escapar(celula.texto)}</span></a>`;
 }
+// Rótulo pelo que o link É, não pela coluna da planilha: edital não é
+// vídeo-aula, documentação não é vídeo, e link repetido aparece uma vez.
+function rotuloRecurso(celula, rotuloColuna) {
+  const link = celula?.link ?? "";
+  const texto = celula?.texto ?? "";
+  if (/youtube\.com|youtu\.be/i.test(link)) return "Vídeo-aula";
+  if (/edital/i.test(texto) || /concursosfcc\.com\.br/i.test(link)) return "Edital oficial";
+  if (/docs\.|developer\.mozilla|kubernetes\.io|modelcontextprotocol|gov\.br|planalto/i.test(link))
+    return "Documentação / fonte oficial";
+  if (/cursa\.|kultivi|descomplica/i.test(link)) return "Curso gratuito (pode pedir cadastro)";
+  return rotuloColuna;
+}
+function recursosHtml(t) {
+  const vistos = new Set();
+  const cartoes = [];
+  for (const [rotulo, celula] of [["Vídeo-aula", t.video],
+      ["Livro / material", t.material], ["Documentação", t.doc]]) {
+    if (!celula?.link || vistos.has(celula.link)) continue;
+    vistos.add(celula.link);
+    cartoes.push(cartaoLink(rotuloRecurso(celula, rotulo), celula));
+  }
+  return cartoes.join("") || `<p class="meta">Sem recurso indicado nesta aula.</p>`;
+}
 
 // Áreas do bloco na ordem em que aparecem na trilha (ordem de aprendizado).
 function areasDoBloco(bloco) {
+  // Áreas na ordem em que aparecem na trilha original; dentro da área,
+  // aulas pela coluna Ordem. (Ordenar tudo por "ordem" misturava as
+  // áreas, porque a ordem recomeça em cada uma.)
   const grupos = [];
-  for (const t of topicos.filter((x) => x.bloco === bloco)
-      .sort((a, b) => a.ordem - b.ordem)) {
+  for (const t of topicos.filter((x) => x.bloco === bloco)) {
     let grupo = grupos.find((g) => g.area === t.area);
     if (!grupo) { grupo = { bloco, area: t.area, itens: [] }; grupos.push(grupo); }
     grupo.itens.push(t);
   }
+  for (const grupo of grupos) grupo.itens.sort((a, b) => a.ordem - b.ordem);
   return grupos;
 }
 
@@ -717,7 +743,6 @@ function renderAreaAberta() {
     </nav>
     <p class="migalhas">Estudos › ${escapar(BLOCOS.find((b) => b.id === grupo.bloco).nome)} › ${escapar(grupo.area)}</p>
     <h2 class="area-titulo">${escapar(grupo.area)}</h2>
-    <h2>${escapar(grupo.area)}</h2>
     <p class="meta">${p.feitos} de ${p.total} aulas concluídas · ${p.pct}%</p>
     <div class="barra barra-area"><i style="width:${p.pct}%"></i></div>
     ${p.feitos === p.total ? `<button class="fase-bonus" id="btn-fase-bonus-area">Área concluída! Treino temático desbloqueado — jogar mini-fase</button>` : ""}
@@ -784,12 +809,13 @@ function voltarParaArea() {
   window.scrollTo({ top: rolagemArea });
 }
 
-// Próxima aula na ordem da trilha (mesmo bloco; se acabou, primeiro do próximo).
+// Próxima aula na ordem ORIGINAL da trilha (a ordem em que os tópicos
+// vêm dos dados: área por área, aula por aula). A coluna "ordem"
+// recomeça em cada área, então ordenar por ela misturava tudo:
+// depois de Pensamento computacional vinha Array, não Variáveis.
 function proximaAula(t) {
-  const ordemBloco = Object.fromEntries(BLOCOS.map((b, i) => [b.id, i]));
-  const ordenados = [...topicos]
-    .sort((a, b) => ordemBloco[a.bloco] - ordemBloco[b.bloco] || a.ordem - b.ordem);
-  return ordenados[ordenados.indexOf(t) + 1] ?? null;
+  const i = topicos.findIndex((x) => x.id === t.id);
+  return i >= 0 ? (topicos[i + 1] ?? null) : null;
 }
 
 function renderTopicoAberto() {
@@ -797,9 +823,12 @@ function renderTopicoAberto() {
   const s = estadoTopico(t.id);
   s.atividade ??= {};
   const exercicios = exerciciosDoTopico(t, mapaExercicios);
-  const questoes = gerarAtividade(t, exercicios, DESAFIOS);
+  const questoes = gerarAtividade(t, exercicios, DESAFIOS, topicos);
   const notas = questoes.map((q) => s.atividade[q.indice]?.nota);
   const avaliacao = avaliarNivel(notas, s.confianca);
+  const respondidas = notas.filter((n) => n != null).length;
+  const progressoAula = s.feito ? 100
+    : questoes.length ? Math.round((respondidas / questoes.length) * 100) : 0;
   const proxima = proximaAula(t);
   // Página da aula: título em cima, conteúdo em coluna organizada —
   // vídeo-aula, livro/material, atividade, confiança/notas.
@@ -813,15 +842,14 @@ function renderTopicoAberto() {
     <div class="aula-cabeca"><div><h2>${escapar(t.titulo)}</h2>
     <p class="subtitulo-tela">Entenda o conceito e pratique aqui dentro do covil.</p>
     <span class="chip">${escapar(t.nivel)}</span><span class="chip">prioridade ${escapar(t.prioridade)}</span></div></div>
-    <div class="aula-progresso"><span>Progresso da aula</span>
-      <div class="barra"><i style="width:${s.feito ? 100 : notas.some((n) => n != null) ? 68 : 34}%"></i></div>
-      <b>${s.feito ? 100 : notas.some((n) => n != null) ? 68 : 34}%</b></div>
+    <div class="aula-progresso"><span>Progresso da aula · ${notas.filter((n) => n != null).length}/${questoes.length} questões respondidas</span>
+      <div class="barra"><i style="width:${progressoAula}%"></i></div>
+      <b>${progressoAula}%</b></div>
     <p class="aula-resumo">${escapar(t.estudar)}</p>${t.porque ? `<details class="porque"><summary>Por que esse recurso</summary><p>${escapar(t.porque)}</p></details>` : ""}
 
     <section class="secao-aula">
       <h3>Recursos</h3>
-      <div class="links-grid">${[cartaoLink("Vídeo-aula", t.video), cartaoLink("Livro / material", t.material),
-        cartaoLink("Documentação", t.doc?.link === t.material?.link ? null : t.doc)].join("") || `<p class="meta">Sem recurso indicado nesta aula.</p>`}</div>
+      <div class="links-grid">${recursosHtml(t)}</div>
     </section>
 
     <section class="secao-aula">
@@ -860,6 +888,14 @@ function renderTopicoAberto() {
   el.querySelector("#btn-proxima-palco")?.addEventListener("click", () => abrirTopico(proxima.id));
   el.querySelector("#btn-proxima-aula")?.addEventListener("click", () => abrirTopico(proxima.id));
   el.querySelector("#btn-concluir-aula").addEventListener("click", () => {
+    if (!s.feito && questoes.length && respondidas < questoes.length) {
+      tocarSom("erro");
+      $("aula-concluida").innerHTML = `<div class="avaliacao-caco"><div>
+        <b>Ainda não.</b><p>Responde as ${questoes.length} questões da atividade primeiro
+        (faltam ${questoes.length - respondidas}) — concluir sem praticar não fixa nada.</p></div></div>`;
+      $("aula-concluida").scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     tocarSom("concluir");
     s.feito = true;
     s.status = "Concluído";
@@ -881,12 +917,22 @@ function renderTopicoAberto() {
     caixa.scrollIntoView({ behavior: "smooth", block: "center" });
   });
   el.querySelector(".feito").addEventListener("change", (e) => {
+    if (e.target.checked && questoes.length && respondidas < questoes.length) {
+      e.target.checked = false; tocarSom("erro");
+      $("aula-concluida").innerHTML = `<p class="meta">Responde a atividade inteira antes de marcar feito (faltam ${questoes.length - respondidas} questões).</p>`;
+      return;
+    }
     s.feito = e.target.checked;
     if (s.feito) tocarSom("concluir");
     s.status = s.feito ? "Concluído" : "Estudando";
     registrarAtividade(); salvar(); renderTopicoAberto(); renderProgresso();
   });
   el.querySelector(".status").addEventListener("change", (e) => {
+    if (e.target.value === "Concluído" && questoes.length && respondidas < questoes.length) {
+      tocarSom("erro"); renderTopicoAberto();
+      $("aula-concluida").innerHTML = `<p class="meta">Pra concluir, responde a atividade inteira primeiro (faltam ${questoes.length - respondidas} questões).</p>`;
+      return;
+    }
     s.status = e.target.value; s.feito = s.status === "Concluído";
     salvar(); renderTopicoAberto(); renderProgresso();
   });
@@ -901,6 +947,23 @@ function renderTopicoAberto() {
 
 function questaoHtml(q, s) {
   const reg = s.atividade[q.indice] ?? {};
+  if (q.formato === "objetiva") {
+    const letras = ["A", "B", "C", "D", "E"];
+    return `<div class="questao questao-objetiva" data-questao="${q.indice}">
+    <p><b>Questão ${q.indice + 1} · ${escapar(q.tipo)}</b></p>
+    <p>${escapar(q.enunciado)}</p>
+    <div class="alternativas" role="radiogroup" aria-label="Alternativas da questão ${q.indice + 1}">
+      ${q.alternativas.map((alt, i) => `<label class="alternativa ${reg.nota != null && alt === q.correta ? "correta" : reg.nota != null && reg.resposta === alt ? "errada" : ""}">
+        <input type="radio" name="alt-${q.indice}" value="${escapar(alt)}" ${reg.resposta === alt ? "checked" : ""}>
+        <b>${letras[i]})</b> ${escapar(alt)}</label>`).join("")}
+    </div>
+    <div class="controles">
+      <button class="primario" data-corrigir>Corrigir</button>
+      ${q.dica ? `<button class="secundario" data-dica>Ver dica</button>` : ""}
+    </div>
+    <div class="feedback">${reg.nota != null ? feedbackHtml(reg) : ""}</div>
+  </div>`;
+  }
   const codigo = q.formato === "codigo";
   const valor = reg.resposta ?? (codigo ? q.desafio.codigoInicial : "");
   return `<div class="questao" data-questao="${q.indice}">
@@ -935,6 +998,24 @@ function ligarQuestao(q, s) {
       `<div class="teste">Dica: ${escapar(q.dica)}</div>`;
   });
   caixa.querySelector("[data-corrigir]").addEventListener("click", async (e) => {
+    if (q.formato === "objetiva") {
+      const escolha = caixa.querySelector("input[type=radio]:checked")?.value;
+      if (!escolha) {
+        caixa.querySelector(".feedback").innerHTML =
+          `<div class="teste erro">Escolhe uma alternativa primeiro.</div>`;
+        return;
+      }
+      const regObj = (s.atividade[q.indice] ??= {});
+      regObj.resposta = escolha;
+      regObj.tentativas = (regObj.tentativas ?? 0) + 1;
+      Object.assign(regObj, corrigirObjetiva(q, escolha), { gabarito: q.gabarito });
+      tocarSom(regObj.nota >= 55 ? "acerto" : "erro");
+      s.exercicios[q.indice] = regObj.nota >= 55;
+      registrarAtividade(); salvar(); renderTopicoAberto(); renderProgresso();
+      document.querySelector(`[data-questao="${q.indice}"]`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     const resposta = caixa.querySelector("textarea").value;
     const reg = (s.atividade[q.indice] ??= {});
     reg.resposta = resposta;
@@ -1005,11 +1086,13 @@ function renderFlashcards() {
   const cards = todosCards();
   $("baralhos").innerHTML = BLOCOS.map((b) => {
     const doBloco = cards.filter((c) => c.bloco === b.id);
+    const liberados = cardsLiberados(doBloco, estado);
     const pendentes = filaDoDia(doBloco, estado);
     const novos = pendentes.filter((c) => !estado.flashcards[c.id]).length;
     const aprendendo = pendentes.filter((c) => estado.flashcards[c.id]?.intervalo === 0).length;
+    const travados = doBloco.length - liberados.length;
     return `<button class="bloco ${b.id === baralhoAtivo ? "ativo" : ""}" data-bloco="${b.id}">
-      <b>${b.nome}</b><small>${pendentes.length} hoje · ${novos} novos · ${aprendendo} aprendendo · ${doBloco.length} cards</small></button>`;
+      <b>${b.nome}</b><small>${pendentes.length} hoje · ${novos} novos (máx. ${LIMITE_NOVOS_DIA}/dia) · ${aprendendo} aprendendo${travados ? ` · ${travados} travados até estudar a aula` : ""}</small></button>`;
   }).join("");
   document.querySelectorAll("#baralhos .bloco").forEach((el) =>
     el.addEventListener("click", () => {
@@ -1021,7 +1104,10 @@ function renderFlashcards() {
   }
   renderMeusCards();
   if (!cardAtual) {
-    $("revisao").innerHTML = vazio("Fila zerada por hoje. O Caco aprova, volta amanhã.");
+    const liberadosBloco = cardsLiberados(cards.filter((c) => c.bloco === baralhoAtivo), estado).length;
+    $("revisao").innerHTML = vazio(liberadosBloco
+      ? "Fila zerada por hoje. O Caco aprova, volta amanhã."
+      : "Nenhum card liberado aqui ainda: estuda uma aula deste bloco que os cards dela destravam (máx. " + LIMITE_NOVOS_DIA + " novos por dia).");
     return;
   }
   const posicao = Math.max(1, fila.indexOf(cardAtual) + 1);
@@ -1449,6 +1535,33 @@ function ligarConfiguracoes() {
     if (valor) valor.textContent = `${e.target.value}%`;
   });
   $("config-doom-brilho")?.addEventListener("change", () => salvar());
+  $("btn-exportar-progresso")?.addEventListener("click", () => {
+    const blob = new Blob([exportarEstado(estado)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `covil-dev-progresso-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const msg = $("backup-mensagem");
+    if (msg) msg.textContent = "Backup baixado. Guarda esse arquivo num lugar seguro.";
+  });
+  $("importar-progresso")?.addEventListener("change", async (e) => {
+    const arquivo = e.target.files?.[0];
+    const msg = $("backup-mensagem");
+    if (!arquivo) return;
+    try {
+      const importado = importarEstado(await arquivo.text());
+      if (!confirm("Importar esse backup substitui o progresso atual deste aparelho. Continuar?")) return;
+      estado = importado;
+      cardAtual = null; fila = [];
+      salvar(); aplicarConfiguracoes(); aplicarAvatar(); renderTudo(); renderPerfil();
+      const msg2 = $("backup-mensagem");
+      if (msg2) msg2.textContent = "Progresso importado. Bem-vindo de volta ao covil.";
+    } catch (erro) {
+      if (msg) msg.textContent = erro.message;
+    } finally { e.target.value = ""; }
+  });
 }
 let perfilAba = "perfil"; // "perfil" | "conquistas" | "configuracoes" | "sair": cada aba só o seu conteúdo
 function renderPerfil() {
@@ -1488,7 +1601,16 @@ function renderPerfil() {
         ? `<p class="meta">Você não está logado em nenhuma conta — seu progresso fica salvo neste aparelho.</p>
            <div class="controles"><button class="secundario" id="btn-ir-config" type="button">Ir para Configurações</button></div>`
         : contaHtml()}
-      ${sair ? "" : `<div class="controles"><button class="link-botao" id="btn-cookies-config" type="button">Cookies e privacidade</button></div>
+      ${sair ? "" : `<section class="config-bloco" aria-label="Backup do progresso">
+        <h3>Backup do progresso</h3>
+        <p class="meta">Baixa um arquivo JSON com todo o seu progresso (aulas, flashcards, prática, perfil). Se limpar o navegador ou trocar de aparelho, importa aqui e volta tudo. O arquivo leva também sua foto e conversa com o Caco: guarda, não posta.</p>
+        <div class="controles">
+          <button class="secundario" id="btn-exportar-progresso" type="button">⬇ Exportar progresso</button>
+          <label class="secundario btn-foto">⬆ Importar progresso<input id="importar-progresso" type="file" accept="application/json,.json" hidden></label>
+        </div>
+        <p class="meta" id="backup-mensagem" role="status"></p>
+      </section>
+      <div class="controles"><button class="link-botao" id="btn-cookies-config" type="button">Cookies e privacidade</button></div>
       <section class="config-bloco creditos" aria-label="Créditos">
         <h3>Créditos</h3>
         <p class="meta"><b>Covil Dev</b> — criado por <b>Luis Renato Silva Fernandes</b>. O Caco é desenho original dele, no traço e na hachura dele.</p>

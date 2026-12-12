@@ -77,7 +77,9 @@ protegido e o que falta para publicar com usuários de verdade.
   logado encerra a sessão.
 - **Opcionais: nenhum.** Sem rastreamento, sem analytics, sem anúncio,
   sem cookie de terceiro nosso. (Os provedores gratuitos de IA são serviços externos com
-  políticas próprias; o app não manda seu progresso pra eles.)
+  políticas próprias; o app manda sua pergunta e um resumo de estatísticas
+  de progresso pra eles responderem no contexto — nunca o banco inteiro,
+  notas, foto ou senha.)
 - A escolha de consentimento fica no `localStorage` do aparelho
   (`covil-dev-cookies-v1`), não é enviada ao servidor.
 
