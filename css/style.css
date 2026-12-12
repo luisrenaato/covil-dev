@@ -407,3 +407,16 @@ input,select,textarea{border-radius:10px}
 .no{border-radius:10px}
 .titulo-secao::before,.titulo-tela::before{border-radius:3px;box-shadow:1px 1px 0 #000}
 @media (max-width:760px){.menu-lateral{border-width:6px}.hero h2{font-size:clamp(1.15rem,6vw,1.6rem)}}
+
+/* ===== Quadrado na medida, tipografia padrao, slots organizados ===== */
+.wm-covil{color:#f2e7e4}.wm-dev{color:var(--claro)}
+.marca,.wm-carga,.hero h2{font-family:var(--pixel);letter-spacing:.04em}
+.menu-item,.hotbar button,.primario,.secundario,.btn-perfil,.btn-som,.abas button,input,select,textarea,.no{border-radius:4px}
+.chip,.barra,.barra i{border-radius:4px}
+.hero{align-items:center}
+.hero-texto{padding:26px 28px;display:flex;flex-direction:column;gap:10px}
+.hero-ola{font-family:var(--terminal);font-size:1.35rem;letter-spacing:.06em;margin:0}
+.hero h2{font-size:clamp(1.5rem,4vw,2.3rem);line-height:1.25;margin:0}
+.hero-lema{margin:0 0 8px}
+.acessorio-previa{width:84px;height:84px;background:transparent}
+.acessorio-previa img{width:84px;height:84px;object-fit:contain}
