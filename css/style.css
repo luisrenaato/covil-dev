@@ -471,7 +471,9 @@ input,select,textarea{border-radius:10px}
 .jogo-overlay:fullscreen .jogo-topo,.jogo-overlay:fullscreen .meta{display:none}
 @media (max-width:760px){#doom-player{width:100%;height:auto;min-height:0}}
 
-/* ===== Doom anti-glitch: nao forcar altura do canvas (js-dos calcula 4:3) ===== */
-#doom-player{aspect-ratio:4/3}
-#doom-player canvas{width:100%!important;height:auto!important;max-height:100%;object-fit:contain}
-#doom-player>*{height:auto;max-height:100%}
+/* ===== Doom HUD nao vaza: palco fechado 4:3, tudo contido ===== */
+#doom-player{position:relative;aspect-ratio:4/3;overflow:hidden;contain:layout paint}
+#doom-player>*{max-width:100%;max-height:100%;overflow:hidden}
+#doom-player canvas{display:block;width:100%!important;height:100%!important;max-width:100%;max-height:100%;object-fit:contain}
+.doom-caixa{overflow:hidden}
+.jogo-overlay:fullscreen #doom-player{overflow:hidden;aspect-ratio:4/3}
