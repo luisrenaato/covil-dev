@@ -1145,3 +1145,4 @@ html[data-tema="branco"] .hotbar button:hover .icone-pixel{
 .alternativa input{margin-top:3px;accent-color:var(--cor-covil,#b81f2d);width:18px;height:18px;flex:none}
 .alternativa.correta{border-color:#3f9e4d;background:rgba(63,158,77,.14)}
 .alternativa.errada{border-color:#c0392b;background:rgba(192,57,43,.14)}
+.card-flash .verso{white-space:pre-wrap;text-align:left}

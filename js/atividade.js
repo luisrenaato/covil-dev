@@ -31,15 +31,25 @@ export function corrigirResposta(exercicio, resposta) {
   const presentes = conceitos.filter((c) => texto.includes(normalizar(c)));
   const faltando = conceitos.filter((c) => !texto.includes(normalizar(c)));
   const cobertura = conceitos.length ? presentes.length / conceitos.length : 0;
-  const palavras = texto.trim().split(/\s+/).filter(Boolean).length;
-  const frases = texto.split(/[.!?;]/).filter((f) => f.trim().length >= 12).length;
+  const tokens = texto.match(/[a-z0-9]+/g) ?? [];
+  const palavras = tokens.length;
+  const unicas = new Set(tokens).size;
+  // Repetir o mesmo termo não desenvolve nada: o que conta é vocabulário
+  // distinto. "SOLID coesao SOLID coesao..." tem 2 palavras úteis, não 40.
+  const palavrasUteis = unicas + Math.min(palavras - unicas, unicas * 0.5);
+  const repeticao = palavras >= 12 && unicas / palavras < 0.45;
+  const frases = texto.split(/[.!?;]/)
+    .filter((f) => new Set(f.match(/[a-z0-9]+/g) ?? []).size >= 5).length;
   // Listar palavra-chave não é explicar: resposta curta ou sem frase
   // completa tem a cobertura cortada, mesmo citando todos os termos.
-  const soLista = palavras < 18 || frases === 0;
-  const desenvolvimento = Math.min(1, (palavras / 45) * 0.7 + Math.min(1, frases / 2) * 0.3);
-  const nota = Math.round(((soLista ? cobertura * 0.35 : cobertura) * 0.75
+  const soLista = palavrasUteis < 18 || frases === 0;
+  const desenvolvimento = Math.min(1, (palavrasUteis / 45) * 0.7 + Math.min(1, frases / 2) * 0.3);
+  let nota = Math.round(((soLista ? cobertura * 0.35 : cobertura) * 0.75
     + desenvolvimento * 0.25) * 100);
-  const veredito = soLista && presentes.length
+  if (repeticao) nota = Math.min(nota, 35);
+  const veredito = repeticao
+    ? "Repetir os termos não explica: escreve com suas palavras, em frases, com um exemplo."
+    : soLista && presentes.length
     ? "Você citou os termos, mas não explicou: escreve em frases, com um exemplo."
     : nota >= 80 ? "Mandou bem, conceito fechado."
     : nota >= 55 ? "Quase lá: a ideia está aí, falta amarrar os conceitos."
@@ -59,11 +69,13 @@ const TEMAS = [
 
 
 /* ---------- questões objetivas verificáveis ----------
-   Geradas dos subtópicos reais da aula: a alternativa certa é um
-   subtópico dela e as erradas são subtópicos de OUTRAS aulas do mesmo
-   bloco (de preferência da mesma área). Correção exata, sem palavra-chave:
-   acertou ou errou, com gabarito comentado. No TCE, entra no formato
-   FCC (5 alternativas, uma correta). */
+   Revisão do mapa da aula (não é questão autoral estilo FCC, e o rótulo
+   diz isso): a certa é um subtópico dela e as erradas são subtópicos de
+   aulas VIZINHAS da mesma área, com tamanho parecido — distrator de
+   matéria distante seria óbvio demais e não revisaria nada. Correção
+   exata, sem palavra-chave: acertou ou errou, com gabarito comentado
+   dizendo de qual aula veio cada errada. No TCE são 5 alternativas,
+   como no formato da prova, sem fingir que o enunciado é da FCC. */
 function subtitulosDe(topico) {
   return String(topico?.estudar ?? "").split(/[;\n]/)
     .flatMap((parte) => parte.split(/,(?![^()]*\))/))
@@ -82,39 +94,75 @@ function embaralharDeterministico(itens, sementeTexto) {
   }
   return lista;
 }
+const hashTexto = (texto) =>
+  [...texto].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+
+// Distratores plausíveis: subtópicos de outras aulas do bloco, pontuados
+// por proximidade na trilha, mesma área e tamanho parecido com a certa.
+// Item que contém a certa (ou é contido por ela) fica de fora pra não
+// criar segunda alternativa defensável.
+function distratores(topico, todosTopicos, certa, proprios, semente) {
+  const iTopico = todosTopicos.findIndex((t) => t.id === topico.id);
+  const certaNorm = normalizar(certa);
+  const candidatos = [];
+  todosTopicos.forEach((t, i) => {
+    if (t.id === topico.id || t.bloco !== topico.bloco) return;
+    for (const item of subtitulosDe(t)) {
+      const norm = normalizar(item);
+      if (proprios.some((p) => normalizar(p) === norm)) continue;
+      if (norm.includes(certaNorm) || certaNorm.includes(norm)) continue;
+      const pontos = (t.area === topico.area ? 100 : 0)
+        - Math.abs(i - iTopico) * 2
+        - Math.abs(item.length - certa.length) / 4
+        + (hashTexto(`${semente}:${item}`) % 17); // desempate estável
+      candidatos.push({ item, origem: t.titulo, area: t.area, pontos });
+    }
+  });
+  const vistos = new Set();
+  return candidatos
+    .sort((a, b) => b.pontos - a.pontos)
+    .filter((c) => !vistos.has(normalizar(c.item)) && vistos.add(normalizar(c.item)));
+}
+
 export function gerarObjetivas(topico, todosTopicos = [], quantidade = 2) {
   const proprios = [...new Set(subtitulosDe(topico))];
   if (proprios.length < 2 || !todosTopicos.length) return [];
-  const outros = todosTopicos.filter((t) => t.id !== topico.id && t.bloco === topico.bloco);
-  const daArea = outros.filter((t) => t.area === topico.area);
-  const pool = [...new Set([...daArea, ...outros].flatMap(subtitulosDe))]
-    .filter((x) => !proprios.some((p) => normalizar(p) === normalizar(x)));
-  if (pool.length < 3) return [];
   const nAlt = topico.bloco === "tce" ? 5 : 4;
+  const tipo = topico.bloco === "tce"
+    ? "Objetiva de revisão · 5 alternativas" : "Objetiva de revisão";
   const questoes = [];
-  const certa1 = proprios[0];
-  const erradas1 = embaralharDeterministico(pool, `${topico.id}-a`).slice(0, nAlt - 1);
+  // A certa varia por aula (não é sempre o 1º subtópico, senão vira macete).
+  const certa1 = proprios[hashTexto(`${topico.id}-certa`) % proprios.length];
+  const erradas1 = distratores(topico, todosTopicos, certa1, proprios, `${topico.id}-a`)
+    .slice(0, nAlt - 1);
+  if (erradas1.length < nAlt - 1) return [];
+  const enunciados = [
+    `Você está revisando “${topico.titulo}” (${topico.area}). Qual item pertence a essa aula e deve entrar no seu resumo?`,
+    `Numa revisão de ${topico.area}, qual subtópico é cobrado dentro de “${topico.titulo}”?`,
+    `Antes de fechar “${topico.titulo}”, qual destes itens você precisa saber explicar?`,
+  ];
   questoes.push({
-    formato: "objetiva",
-    tipo: topico.bloco === "tce" ? "Objetiva estilo FCC" : "Objetiva",
-    enunciado: `Qual dos itens abaixo faz parte de “${topico.titulo}” (${topico.area})?`,
-    alternativas: embaralharDeterministico([certa1, ...erradas1], `${topico.id}-alt-a`),
+    formato: "objetiva", tipo,
+    enunciado: enunciados[hashTexto(topico.id) % enunciados.length],
+    alternativas: embaralharDeterministico(
+      [certa1, ...erradas1.map((e) => e.item)], `${topico.id}-alt-a`),
     correta: certa1,
-    dica: "Volta na lista de subtópicos da aula e elimina o que é de outra matéria.",
-    gabarito: `“${certa1}” é subtópico de ${topico.titulo}. As outras alternativas são de outras aulas do bloco.`,
+    dica: "Elimina o que é de aula vizinha da mesma área: o item daqui é o que combina com o título desta aula.",
+    gabarito: `“${certa1}” é subtópico de ${topico.titulo}. As erradas vieram de aulas vizinhas: `
+      + erradas1.map((e) => `“${e.item}” (${e.origem})`).join("; ") + ".",
   });
   if (quantidade > 1 && proprios.length >= nAlt - 1) {
-    const intruso = embaralharDeterministico(pool, `${topico.id}-b`)[0];
     const daAula = embaralharDeterministico(proprios, `${topico.id}-proprios`)
       .slice(0, nAlt - 1);
-    questoes.push({
-      formato: "objetiva",
-      tipo: topico.bloco === "tce" ? "Objetiva estilo FCC" : "Objetiva",
-      enunciado: `Assinale a alternativa que NÃO faz parte de “${topico.titulo}”:`,
-      alternativas: embaralharDeterministico([...daAula, intruso], `${topico.id}-alt-b`),
-      correta: intruso,
-      dica: "Quatro alternativas estão na lista de subtópicos da aula; uma veio de fora.",
-      gabarito: `“${intruso}” não é subtópico de ${topico.titulo}; as demais são.`,
+    const intruso = distratores(topico, todosTopicos, daAula[0], proprios, `${topico.id}-b`)[0];
+    if (intruso) questoes.push({
+      formato: "objetiva", tipo,
+      enunciado: `Assinale a alternativa que NÃO faz parte de “${topico.titulo}” (${topico.area}):`,
+      alternativas: embaralharDeterministico(
+        [...daAula, intruso.item], `${topico.id}-alt-b`),
+      correta: intruso.item,
+      dica: "Quase todas estão na lista de subtópicos da aula; uma veio de uma aula vizinha da mesma área.",
+      gabarito: `“${intruso.item}” é de “${intruso.origem}”, não de ${topico.titulo}; as demais são subtópicos desta aula.`,
     });
   }
   return questoes.slice(0, quantidade);
@@ -127,6 +175,36 @@ export function corrigirObjetiva(questao, escolha) {
       : `Errada. A correta era: ${questao.correta}.`,
     faltando: [], detalhe: questao.gabarito,
   };
+}
+
+/* ---------- primeira tentativa travada ----------
+   A nota que vale é a da PRIMEIRA correção. Corrigir de novo é revisão:
+   mostra quanto faria agora, mas não apaga o erro nem infla a média —
+   senão bastava ver o gabarito, trocar a alternativa e virar 100.
+   Código é exceção (travarPrimeira=false): iterar até os testes
+   passarem é o próprio exercício, e o teste é verificável. */
+export function registrarTentativa(reg, correcao, resposta, { travarPrimeira = true } = {}) {
+  reg.tentativas = (reg.tentativas ?? 0) + 1;
+  // Registro antigo (antes da trava): a nota salva vira a primeira.
+  const notaPrimeira = reg.notaPrimeira ?? reg.nota;
+  if (travarPrimeira && notaPrimeira != null) {
+    reg.notaPrimeira = notaPrimeira;
+    reg.nota = notaPrimeira;
+    reg.notaRevisao = correcao.nota;
+    reg.vereditoRevisao = correcao.veredito;
+    reg.respostaRevisao = resposta;
+    return { primeira: false, notaQueVale: notaPrimeira };
+  }
+  reg.resposta = resposta;
+  Object.assign(reg, correcao);
+  if (reg.notaPrimeira == null) {
+    reg.notaPrimeira = correcao.nota;
+    reg.respostaPrimeira = resposta;
+  }
+  if (travarPrimeira) {
+    delete reg.notaRevisao; delete reg.vereditoRevisao; delete reg.respostaRevisao;
+  }
+  return { primeira: reg.tentativas === 1, notaQueVale: reg.nota };
 }
 
 // Monta a atividade do tópico a partir dos exercícios existentes. Quando o
@@ -165,18 +243,32 @@ export function gerarAtividade(topico, exercicios, desafios, todosTopicos = []) 
 
 // O Caco avalia o nível no tópico pelo desempenho na atividade e sugere a
 // confiança 0-10, com o porquê em texto. Quem decide é a pessoa.
-export function avaliarNivel(notas, confiancaAtual) {
+// Atividade incompleta NÃO sugere "Concluído" nem confiança cheia:
+// responder 1 questão bem não é dominar a aula.
+export function avaliarNivel(notas, confiancaAtual, totalQuestoes = notas.length) {
   const respondidas = notas.filter((n) => typeof n === "number");
   if (!respondidas.length) return null;
+  const total = Math.max(respondidas.length, totalQuestoes || 0);
+  const completo = total > 0 && respondidas.length >= total;
+  const cobertura = total ? respondidas.length / total : 1;
   const media = Math.round(respondidas.reduce((a, b) => a + b, 0) / respondidas.length);
-  const sugerida = Math.max(0, Math.min(10, Math.round(media / 10)));
-  const statusSugerido = sugerida >= 8 ? "Concluído" : sugerida >= 5 ? "Estudando" : "Revisar";
+  const bruta = Math.max(0, Math.min(10, Math.round(media / 10)));
+  const teto = completo ? 10 : Math.max(3, Math.round(3 + 5 * cobertura));
+  const sugerida = Math.min(bruta, teto);
+  const statusSugerido = completo && sugerida >= 8 ? "Concluído"
+    : sugerida >= 5 || (!completo && media >= 55) ? "Estudando" : "Revisar";
   const detalhe = respondidas.map((n, i) => `questão ${i + 1}: ${n}/100`).join(", ");
-  const porque = `Na atividade você fez média ${media}/100 (${detalhe}). ` +
+  const parcial = completo ? ""
+    : ` Isso é parcial (${respondidas.length}/${total} questões): não conclui a aula nem sustenta confiança cheia — termina a atividade pra avaliação valer inteira.`;
+  const porque = `Na atividade você fez média ${media}/100 (${detalhe}).` + parcial + " " +
     (sugerida > confiancaAtual
       ? `Isso é mais do que sua confiança atual (${confiancaAtual}/10) sugere, dá pra subir pra ${sugerida}/10.`
       : sugerida < confiancaAtual
         ? `Isso está abaixo da sua confiança atual (${confiancaAtual}/10); o honesto é baixar pra ${sugerida}/10 e revisar o que faltou.`
         : `Bate com sua confiança atual (${confiancaAtual}/10), mantém.`);
-  return { media, sugerida, statusSugerido, porque, respondidas: respondidas.length };
+  return {
+    media, sugerida, statusSugerido, porque,
+    respondidas: respondidas.length, total, completo,
+    faltam: total - respondidas.length,
+  };
 }

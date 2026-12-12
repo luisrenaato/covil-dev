@@ -1,14 +1,36 @@
-// Flashcards estilo Anki: 2 cards por tópico JÁ ESTUDADO + cards próprios.
+// Flashcards estilo Anki: 2 cards ATÔMICOS por tópico JÁ ESTUDADO +
+// cards próprios. Cada card cobra UM subtópico só (frente e verso), não a
+// lista inteira da aula — verso com tudo não testa memória de nada.
 // Card de tópico não estudado não entra na fila (nada de 302 no primeiro
-// acesso) e card novo tem limite diário. Repetição espaçada simples:
-// errou volta hoje; difícil 1d, bom 3d→7d→15d, fácil 7d→30d.
+// acesso) e card novo tem limite diário. Repetição espaçada com
+// facilidade por card (estilo SM-2 simplificado): errou volta hoje e
+// conta lapso; difícil encurta e baixa a facilidade; bom multiplica o
+// intervalo pela facilidade; fácil multiplica mais e sobe a facilidade.
+// Datas no fuso LOCAL: à noite no Brasil o "dia" não vira antes da
+// meia-noite (toISOString é UTC e virava às 21h).
 export const LIMITE_NOVOS_DIA = 10;
 
-const hojeISO = () => new Date().toISOString().slice(0, 10);
+function dataLocalISO(data = new Date()) {
+  const p = (n) => String(n).padStart(2, "0");
+  return `${data.getFullYear()}-${p(data.getMonth() + 1)}-${p(data.getDate())}`;
+}
+const hojeISO = () => dataLocalISO();
 
 function subtopicos(t) {
-  return String(t.estudar ?? "").split(/[;\n]/).map((s) => s.trim())
-    .filter((s) => s.length >= 3);
+  return String(t.estudar ?? "").split(/[;\n]/)
+    .flatMap((parte) => parte.split(/,(?![^()]*\))/))
+    .map((s) => s.trim().replace(/\.$/, ""))
+    .filter((s) => s.length >= 3 && s.length <= 110);
+}
+
+// Verso atômico: só o subtópico cobrado + como conferir a própria
+// resposta. Sem fingir definição que os dados não têm: quem se avalia
+// é a pessoa, contra critérios claros.
+function versoAtomico(t, subtitulo) {
+  return `“${subtitulo}” — subtópico de ${t.titulo} (${t.area}).\n\n`
+    + "Confira sua resposta: 1) definiu com suas palavras, sem só repetir o nome? "
+    + "2) deu um exemplo concreto? 3) citou um erro comum ou o contraste com o conceito vizinho?\n"
+    + "Se faltou algum dos três, marca Difícil ou Errei — é isso que faz o card voltar na hora certa.";
 }
 
 // Um tópico conta como estudado se foi concluído, está em estudo/revisão,
@@ -24,20 +46,20 @@ export function topicoEstudado(estado, topicoId) {
 export function gerarCards(topicos) {
   const cards = [];
   for (const t of topicos) {
-    const subs = subtopicos(t);
+    const subs = [...new Set(subtopicos(t))];
+    const primeiro = subs[0] ?? t.titulo;
+    const segundo = subs[1] ?? null;
     cards.push({
       id: `card-${t.id}-a`, bloco: t.bloco, topicoId: t.id,
-      frente: subs[0]
-        ? `Em “${t.titulo}”, o que significa: ${subs[0]}?`
-        : `O que é e para que serve: ${t.titulo}?`,
-      verso: t.estudar,
+      frente: `Em “${t.titulo}”, explique: ${primeiro}. Definição com suas palavras + um exemplo.`,
+      verso: versoAtomico(t, primeiro),
     });
     cards.push({
       id: `card-${t.id}-b`, bloco: t.bloco, topicoId: t.id,
-      frente: subs[1]
-        ? `Sem olhar: explique “${subs[1]}” dentro de ${t.titulo}, com um exemplo.`
-        : `Explique sem olhar, com um exemplo: ${t.titulo} (${t.area})`,
-      verso: `${t.estudar}\n\nPor que esse recurso: ${t.porque}`,
+      frente: segundo
+        ? `Sem olhar: o que é “${segundo}” dentro de ${t.titulo}? E qual erro comum envolve isso?`
+        : `Sem olhar: qual erro comum acontece em “${primeiro}” (${t.titulo}) e como evitar?`,
+      verso: versoAtomico(t, segundo ?? primeiro),
     });
   }
   return cards;
@@ -54,9 +76,15 @@ export function cardsLiberados(cards, estado) {
 export function filaDoDia(cards, estado, limiteNovos = LIMITE_NOVOS_DIA) {
   const hoje = hojeISO();
   const liberados = cardsLiberados(cards, estado);
+  // Revisões vencidas primeiro as mais atrasadas (e, no empate, as que
+  // mais deram lapso): é onde a memória está vazando.
   const revisoes = liberados.filter((c) => {
     const s = estado.flashcards[c.id];
     return s && (!s.proximaRevisao || s.proximaRevisao <= hoje);
+  }).sort((a, b) => {
+    const sa = estado.flashcards[a.id], sb = estado.flashcards[b.id];
+    return String(sa.proximaRevisao ?? "").localeCompare(String(sb.proximaRevisao ?? ""))
+      || (sb.lapsos ?? 0) - (sa.lapsos ?? 0);
   });
   // Novos de hoje: só até completar o limite, descontando os já
   // introduzidos hoje (avaliar() grava introduzidoEm).
@@ -70,19 +98,32 @@ export function filaDoDia(cards, estado, limiteNovos = LIMITE_NOVOS_DIA) {
 export function avaliar(estado, cardId, nota) {
   // nota: "errei" | "dificil" | "bom" | "facil"
   const atual = estado.flashcards[cardId] || { intervalo: 0, revisoes: 0 };
-  let dias;
-  if (nota === "errei") dias = 0;
-  else if (nota === "dificil") dias = 1;
-  else if (nota === "bom") dias = atual.intervalo >= 7 ? 15 : atual.intervalo >= 3 ? 7 : 3;
-  else dias = atual.intervalo >= 7 ? 30 : 7;
+  const facilidadeAtual = atual.facilidade ?? 2.5;
+  const anterior = atual.intervalo ?? 0;
+  let dias, facilidade = facilidadeAtual, lapsos = atual.lapsos ?? 0;
+  if (nota === "errei") {
+    dias = 0; lapsos += 1;
+    facilidade = Math.max(1.3, facilidadeAtual - 0.2);
+  } else if (nota === "dificil") {
+    dias = Math.max(1, Math.round(anterior * 1.2) || 1);
+    facilidade = Math.max(1.3, facilidadeAtual - 0.15);
+  } else if (nota === "bom") {
+    dias = anterior < 1 ? 3 : Math.round(anterior * facilidadeAtual);
+  } else {
+    dias = anterior < 1 ? 7 : Math.round(anterior * facilidadeAtual * 1.3);
+    facilidade = Math.min(2.8, facilidadeAtual + 0.15);
+  }
+  dias = Math.min(dias, 180);
   const proxima = new Date();
   proxima.setDate(proxima.getDate() + dias);
   estado.flashcards[cardId] = {
     intervalo: dias,
-    proximaRevisao: proxima.toISOString().slice(0, 10),
+    proximaRevisao: dataLocalISO(proxima),
     revisoes: atual.revisoes + 1,
     introduzidoEm: atual.introduzidoEm ?? hojeISO(),
     ultimaRevisao: hojeISO(),
+    facilidade: Math.round(facilidade * 100) / 100,
+    lapsos,
   };
   return dias;
 }

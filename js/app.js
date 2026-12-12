@@ -1,13 +1,13 @@
 // Covil Dev — app principal: tópicos, flashcards e prática.
 // Sem framework, sem build: abre com qualquer servidor estático.
 import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212ai";
-import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange, definirSessaoAtiva, exportarEstado, importarEstado } from "./estado.js?v=20261212bi";
+import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange, definirSessaoAtiva, exportarEstado, importarEstado } from "./estado.js?v=20261212bj";
 import { consentimentoCookies, definirConsentimentoCookies, verificarConta, cadastrar, entrar, sair } from "./conta.js?v=20261212ai";
 import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212ai";
-import { gerarCards, filaDoDia, avaliar, cardsLiberados, LIMITE_NOVOS_DIA } from "./flashcards.js?v=20261212bi";
+import { gerarCards, filaDoDia, avaliar, cardsLiberados, LIMITE_NOVOS_DIA } from "./flashcards.js?v=20261212bj";
 import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212ai";
 import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212ai";
-import { gerarAtividade, corrigirResposta, corrigirObjetiva, avaliarNivel } from "./atividade.js?v=20261212bi";
+import { gerarAtividade, corrigirResposta, corrigirObjetiva, avaliarNivel, registrarTentativa } from "./atividade.js?v=20261212bj";
 import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212ai";
 import { limitarBolinha, grudarBorda, posicaoPainel } from "./caco-posicao.js?v=20261212ai";
 import { tocarSom, alternarSom, somAtivo } from "./sons.js?v=20261212ai";
@@ -825,7 +825,7 @@ function renderTopicoAberto() {
   const exercicios = exerciciosDoTopico(t, mapaExercicios);
   const questoes = gerarAtividade(t, exercicios, DESAFIOS, topicos);
   const notas = questoes.map((q) => s.atividade[q.indice]?.nota);
-  const avaliacao = avaliarNivel(notas, s.confianca);
+  const avaliacao = avaliarNivel(notas, s.confianca, questoes.length);
   const respondidas = notas.filter((n) => n != null).length;
   const progressoAula = s.feito ? 100
     : questoes.length ? Math.round((respondidas / questoes.length) * 100) : 0;
@@ -954,18 +954,19 @@ function questaoHtml(q, s) {
     <p>${escapar(q.enunciado)}</p>
     <div class="alternativas" role="radiogroup" aria-label="Alternativas da questão ${q.indice + 1}">
       ${q.alternativas.map((alt, i) => `<label class="alternativa ${reg.nota != null && alt === q.correta ? "correta" : reg.nota != null && reg.resposta === alt ? "errada" : ""}">
-        <input type="radio" name="alt-${q.indice}" value="${escapar(alt)}" ${reg.resposta === alt ? "checked" : ""}>
+        <input type="radio" name="alt-${q.indice}" value="${escapar(alt)}" ${(reg.respostaRevisao ?? reg.resposta) === alt ? "checked" : ""}>
         <b>${letras[i]})</b> ${escapar(alt)}</label>`).join("")}
     </div>
     <div class="controles">
-      <button class="primario" data-corrigir>Corrigir</button>
+      <button class="primario" data-corrigir>${reg.nota != null ? "Corrigir revisão (não muda a nota)" : "Corrigir"}</button>
       ${q.dica ? `<button class="secundario" data-dica>Ver dica</button>` : ""}
     </div>
     <div class="feedback">${reg.nota != null ? feedbackHtml(reg) : ""}</div>
   </div>`;
   }
   const codigo = q.formato === "codigo";
-  const valor = reg.resposta ?? (codigo ? q.desafio.codigoInicial : "");
+  const valor = (codigo ? reg.resposta : (reg.respostaRevisao ?? reg.resposta))
+    ?? (codigo ? q.desafio.codigoInicial : "");
   return `<div class="questao" data-questao="${q.indice}">
     <p><b>Questão ${q.indice + 1} · ${escapar(q.tipo)}</b></p>
     <p>${escapar(q.enunciado)}</p>
@@ -974,7 +975,7 @@ function questaoHtml(q, s) {
     <textarea class="${codigo ? "codigo" : "resposta"}" spellcheck="false"
       placeholder="${codigo ? "Seu código aqui…" : "Sua resposta, com suas palavras…"}">${escapar(valor)}</textarea>
     <div class="controles">
-      <button class="primario" data-corrigir>Corrigir</button>
+      <button class="primario" data-corrigir>${reg.nota != null && !codigo ? "Corrigir revisão (não muda a nota)" : "Corrigir"}</button>
       ${q.dica ? `<button class="secundario" data-dica>Ver dica</button>` : ""}
     </div>
     <div class="feedback">${reg.nota != null ? feedbackHtml(reg) : ""}</div>
@@ -983,7 +984,8 @@ function questaoHtml(q, s) {
 
 function feedbackHtml(reg) {
   return `<div class="teste ${reg.nota >= 55 ? "ok" : "erro"}">
-    <b>${reg.nota}/100.</b> ${escapar(reg.veredito ?? "")}
+    <b>${reg.nota}/100</b> <span class="meta">${reg.notaPrimeira != null && reg.nota !== reg.notaPrimeira && reg.notaRevisao == null ? `(1ª tentativa: ${reg.notaPrimeira}/100 — código pode iterar até o teste passar)` : "(nota da 1ª tentativa, travada)"}</span>. ${escapar(reg.veredito ?? "")}
+    ${reg.notaRevisao != null ? `<br>Revisão: <b>${reg.notaRevisao}/100</b> — ${escapar(reg.vereditoRevisao ?? "")} A nota que vale continua a da 1ª tentativa.` : ""}
     ${reg.faltando?.length ? `<br>Faltou citar: ${reg.faltando.map(escapar).join(", ")}.` : ""}
     ${reg.detalhe ? `<br>${escapar(reg.detalhe)}` : ""}
     <details><summary>Comparar com o gabarito</summary><p class="gabarito">${escapar(reg.gabarito ?? "")}</p></details>
@@ -1006,9 +1008,7 @@ function ligarQuestao(q, s) {
         return;
       }
       const regObj = (s.atividade[q.indice] ??= {});
-      regObj.resposta = escolha;
-      regObj.tentativas = (regObj.tentativas ?? 0) + 1;
-      Object.assign(regObj, corrigirObjetiva(q, escolha), { gabarito: q.gabarito });
+      registrarTentativa(regObj, { ...corrigirObjetiva(q, escolha), gabarito: q.gabarito }, escolha);
       tocarSom(regObj.nota >= 55 ? "acerto" : "erro");
       s.exercicios[q.indice] = regObj.nota >= 55;
       registrarAtividade(); salvar(); renderTopicoAberto(); renderProgresso();
@@ -1018,8 +1018,6 @@ function ligarQuestao(q, s) {
     }
     const resposta = caixa.querySelector("textarea").value;
     const reg = (s.atividade[q.indice] ??= {});
-    reg.resposta = resposta;
-    reg.tentativas = (reg.tentativas ?? 0) + 1;
     if (q.formato === "codigo" && q.desafio.linguagem !== "Java") {
       e.target.disabled = true;
       caixa.querySelector(".feedback").innerHTML = "<p>Rodando testes…</p>";
@@ -1028,15 +1026,18 @@ function ligarQuestao(q, s) {
         : rodarTestes(q.desafio, resposta);
       e.target.disabled = false;
       const passaram = resultados.filter((r) => r.ok).length;
-      reg.nota = resultados.length ? Math.round((passaram / resultados.length) * 100) : 0;
-      reg.veredito = reg.nota === 100 ? "Todos os testes passaram. Código fechado."
-        : `${passaram} de ${resultados.length} testes passaram. Olha o primeiro que falhou e ajusta.`;
-      reg.detalhe = resultados.map((r, i) => `Teste ${i + 1}: ${r.ok ? "passou" : "falhou"} — ${r.detalhe}`).join(" · ");
-      reg.faltando = [];
-      reg.gabarito = q.desafio.gabarito;
+      const notaCodigo = resultados.length ? Math.round((passaram / resultados.length) * 100) : 0;
+      // Código não trava: iterar até o teste passar é o exercício.
+      registrarTentativa(reg, {
+        nota: notaCodigo,
+        veredito: notaCodigo === 100 ? "Todos os testes passaram. Código fechado."
+          : `${passaram} de ${resultados.length} testes passaram. Olha o primeiro que falhou e ajusta.`,
+        detalhe: resultados.map((r, i) => `Teste ${i + 1}: ${r.ok ? "passou" : "falhou"} — ${r.detalhe}`).join(" · "),
+        faltando: [], gabarito: q.desafio.gabarito,
+      }, resposta, { travarPrimeira: false });
     } else {
       const correcao = corrigirResposta(q.exercicio, resposta);
-      Object.assign(reg, correcao, { gabarito: q.gabarito, detalhe: "" });
+      registrarTentativa(reg, { ...correcao, gabarito: q.gabarito, detalhe: "" }, resposta);
     }
     tocarSom(reg.nota >= 55 ? "acerto" : "erro");
     s.exercicios[q.indice] = reg.nota >= 55;
@@ -1064,8 +1065,9 @@ function ligarAvaliacao(av, s) {
   $("btn-aceitar-avaliacao")?.addEventListener("click", () => {
     tocarSom("acerto");
     s.confianca = av.sugerida;
-    s.status = av.statusSugerido;
-    s.feito = s.status === "Concluído";
+    // Atividade incompleta nunca conclui a aula, nem aceitando a sugestão.
+    s.status = !av.completo && av.statusSugerido === "Concluído" ? "Estudando" : av.statusSugerido;
+    s.feito = av.completo && s.status === "Concluído";
     s.avaliacaoCaco = { media: av.media, sugerida: av.sugerida, aceita: true, quando: new Date().toISOString() };
     registrarAtividade(); salvar(); renderTopicoAberto(); renderProgresso();
   });
