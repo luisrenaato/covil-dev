@@ -251,19 +251,44 @@ function pedirTelaCheia(el) {
   if (!pedir) return Promise.reject(new Error("sem fullscreen"));
   try { return Promise.resolve(pedir.call(el)); } catch (e) { return Promise.reject(e); }
 }
+const doomMobile = () =>
+  window.matchMedia?.("(pointer: coarse)").matches || window.innerWidth <= 760;
+function travarPaisagemDoom() {
+  if (!doomMobile()) return;
+  try {
+    const trava = window.screen?.orientation?.lock?.("landscape");
+    trava?.catch?.(() => {});
+  } catch {}
+}
 function abrirDoom() {
   aplicarConfiguracoes();
   const overlay = $("doom-overlay");
   overlay.hidden = false;
+  overlay.classList.remove("doom-pronto");
+  document.body.classList.add("doom-aberto");
+  if (doomMobile()) {
+    // No celular e so Doom desde o primeiro instante: a camada cobre a
+    // viewport inteira mesmo onde o fullscreen nativo nao existe (iPhone).
+    overlay.classList.add("doom-mobile", "tela-cheia-falsa");
+  }
   // Tela cheia DIRETO no clique; se o overlay recusar, tenta a pagina toda
   // (o overlay fixo cobre a tela do mesmo jeito).
-  pedirTelaCheia(overlay).catch(() =>
-    pedirTelaCheia(document.documentElement).catch(() => telaCheiaFalsa(overlay)));
+  pedirTelaCheia(overlay)
+    .then(travarPaisagemDoom)
+    .catch(() => pedirTelaCheia(document.documentElement)
+      .then(travarPaisagemDoom)
+      .catch(() => telaCheiaFalsa(overlay)));
   iniciarDoom();
 }
 async function iniciarDoom() {
   const status = $("doom-status");
-  if (doomProps) { status.textContent = "Doom rodando. Bom jogo, Slayer. F1 abre o menu do Doom; Esc só sai da tela cheia."; return; }
+  if (doomProps) {
+    $("doom-overlay").classList.add("doom-pronto");
+    status.textContent = doomMobile()
+      ? "Doom rodando. Joystick esquerdo move, dedo direito gira, ATIRAR atira."
+      : "Doom rodando. Bom jogo, Slayer. F1 abre o menu do Doom; Esc só sai da tela cheia.";
+    return;
+  }
   if (doomIniciando) return doomIniciando; // clique duplo nao cria dois players/canvas
   doomIniciando = (async () => {
   status.textContent = "Carregando o Doom… (primeira vez baixa o emulador, uns segundos)";
@@ -285,7 +310,12 @@ async function iniciarDoom() {
       mouseCapture: false,
       onEvent: (evento) => {
         if (evento === "ci-ready") {
-          status.textContent = "Doom rodando. Bom jogo, Slayer. F1 abre o menu do Doom; Esc só sai da tela cheia; Sair fecha o jogo.";
+          $("doom-overlay").classList.add("doom-pronto");
+          for (const [nome, fontes] of doomTeclasAtivas)
+            if (fontes.size) despacharTeclaDoom(nome, "keydown");
+          status.textContent = doomMobile()
+            ? "Doom rodando. Joystick esquerdo move, dedo direito gira, ATIRAR atira."
+            : "Doom rodando. Bom jogo, Slayer. F1 abre o menu do Doom; Esc só sai da tela cheia; Sair fecha o jogo.";
           $("doom-player").querySelector("canvas")?.focus?.();
         }
       },
@@ -298,8 +328,12 @@ async function iniciarDoom() {
   return doomIniciando;
 }
 async function fecharDoom() {
+  soltarTeclasDoomTouch();
   sairTelaCheia();
+  try { window.screen?.orientation?.unlock?.(); } catch {}
   if (document.pointerLockElement) document.exitPointerLock?.();
+  document.body.classList.remove("doom-aberto");
+  $("doom-overlay").classList.remove("doom-mobile", "doom-pronto");
   $("doom-overlay").hidden = true;
   if (doomIniciando) { try { await doomIniciando; } catch {} }
   if (doomProps) {
@@ -316,13 +350,20 @@ async function fecharDoom() {
 function recuperarDoomAposTelaCheia() {
   const overlay = $("doom-overlay");
   if (!overlay || overlay.hidden) return;
-  overlay.classList.remove("tela-cheia-falsa");
+  if (doomMobile()) {
+    // Sair do fullscreen nativo no celular NAO encolhe o jogo: continua
+    // so Doom cobrindo a tela, com joystick/giro/tiro por cima.
+    overlay.classList.add("doom-mobile", "tela-cheia-falsa");
+  } else {
+    overlay.classList.remove("tela-cheia-falsa");
+  }
   const recuperar = () => {
     window.dispatchEvent(new Event("resize"));
     const canvas = $("doom-player").querySelector("canvas");
     if (canvas) { canvas.tabIndex = -1; canvas.focus?.({ preventScroll: true }); }
-    if (doomProps) $("doom-status").textContent =
-      "Saiu da tela cheia e o Doom continua rodando aqui. Clica no jogo pra jogar, Tela cheia pra voltar, Sair pra fechar. F1 abre o menu do Doom.";
+    if (doomProps) $("doom-status").textContent = doomMobile()
+      ? "Doom rodando. Joystick esquerdo move, dedo direito gira, ATIRAR atira."
+      : "Saiu da tela cheia e o Doom continua rodando aqui. Clica no jogo pra jogar, Tela cheia pra voltar, Sair pra fechar. F1 abre o menu do Doom.";
   };
   requestAnimationFrame(() => requestAnimationFrame(recuperar));
   setTimeout(recuperar, 350);
@@ -342,6 +383,182 @@ function enviarEscAoDoom(tipo) {
   doomEscSintetico = true;
   try { alvo.dispatchEvent(ev); } finally { doomEscSintetico = false; }
 }
+/* Controles do Doom no celular: joystick esquerdo anda/desliza, dedo
+   direito arrastando gira a tela e ATIRAR/USAR sao botoes de verdade.
+   Tudo vira tecla pressionada/solta entregue ao canvas do emulador. */
+const TECLAS_DOOM_TOUCH = {
+  frente: { key: "ArrowUp", code: "ArrowUp", keyCode: 38 },
+  tras: { key: "ArrowDown", code: "ArrowDown", keyCode: 40 },
+  deslizaEsquerda: { key: ",", code: "Comma", keyCode: 188 },
+  deslizaDireita: { key: ".", code: "Period", keyCode: 190 },
+  viraEsquerda: { key: "ArrowLeft", code: "ArrowLeft", keyCode: 37 },
+  viraDireita: { key: "ArrowRight", code: "ArrowRight", keyCode: 39 },
+  atirar: { key: "Control", code: "ControlLeft", keyCode: 17 },
+  usar: { key: " ", code: "Space", keyCode: 32 },
+};
+const doomTeclasAtivas = new Map(); // tecla -> fontes que a seguram
+const doomPulsosGiro = new Map();
+function despacharTeclaDoom(nome, tipo) {
+  const def = TECLAS_DOOM_TOUCH[nome];
+  const alvo = $("doom-player")?.querySelector("canvas") || $("doom-player");
+  if (!def || !alvo) return;
+  const ev = new KeyboardEvent(tipo, {
+    key: def.key, code: def.code, bubbles: true, cancelable: true,
+    ctrlKey: nome === "atirar" && tipo === "keydown",
+  });
+  Object.defineProperty(ev, "keyCode", { get: () => def.keyCode });
+  Object.defineProperty(ev, "which", { get: () => def.keyCode });
+  alvo.dispatchEvent(ev);
+}
+function definirTeclaDoom(nome, pressionada, fonte) {
+  let fontes = doomTeclasAtivas.get(nome);
+  if (!fontes) { fontes = new Set(); doomTeclasAtivas.set(nome, fontes); }
+  const estava = fontes.size > 0;
+  if (pressionada) fontes.add(fonte); else fontes.delete(fonte);
+  if (!estava && fontes.size) despacharTeclaDoom(nome, "keydown");
+  if (estava && !fontes.size) despacharTeclaDoom(nome, "keyup");
+}
+function pulsarGiroDoom(nome) {
+  const oposta = nome === "viraDireita" ? "viraEsquerda" : "viraDireita";
+  clearTimeout(doomPulsosGiro.get(oposta));
+  definirTeclaDoom(oposta, false, "olhar");
+  definirTeclaDoom(nome, true, "olhar");
+  clearTimeout(doomPulsosGiro.get(nome));
+  doomPulsosGiro.set(nome, setTimeout(() =>
+    definirTeclaDoom(nome, false, "olhar"), 70));
+}
+let doomJoyPonteiro = null;
+const doomJoyTeclas = new Set();
+function atualizarJoystickDoom(e) {
+  const joy = $("doom-joystick");
+  const bolinha = $("doom-joy-bolinha");
+  if (!joy || !bolinha) return;
+  const r = joy.getBoundingClientRect();
+  let dx = e.clientX - (r.left + r.width / 2);
+  let dy = e.clientY - (r.top + r.height / 2);
+  const maximo = Math.min(r.width, r.height) * 0.34;
+  const distancia = Math.hypot(dx, dy);
+  if (distancia > maximo) { dx = dx / distancia * maximo; dy = dy / distancia * maximo; }
+  bolinha.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+  const nx = dx / maximo, ny = dy / maximo, limiar = 0.32;
+  const desejadas = new Set();
+  if (ny < -limiar) desejadas.add("frente");
+  if (ny > limiar) desejadas.add("tras");
+  if (nx < -limiar) desejadas.add("deslizaEsquerda");
+  if (nx > limiar) desejadas.add("deslizaDireita");
+  for (const nome of doomJoyTeclas)
+    if (!desejadas.has(nome)) definirTeclaDoom(nome, false, "joystick");
+  for (const nome of desejadas)
+    if (!doomJoyTeclas.has(nome)) definirTeclaDoom(nome, true, "joystick");
+  doomJoyTeclas.clear();
+  desejadas.forEach((nome) => doomJoyTeclas.add(nome));
+}
+function soltarJoystickDoom() {
+  doomJoyPonteiro = null;
+  for (const nome of doomJoyTeclas) definirTeclaDoom(nome, false, "joystick");
+  doomJoyTeclas.clear();
+  const bolinha = $("doom-joy-bolinha");
+  if (bolinha) bolinha.style.transform = "translate(-50%, -50%)";
+}
+let doomOlharPonteiro = null;
+let doomOlharX = 0;
+let doomOlharAcumulado = 0;
+function soltarTeclasDoomTouch() {
+  for (const timer of doomPulsosGiro.values()) clearTimeout(timer);
+  doomPulsosGiro.clear();
+  soltarJoystickDoom();
+  doomOlharPonteiro = null;
+  doomOlharAcumulado = 0;
+  for (const [nome, fontes] of doomTeclasAtivas)
+    if (fontes.size) { fontes.clear(); despacharTeclaDoom(nome, "keyup"); }
+  document.querySelectorAll(".doom-touch-btn.pressionado")
+    .forEach((b) => b.classList.remove("pressionado"));
+}
+function ligarControlesDoomTouch() {
+  const joy = $("doom-joystick");
+  const olhar = $("doom-olhar");
+  if (!joy || !olhar || joy.dataset.ligado) return;
+  joy.dataset.ligado = "1";
+  joy.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); e.stopPropagation();
+    doomJoyPonteiro = e.pointerId;
+    joy.setPointerCapture?.(e.pointerId);
+    atualizarJoystickDoom(e);
+  });
+  joy.addEventListener("pointermove", (e) => {
+    if (e.pointerId !== doomJoyPonteiro) return;
+    e.preventDefault(); atualizarJoystickDoom(e);
+  });
+  for (const ev of ["pointerup", "pointercancel"])
+    joy.addEventListener(ev, (e) => {
+      if (e.pointerId === doomJoyPonteiro) soltarJoystickDoom();
+    });
+
+  olhar.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); e.stopPropagation();
+    doomOlharPonteiro = e.pointerId;
+    doomOlharX = e.clientX;
+    doomOlharAcumulado = 0;
+    olhar.setPointerCapture?.(e.pointerId);
+  });
+  olhar.addEventListener("pointermove", (e) => {
+    if (e.pointerId !== doomOlharPonteiro) return;
+    e.preventDefault();
+    doomOlharAcumulado += e.clientX - doomOlharX;
+    doomOlharX = e.clientX;
+    while (Math.abs(doomOlharAcumulado) >= 14) {
+      const direcao = Math.sign(doomOlharAcumulado);
+      pulsarGiroDoom(direcao > 0 ? "viraDireita" : "viraEsquerda");
+      doomOlharAcumulado -= direcao * 14;
+    }
+  });
+  for (const ev of ["pointerup", "pointercancel"])
+    olhar.addEventListener(ev, (e) => {
+      if (e.pointerId !== doomOlharPonteiro) return;
+      doomOlharPonteiro = null;
+      doomOlharAcumulado = 0;
+    });
+
+  const ligarBotao = (id, nome) => {
+    const btn = $(id);
+    if (!btn) return;
+    btn.addEventListener("pointerdown", (e) => {
+      e.preventDefault(); e.stopPropagation();
+      btn.setPointerCapture?.(e.pointerId);
+      btn.classList.add("pressionado");
+      definirTeclaDoom(nome, true, id);
+    });
+    const soltar = (e) => {
+      e.preventDefault();
+      btn.classList.remove("pressionado");
+      definirTeclaDoom(nome, false, id);
+    };
+    for (const ev of ["pointerup", "pointercancel", "lostpointercapture"])
+      btn.addEventListener(ev, soltar);
+  };
+  ligarBotao("doom-atirar", "atirar");
+  ligarBotao("doom-usar", "usar");
+
+  const menu = $("doom-menu-mobile");
+  menu?.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); e.stopPropagation();
+    menu.classList.add("pressionado");
+    enviarEscAoDoom("keydown");
+  });
+  for (const ev of ["pointerup", "pointercancel"])
+    menu?.addEventListener(ev, () => {
+      menu.classList.remove("pressionado");
+      enviarEscAoDoom("keyup");
+    });
+  $("doom-sair-mobile")?.addEventListener("click", (e) => {
+    e.preventDefault(); e.stopPropagation();
+    fecharDoom();
+  });
+  $("doom-touch")?.addEventListener("contextmenu", (e) => e.preventDefault());
+}
+ligarControlesDoomTouch();
+window.addEventListener("blur", soltarTeclasDoomTouch);
+
 function teclasDoom(e) {
   if (doomEscSintetico || $("doom-overlay").hidden) return;
   if (e.key === "Escape" || e.code === "Escape") {
@@ -452,12 +669,12 @@ let rolagemLobby = 0;
 let rolagemArea = 0;
 
 // Cada aba mostra SÓ ela: mostrar uma seção esconde todas as outras.
-const SECOES = ["perfil", "secao-topicos", "secao-area", "secao-topico", "secao-flashcards", "secao-pratica", "secao-pesquisa"];
+const SECOES = ["perfil", "secao-topicos", "secao-area", "secao-topico", "secao-flashcards", "secao-pratica"];
 function mostrarSecao(id) {
   for (const secao of SECOES) $(secao).hidden = secao !== id;
   if (id !== "perfil") $("btn-perfil")?.setAttribute("aria-expanded", "false");
   const tela = { "secao-area": "estudos", "secao-topico": "estudos",
-    "secao-flashcards": "flashcards", "secao-pratica": "pratica", "secao-pesquisa": "pesquisa" }[id];
+    "secao-flashcards": "flashcards", "secao-pratica": "pratica" }[id];
   if (tela) document.body.dataset.tela = tela;
 }
 
@@ -1713,36 +1930,13 @@ atualizarBotaoSom();
 document.addEventListener("click", (e) => {
   const alvo = e.target.closest?.("button, a, summary");
   if (!alvo || alvo.disabled || alvo.id === "btn-som" || alvo.id === "btn-caco") return;
-  if (alvo.matches("#btn-concluir-aula, [data-corrigir], #btn-testar, [data-nota], [data-auto], #btn-aceitar-avaliacao, #caco-fechar")) return;
+  if (alvo.matches("#btn-concluir-aula, [data-corrigir], #btn-testar, [data-nota], [data-auto], #btn-aceitar-avaliacao, #caco-fechar, .doom-touch-btn")) return;
   const escolha = alvo.closest(".menu-item, .bloco, .cartao-area, .linha-topico, .desafio, .cartao-link, .hotbar, .abas, .caco-abas, .personagem-opcao, .avatar-cor, .trilha");
   tocarSom(escolha ? "selecionar" : "clique");
 }, true);
 document.addEventListener("change", (e) => {
   if (e.target.matches?.("select, input[type=radio]")) tocarSom("selecionar");
 });
-
-/* ---------- pesquisa de aulas ---------- */
-const semAcento = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-function renderPesquisa(termoBruto) {
-  const caixa = $("pesquisa-resultados");
-  if (!caixa) return;
-  const termo = semAcento(termoBruto).trim();
-  if (!termo) {
-    caixa.innerHTML = `<p class="meta">Digite o nome da aula, da área ou do bloco. Ex.: “recursão”, “TCE”, “estatística”.</p>`;
-    return;
-  }
-  const achados = topicos.filter((t) =>
-    semAcento(`${t.titulo} ${t.area} ${BLOCOS.find((b) => b.id === t.bloco)?.nome ?? ""}`).includes(termo)).slice(0, 30);
-  caixa.innerHTML = achados.length
-    ? achados.map((t) => `<button type="button" class="linha-topico pesquisa-item" data-pesquisa-id="${t.id}">
-        <span class="linha-texto"><b>${escapar(t.titulo)}</b>
-        <small>${escapar(BLOCOS.find((b) => b.id === t.bloco)?.nome ?? "")} › ${escapar(t.area)}</small></span>
-        <span aria-hidden="true">›</span></button>`).join("")
-    : `<p class="meta">Nada com “${escapar(termoBruto)}”. Tenta outra palavra.</p>`;
-  caixa.querySelectorAll("[data-pesquisa-id]").forEach((el) =>
-    el.addEventListener("click", () => abrirTopico(el.dataset.pesquisaId)));
-}
-$("pesquisa-entrada")?.addEventListener("input", (e) => renderPesquisa(e.target.value));
 
 /* ---------- navegação e início ---------- */
 function renderTudo() { renderProgresso(); renderLobby(); if (areaAberta && !topicoAberto) renderAreaAberta(); }
@@ -1765,13 +1959,6 @@ function navegar(destino) {
     window.scrollTo({ top: 0 });
     return;
   }
-  if (destino === "pesquisa") {
-    mostrarSecao("secao-pesquisa");
-    renderPesquisa($("pesquisa-entrada")?.value ?? "");
-    window.scrollTo({ top: 0 });
-    setTimeout(() => $("pesquisa-entrada")?.focus(), 60);
-    return;
-  }
   // Início, Estudos, Prática e Flashcards: esconde o perfil e mostra só a seção dela.
   const aba = destino === "pratica" ? "pratica"
     : destino === "flashcards" ? "flashcards" : "topicos";
@@ -1792,7 +1979,6 @@ document.querySelectorAll("#abas button").forEach((btn) =>
     $("btn-perfil")?.setAttribute("aria-expanded", "false");
     $("secao-topico").hidden = true;
     $("secao-area").hidden = true;
-    $("secao-pesquisa").hidden = true;
     for (const aba of ["topicos", "flashcards", "pratica"])
       $(`secao-${aba}`).hidden = aba !== btn.dataset.aba;
     if (btn.dataset.aba === "flashcards") renderFlashcards();

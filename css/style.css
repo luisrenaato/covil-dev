@@ -801,11 +801,6 @@ body[data-tela]:not([data-tela="inicio"]) footer{display:none!important}
 .home .logo img{transform-origin:50% 90%;will-change:transform}
 .home:hover .logo img,.home:focus-visible .logo img{animation:caco-pula .45s steps(3) infinite!important}
 .home.logo-animando .logo img{animation:caco-pula .45s steps(3) 2}
-/* pesquisa no menu lateral esquerdo */
-.pesquisa-icone{width:44px;height:44px;flex:0 0 44px}
-.pesquisa-campo{display:block;margin:14px 0}
-.pesquisa-campo input{width:100%;padding:12px 14px;font-size:1rem}
-.pesquisa-item{display:flex;width:100%;text-align:left;align-items:center;gap:12px;margin:0 0 8px;padding:12px 14px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* chat no celular: mover livre pra qualquer lado e diminuir pelo canto,
    igual ao desktop (sem largura forcada de ponta a ponta) */
@@ -975,7 +970,7 @@ html[data-tema="branco"] ::-webkit-scrollbar-corner{background:#e9ddd4}
  .pratica-palco{grid-template-columns:1fr}
 }
 @media (max-width:760px){
- /* Configuracoes agora esta no menu principal: barra inferior com os 8 itens,
+ /* Configuracoes agora esta no menu principal: barra inferior com os 7 itens,
     rotulos curtos, nada cortado e nada escondido (so o Sair fica fora). */
  body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
  .menu-lateral{left:0;right:0;bottom:0;width:auto;flex-basis:auto}
@@ -1005,3 +1000,89 @@ html[data-tema="branco"] ::-webkit-scrollbar-corner{background:#e9ddd4}
  .topo-stats{font-size:.92rem;gap:6px 9px}
  .btn-som,.btn-perfil{padding:7px 9px}
 }
+
+
+/* ===== Doom no celular: tela inteira, so Doom, controles por cima =====
+   Sem menu do app, sem Caco, sem topo/textos: o overlay cobre a viewport
+   inteira (fullscreen nativo quando existe; camada fixa 100dvh no iPhone).
+   Joystick esquerdo move/desliza, metade direita arrastando gira a tela,
+   ATIRAR/USAR/MENU/Sair ficam sobre o jogo, translucidos. */
+body.doom-aberto{overflow:hidden}
+body.doom-aberto .btn-caco,body.doom-aberto .painel-caco,
+body.doom-aberto .banner-cookies{display:none!important}
+.doom-touch{display:none}
+@media (pointer:coarse),(max-width:760px){
+ .doom-overlay{position:fixed!important;inset:0!important;width:100dvw;height:100dvh;
+  max-width:none;max-height:none;padding:0!important;background:#000;z-index:9999;overflow:hidden}
+ .doom-overlay .doom-caixa{position:relative;width:100dvw;height:100dvh;max-width:none;max-height:none;
+  margin:0;padding:0;border:0;box-shadow:none;background:#000;overflow:hidden;display:block}
+ .doom-overlay .jogo-topo,.doom-overlay .meta{display:none!important}
+ .doom-overlay #doom-status{display:block!important;position:absolute;z-index:30;
+  top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+  width:max-content;max-width:calc(100dvw - 150px);margin:0;padding:8px 12px;
+  background:rgba(0,0,0,.78);border:2px solid #5c1220;color:#f2e7e4;
+  font-size:.82rem;text-align:center;pointer-events:none}
+ .doom-overlay.doom-pronto #doom-status{display:none!important}
+ .doom-overlay #doom-player{position:absolute!important;inset:0!important;
+  width:100dvw!important;height:100dvh!important;max-width:none!important;max-height:none!important;
+  min-height:0!important;aspect-ratio:auto!important;margin:0!important;background:#000;overflow:hidden!important}
+ .doom-overlay #doom-player>*{position:absolute!important;inset:0!important;
+  width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;overflow:hidden!important}
+ .doom-overlay #doom-player canvas{position:absolute!important;inset:0!important;
+  width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;
+  object-fit:fill!important;background:#000}
+ .doom-touch{display:block;position:absolute;inset:0;z-index:20;touch-action:none;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+ .doom-olhar{position:absolute;top:0;right:0;width:58%;height:100%;touch-action:none}
+ .doom-touch-dica{position:absolute;top:calc(10px + env(safe-area-inset-top));left:50%;
+  transform:translateX(-50%);margin:0;padding:5px 9px;background:rgba(0,0,0,.45);
+  color:rgba(242,231,228,.88);font-size:.72rem;line-height:1.2;white-space:nowrap;pointer-events:none}
+ .doom-joystick{position:absolute;z-index:2;left:max(18px,env(safe-area-inset-left));
+  bottom:calc(24px + env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;
+  border:2px solid rgba(242,231,228,.42);background:rgba(0,0,0,.34);
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.55),0 4px 18px rgba(0,0,0,.45);touch-action:none}
+ .doom-joy-cruz{position:absolute;inset:18px;border-radius:50%;
+  border:1px solid rgba(242,231,228,.18);pointer-events:none}
+ .doom-joy-cruz::before,.doom-joy-cruz::after{content:"";position:absolute;background:rgba(242,231,228,.16)}
+ .doom-joy-cruz::before{left:50%;top:8px;bottom:8px;width:1px}
+ .doom-joy-cruz::after{top:50%;left:8px;right:8px;height:1px}
+ .doom-joy-bolinha{position:absolute;left:50%;top:50%;width:58px;height:58px;border-radius:50%;
+  transform:translate(-50%,-50%);background:rgba(125,22,38,.78);
+  border:2px solid rgba(242,231,228,.72);box-shadow:0 4px 14px rgba(0,0,0,.65);pointer-events:none}
+ .doom-joystick small{position:absolute;left:0;right:0;bottom:9px;text-align:center;
+  color:rgba(242,231,228,.78);font-size:.62rem;letter-spacing:.12em;pointer-events:none}
+ .doom-touch-btn{position:absolute;z-index:3;border:2px solid rgba(242,231,228,.58);
+  background:rgba(0,0,0,.46);color:#f2e7e4;font-family:inherit;font-weight:700;
+  touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+ .doom-touch-btn.pressionado{background:rgba(184,31,45,.82);transform:scale(.94)}
+ .doom-atirar{right:max(22px,env(safe-area-inset-right));
+  bottom:calc(28px + env(safe-area-inset-bottom));width:94px;height:94px;border-radius:50%;
+  background:rgba(125,22,38,.58);font-size:.86rem;letter-spacing:.04em}
+ .doom-usar{right:calc(128px + env(safe-area-inset-right));
+  bottom:calc(24px + env(safe-area-inset-bottom));width:68px;height:68px;border-radius:50%;font-size:.72rem}
+ .doom-menu-mobile{left:max(14px,env(safe-area-inset-left));
+  top:calc(12px + env(safe-area-inset-top));min-width:64px;height:42px;padding:0 10px;font-size:.72rem}
+ .doom-sair-mobile{right:max(14px,env(safe-area-inset-right));
+  top:calc(12px + env(safe-area-inset-top));width:46px;height:42px;font-size:1.05rem}
+}
+@media (pointer:coarse) and (orientation:portrait),(max-width:760px) and (orientation:portrait){
+ /* Em pe nao estica o Doom ate deformar: largura inteira, fundo preto e
+    controles embaixo. Ao virar, a paisagem preenche a tela toda. */
+ .doom-overlay #doom-player{top:50%!important;bottom:auto!important;
+  height:calc(100dvw * 3 / 4)!important;transform:translateY(-58%)}
+ .doom-touch-dica{top:calc(62px + env(safe-area-inset-top))}
+ .doom-touch-dica::after{content:" · vire o celular"}
+ .doom-joystick{width:122px;height:122px;bottom:calc(34px + env(safe-area-inset-bottom))}
+ .doom-atirar{width:88px;height:88px;bottom:calc(38px + env(safe-area-inset-bottom))}
+ .doom-usar{right:calc(120px + env(safe-area-inset-right));bottom:calc(34px + env(safe-area-inset-bottom))}
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:500px){
+ .doom-joystick{width:112px;height:112px;bottom:calc(16px + env(safe-area-inset-bottom))}
+ .doom-joy-bolinha{width:50px;height:50px}
+ .doom-atirar{width:82px;height:82px;bottom:calc(18px + env(safe-area-inset-bottom))}
+ .doom-usar{right:calc(114px + env(safe-area-inset-right));width:60px;height:60px;
+  bottom:calc(16px + env(safe-area-inset-bottom))}
+ .doom-touch-dica{display:none}
+}
+
+.doom-overlay:not(.doom-pronto) .doom-touch-dica{display:none}
