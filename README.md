@@ -41,47 +41,23 @@ O Caco é desenho original do Luis, no traço e na hachura dele — nada de emoj
 
 **Sem acessório** — feliz, dormindo, pensando, comemorando, cansado, apaixonado, surpreso e lendo:
 
-<p align="center">
-<span style="display:inline-block;text-align:center;margin:6px"><img src="assets/caras/feliz.png" alt="Caco feliz" width="110"><br><sub>Feliz</sub></span>
-<span style="display:inline-block;text-align:center;margin:6px"><img src="assets/caras/dormindo.png" alt="Caco dormindo" width="110"><br><sub>Dormindo</sub></span>
-<span style="display:inline-block;text-align:center;margin:6px"><img src="assets/caras/pensando.png" alt="Caco pensando" width="110"><br><sub>Pensando</sub></span>
-<span style="display:inline-block;text-align:center;margin:6px"><img src="assets/caras/comemorando.png" alt="Caco comemorando" width="110"><br><sub>Comemorando</sub></span>
-<span style="display:inline-block;text-align:center;margin:6px"><img src="assets/caras/cansado.png" alt="Caco cansado" width="110"><br><sub>Cansado</sub></span>
-<span style="display:inline-block;text-align:center;margin:6px"><img src="assets/caras/apaixonado.png" alt="Caco apaixonado" width="110"><br><sub>Apaixonado</sub></span>
-<span style="display:inline-block;text-align:center;margin:6px"><img src="assets/caras/surpreso.png" alt="Caco surpreso" width="110"><br><sub>Surpreso</sub></span>
-<span style="display:inline-block;text-align:center;margin:6px"><img src="assets/caras/lendo.png" alt="Caco lendo" width="110"><br><sub>Lendo</sub></span>
-</p>
+| <img src="assets/caras/feliz.png" alt="Caco feliz" width="90"> | <img src="assets/caras/dormindo.png" alt="Caco dormindo" width="90"> | <img src="assets/caras/pensando.png" alt="Caco pensando" width="90"> | <img src="assets/caras/comemorando.png" alt="Caco comemorando" width="90"> | <img src="assets/caras/cansado.png" alt="Caco cansado" width="90"> | <img src="assets/caras/apaixonado.png" alt="Caco apaixonado" width="90"> | <img src="assets/caras/surpreso.png" alt="Caco surpreso" width="90"> | <img src="assets/caras/lendo.png" alt="Caco lendo" width="90"> |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Feliz | Dormindo | Pensando | Comemorando | Cansado | Apaixonado | Surpreso | Lendo |
 
 **Com acessório** — boné/óculos/fone, coroa, chapéu de mago e capacete de cavaleiro, desenhados no mesmo traço:
 
-<p align="center">
-<span style="display:inline-block;text-align:center;margin:6px"><img src="assets/caras/acessorios.png" alt="Caco com boné, óculos e fone" width="110"><br><sub>Boné, óculos e fone</sub></span>
-<span style="display:inline-block;text-align:center;margin:6px"><img src="assets/caras/coroa.png" alt="Caco com coroa" width="110"><br><sub>Coroa</sub></span>
-<span style="display:inline-block;text-align:center;margin:6px"><img src="assets/caras/mago.png" alt="Caco com chapéu de mago" width="110"><br><sub>Chapéu de mago</sub></span>
-<span style="display:inline-block;text-align:center;margin:6px"><img src="assets/caras/cavaleiro.png" alt="Caco com capacete de cavaleiro" width="110"><br><sub>Capacete de cavaleiro</sub></span>
-</p>
+| <img src="assets/caras/acessorios.png" alt="Caco boné, óculos e fone" width="90"> | <img src="assets/caras/coroa.png" alt="Caco coroa" width="90"> | <img src="assets/caras/mago.png" alt="Caco chapéu de mago" width="90"> | <img src="assets/caras/cavaleiro.png" alt="Caco capacete de cavaleiro" width="90"> |
+| :---: | :---: | :---: | :---: |
+| Boné, óculos e fone | Coroa | Chapéu de mago | Capacete de cavaleiro |
 
 No Perfil dá pra escolher a sua carinha e o acessório; o agente troca de expressão sozinho conforme a pergunta e o seu desempenho. Todas as carinhas separadas, em alta qualidade e fundo transparente, junto com os itens de interface, ficam organizadas na pasta do Drive: **[Covil Dev no Google Drive](https://drive.google.com/drive/folders/1IwT_Gl3EGTefM3CVl3JkdYbgoH0Vpgln)**.
 
 ## 🖼️ Como o app é por dentro
 
-Início enxuto: COVIL DEV lado a lado, o Caco desenhado, continuar de onde parou, atalhos e as áreas, sem excesso de informação. Tijolinho só no molde das bordas, interior limpo preto/vinho.
+Início enxuto: COVIL DEV lado a lado, o Caco desenhado, continuar de onde parou, atalhos e as áreas, sem excesso de informação. Tijolinho só no molde das bordas, interior limpo preto/vinho. Página da aula com recursos gratuitos reconhecidos e atividade respondida dentro do app, e prática gamificada mostrando o código rodando passo a passo.
 
-![Lobby do Covil Dev](assets/tela-lobby.png)
-
-Página da aula: recursos gratuitos reconhecidos e atividade respondida dentro do app.
-
-![Página da aula](assets/tela-aula.png)
-
-Prática gamificada: executar mostra o código rodando passo a passo, com o acumulador se formando.
-
-![Prática de código gamificada](assets/tela-pratica.png)
-
-Doom shareware original abrindo direto dentro do app, sem site intermediário.
-
-![Gameplay do Doom, recompensa no app](assets/doom-recompensa.gif)
-
-> As imagens são mockups fiéis gerados a partir do visual atual do app (mesmas cores, layout e Caco original).
+Sem print aqui por enquanto: quando houver captura real do app pronto, ela entra neste README. Nada de mockup criado fingindo ser o aplicativo. O Doom de verdade roda pelo botão **Jogar Doom** na recompensa, dentro do app.
 
 ## 🆓 Tudo gratuito e reconhecido
 
@@ -157,7 +133,6 @@ O app declara `manifest.webmanifest` e os ícones do Caco (`assets/icone-180.png
 - `assets/tijolo-pixel.svg` — tijolinho pixel usado só como molde nas bordas de menus e cartões.
 - `js/sons.js` — sons sintetizados no navegador (seleção estilo Minecraft, acerto, erro, conclusão), com botão de silenciar.
 - `assets/icone-*.png` — ícones do app gerados do Caco sobre preto.
-- `assets/tela-*.png` — mockups fiéis da interface usados neste README.
 - `assets/doom-shareware.jsdos` — bundle do Doom shareware jogável direto no app.
 - `data/` — conteúdos completos em JSON, um arquivo por bloco, com links preservados, mais os exercícios por tópico.
 - `server/` — backend opcional em Node puro: conta com dados criptografados, sincronização e IA do Caco.

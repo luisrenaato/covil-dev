@@ -192,7 +192,6 @@ function recompensaHtml() {
   return `<section class="recompensa-jogos" aria-label="Recompensa: jogos">
     <h3>Recompensa</h3>
     <p class="meta">Estudou, descansou: o Doom de verdade fica aqui no fim, sem poluir o começo.</p>
-    <img class="doom-gif" src="assets/doom-recompensa.gif" alt="Gameplay do Doom" loading="lazy">
     <p class="jogando-como">Jogando como <span class="jogador-badge" data-jogador-badge>${jogadorBadgeHtml()}</span></p>
     <div class="jogos-linha">
       <button class="btn-jogo" data-doom>▶ Jogar Doom</button>
