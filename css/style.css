@@ -692,3 +692,8 @@ footer{margin-top:26px;padding:11px 14px}
  .hotbar button{font-size:.95rem}
  .topo-stats{font-size:.95rem}
 }
+
+/* HUD inferior de progresso removido a pedido do Luis */
+.hud{display:none!important}
+body{padding-bottom:24px}
+@media(max-width:760px){body{padding-bottom:138px}}
