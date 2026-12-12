@@ -751,3 +751,12 @@ body{padding-bottom:24px}
 .mc-retrato .rosto-wrap{width:100%;height:auto;display:block}
 .mc-retrato .rosto-wrap>img{width:100%;height:auto;object-fit:contain}
 .mc-nome input{color:var(--avatar-cor,#b81f2d);caret-color:var(--avatar-cor,#b81f2d);border-color:var(--avatar-cor,#b81f2d)}
+
+/* ===== perfil: prévia bem menor 140px + slots Minecraft ===== */
+.perfil-retrato,.avatar-preview,.mc-retrato{width:min(140px,100%);max-width:140px;flex:0 0 auto}
+.perfil-retrato img,.avatar-preview img,.mc-retrato img{width:100%;max-width:140px;height:auto;object-fit:contain}
+.mc-retrato .rosto-wrap{width:100%;height:auto}
+.mc-slot{width:48px;height:48px;background:#1a1a1a;border:2px solid #000;box-shadow:inset 2px 2px 0 #3a3a3a,inset -2px -2px 0 #050505;image-rendering:pixelated}
+.mc-slot:hover{border-color:#fff}
+.mc-slot.selecionada{border-color:var(--avatar-cor,#b81f2d);box-shadow:inset 2px 2px 0 #3a3a3a,inset -2px -2px 0 #050505,0 0 0 2px var(--avatar-cor,#b81f2d)}
+.mc-caras .mc-slot img{width:40px;height:40px}
