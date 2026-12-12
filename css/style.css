@@ -472,8 +472,8 @@ input,select,textarea{border-radius:10px}
 @media (max-width:760px){#doom-player{width:100%;height:auto;min-height:0}}
 
 /* ===== Doom HUD nao vaza: palco fechado 4:3, tudo contido ===== */
-#doom-player{position:relative;aspect-ratio:4/3;overflow:hidden;contain:layout paint}
-#doom-player>*{max-width:100%;max-height:100%;overflow:hidden}
+#doom-player{position:relative;aspect-ratio:4/3;overflow:hidden}
+#doom-player>*{max-width:100%;overflow:hidden}
 #doom-player canvas{display:block;width:100%!important;height:100%!important;max-width:100%;max-height:100%;object-fit:contain}
 .doom-caixa{overflow:hidden}
 .jogo-overlay:fullscreen #doom-player{overflow:hidden;aspect-ratio:4/3}
