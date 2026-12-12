@@ -435,3 +435,27 @@ input,select,textarea{border-radius:10px}
 .caco-atalhos button,.caco-abas button{font-size:.8rem}
 .caco-enviar input{font-size:.88rem;padding:9px 14px}
 .caco-redimensionar{width:28px;height:28px}
+
+/* ===== Correcoes verificadas no site real ===== */
+/* 1) hero/logo: COVIL branco, DEV vermelho (regra antiga .hero h2 span pintava tudo) */
+.hero h2 .wm-covil,.marca .wm-covil,.wm-carga .wm-covil{color:#f2e7e4}
+.hero h2 .wm-dev,.marca .wm-dev,.wm-carga .wm-dev{color:var(--claro)}
+/* 2) logo do topo inteiro, sem cortar: cabe na largura do menu */
+.home{width:100%;overflow:hidden}
+.home .logo{display:block;line-height:0}
+.home .logo img{width:72px;height:72px;object-fit:contain;display:block;margin:0 auto}
+.marca{display:block;width:100%;font-size:.62rem;letter-spacing:.02em;text-align:center}
+.btn-caco{right:16px;max-width:56px}
+@media (max-width:760px){.btn-caco{right:14px;max-width:52px}}
+/* 3) Doom: player com tamanho explicito (sem altura o canvas nasce 0 e fica preto) */
+#doom-player{position:relative;width:100%;height:min(68dvh,620px);min-height:360px;background:#000;overflow:hidden}
+#doom-player>*{width:100%;height:100%}
+#doom-player canvas{display:block;width:100%!important;height:100%!important;outline:none}
+.jogo-overlay:fullscreen .jogo-caixa{display:flex;flex-direction:column}
+.jogo-overlay:fullscreen #doom-player{flex:1 1 auto;height:auto;min-height:0}
+@media (max-width:760px){#doom-player{height:min(62dvh,520px);min-height:300px}}
+/* 4) cookies pequeno embaixo a esquerda, nunca sobre o Bem-vindo */
+.banner-cookies{top:auto;bottom:calc(92px + env(safe-area-inset-bottom));left:14px;right:auto;transform:none;
+ width:min(330px,calc(100vw - 28px));max-width:330px;padding:9px 12px;font-size:.78rem;gap:10px;z-index:65}
+.banner-cookies p{font-size:.76rem}
+@media (max-width:760px){.banner-cookies{bottom:calc(150px + env(safe-area-inset-bottom));left:10px;width:min(300px,calc(100vw - 20px))}}
