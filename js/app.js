@@ -134,7 +134,7 @@ function renderTopicos() {
         <span class="chip">${escapar(t.nivel)}</span><span class="chip">prioridade ${escapar(t.prioridade)}</span>
         <span class="chip">${feitosEx}/${exercicios.length} exercícios</span></div>
       </div>
-      <p>${escapar(t.estudar)}</p>
+      <p>${escapar(t.estudar)}</p>${t.porque ? `<p class="meta">Por que esse recurso: ${escapar(t.porque)}</p>` : ""}
       <div class="links">${linkHtml("Vídeo", t.video)}${linkHtml("Material grátis", t.material)}${linkHtml("Documentação", t.doc)}</div>
       <div class="controles">
         <label>Status <select class="status">${["Não iniciado", "Estudando", "Concluído", "Revisar"]
@@ -173,15 +173,20 @@ function renderTopicos() {
     el.querySelectorAll(".ex").forEach((cx) => cx.addEventListener("change", () => {
       s.exercicios[cx.dataset.i] = cx.checked;
       if (cx.checked) registrarAtividade();
-      salvar(); renderTudo();
+      salvar();
+      const total = el.querySelectorAll(".ex").length;
+      const feitos = el.querySelectorAll(".ex:checked").length;
+      el.querySelector("details > summary").textContent = `Exercícios (${feitos}/${total})`;
     }));
   });
 }
 
 function renderAreas() {
   const areas = [...new Set(topicos.filter((t) => t.bloco === blocoAtivo).map((t) => t.area))];
+  const atual = $("filtro-area").value;
   $("filtro-area").innerHTML = `<option value="">Todas as áreas</option>` +
     areas.map((a) => `<option>${escapar(a)}</option>`).join("");
+  if (areas.includes(atual)) $("filtro-area").value = atual;
 }
 
 /* ---------- flashcards ---------- */
@@ -251,14 +256,21 @@ function renderMeusCards() {
   document.querySelectorAll("[data-editar]").forEach((btn) =>
     btn.addEventListener("click", () => {
       const card = estado.cardsProprios.find((c) => c.id === btn.dataset.editar);
-      if (!card) return;
-      const frente = prompt("Frente do card:", card.frente);
-      if (frente === null) return;
-      const verso = prompt("Verso do card:", card.verso);
-      if (verso === null) return;
-      card.frente = frente.trim() || card.frente;
-      card.verso = verso.trim() || card.verso;
-      salvar(); cardAtual = null; renderFlashcards();
+      const artigo = btn.closest("article");
+      if (!card || !artigo) return;
+      artigo.innerHTML = `
+        <label>Frente <input class="edit-frente" type="text" value="${escapar(card.frente)}"></label>
+        <label>Verso <textarea class="edit-verso" rows="3">${escapar(card.verso)}</textarea></label>
+        <div class="controles">
+          <button class="primario" data-salvar-card>Salvar</button>
+          <button class="secundario" data-cancelar-card>Cancelar</button>
+        </div>`;
+      artigo.querySelector("[data-salvar-card]").addEventListener("click", () => {
+        card.frente = artigo.querySelector(".edit-frente").value.trim() || card.frente;
+        card.verso = artigo.querySelector(".edit-verso").value.trim() || card.verso;
+        salvar(); cardAtual = null; renderFlashcards();
+      });
+      artigo.querySelector("[data-cancelar-card]").addEventListener("click", renderFlashcards);
     }));
 }
 
@@ -291,7 +303,9 @@ function abrirDesafio(id) {
     `<div class="teste">Entrada: <code>${escapar(e.entrada)}</code> → Saída: <code>${escapar(e.saida)}</code></div>`).join("");
   const dicas = (d.dicas ?? []).map((dica, i) =>
     `<details><summary>dica ${i + 1}</summary><p class="gabarito">${escapar(dica)}</p></details>`).join("");
+  $("lista-desafios").hidden = true;
   $("desafio-aberto").innerHTML = `<article class="topico">
+    <button class="secundario" id="btn-voltar-desafios">← Todos os desafios</button>
     <h3>${escapar(d.titulo)}</h3>
     <span class="chip">${d.linguagem}</span><span class="chip">${d.dificuldade}</span>
     <span class="chip">${escapar(d.tema)}</span>
@@ -312,6 +326,11 @@ function abrirDesafio(id) {
     <div id="resultado"></div>
     <div id="gabarito" hidden><pre class="gabarito">${escapar(d.gabarito)}</pre></div>
   </article>`;
+  $("btn-voltar-desafios").addEventListener("click", () => {
+    $("desafio-aberto").innerHTML = "";
+    $("lista-desafios").hidden = false;
+    renderPratica();
+  });
   $("editor").addEventListener("input", (e) => { s.codigo = e.target.value; salvar(); });
   $("btn-gabarito").addEventListener("click", () => { $("gabarito").hidden = false; });
   $("btn-testar")?.addEventListener("click", async (e) => {
@@ -366,7 +385,7 @@ function renderPerfil() {
   $("perfil").innerHTML = `
     <h2>Perfil</h2>
     <p class="meta">Nível ${s.nivel} · ${titulo} · ${s.xp} XP · ofensiva de ${s.ofensiva} dia(s) · ${s.diasAtivos} dias ativos</p>
-    <div class="barra"><i style="width:${Math.min(100, (s.xp % 100))}%"></i></div>
+    <div class="barra"><i style="width:${s.progressoNivel}%"></i></div>
     <div class="conquistas">${CONQUISTAS.map(([nome, desc, teste]) => `
       <div class="conquista ${teste(s) ? "desbloqueada" : ""}">
         <b>${nome}</b><small>${desc}</small>
@@ -412,6 +431,8 @@ function renderDesempenho() {
       <small>${areas.map((a) => `${escapar(a.area)} (${a.pct}%)`).join(" · ") || "sem dados ainda"}</small></div>
     ${s.fracos.length ? `<div class="stat"><b>Pontos fracos</b>
       <small>${s.fracos.map((t) => escapar(t.titulo)).join(" · ")}</small></div>` : ""}
+    <div class="stat"><b>Evolução (últimos 7 dias)</b>
+      <div class="evolucao">${s.ultimos7Dias.map((d) => `<span title="${d.data}: ${d.acoes} ações"><i style="height:${Math.max(8, Math.min(100, d.acoes * 20))}%"></i><small>${d.rotulo}</small></span>`).join("")}</div></div>
     <div class="stat"><b>Sugestão do Caco</b>
       <small>${s.cardsHoje > 0 ? `Revisa os ${s.cardsHoje} flashcards de hoje e ` : ""}ataca o próximo tópico da fila, um passo de cada vez.</small></div>`;
 }
@@ -476,9 +497,7 @@ $("btn-criar-card").addEventListener("click", () => {
 });
 
 onSyncChange?.((ativo) => {
-  $("sync-status").textContent = ativo
-    ? "Sincronizado com o backend do covil."
-    : "Salvando neste navegador. Rode o backend (server/) para sincronizar entre aparelhos.";
+  $("sync-status").textContent = ativo ? "Sincronizado com o backend do covil." : "";
 });
 [topicos, mapaExercicios] = await Promise.all([carregarTopicos(), carregarExercicios()]);
 renderTudo();

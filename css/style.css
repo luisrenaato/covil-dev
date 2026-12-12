@@ -216,3 +216,9 @@ footer{text-align:center;color:var(--muted);padding:24px 16px 96px;font-size:.9r
   .progresso-geral{margin-left:0;text-align:left;width:100%}
   .continuar .primario{margin-left:0;width:100%}
 }
+
+.evolucao{display:flex;gap:6px;align-items:flex-end;height:64px;margin-top:10px}
+.evolucao span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.evolucao i{display:block;width:100%;background:var(--vinho);clip-path:var(--chanfro-pequeno)}
+.evolucao small{color:var(--muted);font-size:.7rem}
+.sync-status:empty{display:none}

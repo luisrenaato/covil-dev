@@ -89,12 +89,20 @@ export function estatisticas(topicos, estado, desafios, mapaExercicios) {
   const xp = feitosTotal * 50 + exerciciosFeitos * 10 +
     desafiosResolvidos * 60 + revisoes * 2;
   const nivel = Math.floor(Math.sqrt(xp / 100)) + 1;
+  const xpNivelAtual = (nivel - 1) ** 2 * 100;
+  const xpProximoNivel = nivel ** 2 * 100;
+  const progressoNivel = Math.round(((xp - xpNivelAtual) / (xpProximoNivel - xpNivelAtual)) * 100);
+  const ultimos7Dias = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(); d.setDate(d.getDate() - (6 - i));
+    const data = d.toISOString().slice(0, 10);
+    return { data, rotulo: "DSTQQSS"[d.getDay()], acoes: historico[data] ?? 0 };
+  });
 
   return {
     porBloco, porArea, fracos, feitosTotal, totalTopicos: topicos.length,
     exerciciosFeitos, exerciciosTotal, cardsHoje, cardsTotal: cards.length,
     revisoes, desafiosResolvidos, desafiosTotal: desafios.length,
-    diasAtivos: diasAtivos.length, ofensiva, xp, nivel,
+    diasAtivos: diasAtivos.length, ofensiva, xp, nivel, progressoNivel, ultimos7Dias,
     diasProva: diasParaProva(),
   };
 }
