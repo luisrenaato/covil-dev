@@ -3,6 +3,8 @@
 const CHAVE = "covil-som";
 let ctx = null;
 let ativo = true;
+let silencioFoco = false;
+export function definirSilencioFoco(ligado) { silencioFoco = Boolean(ligado); }
 try { ativo = localStorage.getItem(CHAVE) !== "off"; } catch { ativo = true; }
 
 export function somAtivo() { return ativo; }
@@ -55,7 +57,7 @@ function pique(atraso = 0, volume = 0.12) {
 }
 
 export function tocarSom(tipo = "clique") {
-  if (!ativo) return;
+  if (!ativo || silencioFoco) return;
   try {
     switch (tipo) {
       case "selecionar": // selecionar no menu/inventário: pique + blip curto
