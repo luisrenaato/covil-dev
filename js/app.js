@@ -1,15 +1,15 @@
 // Covil Dev — app principal: tópicos, flashcards e prática.
 // Sem framework, sem build: abre com qualquer servidor estático.
-import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212n";
-import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange, definirSessaoAtiva } from "./estado.js?v=20261212n";
-import { consentimentoCookies, definirConsentimentoCookies, verificarConta, cadastrar, entrar, sair } from "./conta.js?v=20261212n";
-import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212n";
-import { gerarCards, filaDoDia, avaliar } from "./flashcards.js?v=20261212n";
-import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212n";
-import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212n";
-import { gerarAtividade, corrigirResposta, avaliarNivel } from "./atividade.js?v=20261212n";
-import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212n";
-import { limitarBolinha, grudarBorda, posicaoPainel } from "./caco-posicao.js?v=20261212n";
+import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212o";
+import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange, definirSessaoAtiva } from "./estado.js?v=20261212o";
+import { consentimentoCookies, definirConsentimentoCookies, verificarConta, cadastrar, entrar, sair } from "./conta.js?v=20261212o";
+import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212o";
+import { gerarCards, filaDoDia, avaliar } from "./flashcards.js?v=20261212o";
+import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212o";
+import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212o";
+import { gerarAtividade, corrigirResposta, avaliarNivel } from "./atividade.js?v=20261212o";
+import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212o";
+import { limitarBolinha, grudarBorda, posicaoPainel } from "./caco-posicao.js?v=20261212o";
 
 let estado = carregarEstado();
 let mapaExercicios = {};
@@ -110,18 +110,18 @@ function renderProgresso() {
   $("progresso-geral").innerHTML =
     `${g.feitos}/${g.total} tópicos · ${g.pct}%<div class="barra"><i style="width:${g.pct}%"></i></div>`;
   const jornadas = {
-    base: ["Base", "Fundamentos da programação e lógica."],
-    faculdade: ["Faculdade", "Aprofunde seus conhecimentos."],
-    tce: ["Concurso", "Prepare-se para os desafios das provas."],
+    base: ["Base", "Fundamentos da programação e lógica.", "assets/cenas/jornada-base.jpg"],
+    faculdade: ["Faculdade", "Aprofunde seus conhecimentos.", "assets/cenas/jornada-faculdade.jpg"],
+    tce: ["Concurso", "Prepare-se para os desafios das provas.", "assets/cenas/jornada-concurso.jpg"],
   };
   $("blocos").innerHTML = BLOCOS.map((b) => {
     const p = progresso(topicos.filter((t) => t.bloco === b.id));
-    const [nome, desc] = jornadas[b.id] ?? [b.nome, ""];
+    const [nome, desc, cena] = jornadas[b.id] ?? [b.nome, "", "assets/cenas/hero-castelo.jpg"];
     return `<button class="bloco jornada ${b.id === blocoAtivo ? "ativo" : ""}" data-bloco="${b.id}" aria-pressed="${b.id === blocoAtivo}">
-      <span class="jornada-arte"><img src="assets/castelo.svg" alt="" aria-hidden="true"></span>
+      <span class="jornada-arte"><img src="${cena}" alt="" aria-hidden="true"></span>
       <b>${nome}</b><small>${desc}</small>
       <span class="jornada-rodape"><span class="barra"><i style="width:${p.pct}%"></i></span><em>${p.pct}%</em><span aria-hidden="true">→</span></span>
-      <small class="jornada-contagem">${p.feitos}/${p.total} aulas</small></button>`;
+      <small class="jornada-contagem">${p.pct}% concluído · ${p.feitos}/${p.total} aulas</small></button>`;
   }).join("");
   document.querySelectorAll("#blocos .bloco").forEach((el) =>
     el.addEventListener("click", () => {
@@ -337,7 +337,7 @@ function renderAreaAberta() {
       <button class="secundario" id="btn-voltar-lobby">← Voltar ao lobby</button>
     </nav>
     <p class="migalhas">Estudos › ${escapar(BLOCOS.find((b) => b.id === grupo.bloco).nome)} › ${escapar(grupo.area)}</p>
-    <div class="banner-area"><img src="assets/castelo.svg" alt="" aria-hidden="true"></div>
+    <div class="banner-area"><img src="assets/cenas/jornada-${grupo.bloco === "tce" ? "concurso" : grupo.bloco}.jpg" alt="" aria-hidden="true"><span>${escapar(grupo.area)}</span></div>
     <h2>${escapar(grupo.area)}</h2>
     <p class="meta">${p.feitos} de ${p.total} aulas concluídas · ${p.pct}%</p>
     <div class="barra barra-area"><i style="width:${p.pct}%"></i></div>
@@ -430,10 +430,24 @@ function renderTopicoAberto() {
       <button class="secundario" id="btn-voltar-lobby-aula">Lobby</button>
       ${proxima ? `<button class="secundario" id="btn-proxima-aula-topo">Próxima aula →</button>` : ""}
     </nav>
-    <p class="meta">${escapar(BLOCOS.find((b) => b.id === t.bloco).nome)} · ${escapar(t.area)} · aula ${t.ordem}</p>
-    <h2>${escapar(t.titulo)}</h2>
-    <span class="chip">${escapar(t.nivel)}</span><span class="chip">prioridade ${escapar(t.prioridade)}</span>
-    <p>${escapar(t.estudar)}</p>${t.porque ? `<details class="porque"><summary>Por que esse recurso</summary><p>${escapar(t.porque)}</p></details>` : ""}
+    <p class="migalhas">Estudos › ${escapar(BLOCOS.find((b) => b.id === t.bloco).nome)} › ${escapar(t.area)}</p>
+    <div class="aula-cabeca"><div><h2>${escapar(t.titulo)}</h2>
+    <p class="subtitulo-tela">Entenda o conceito e pratique aqui dentro do covil.</p>
+    <span class="chip">${escapar(t.nivel)}</span><span class="chip">prioridade ${escapar(t.prioridade)}</span></div></div>
+    <div class="aula-palco">
+      <figure class="aula-cena"><img src="assets/cenas/sala-aula.jpg" alt="Sala de estudos do covil com computadores antigos"></figure>
+      <aside class="aula-progresso"><h3>Progresso da Aula</h3>
+        <div class="barra"><i style="width:${s.feito ? 100 : notas.some((n) => n != null) ? 68 : 34}%"></i></div>
+        <b>${s.feito ? 100 : notas.some((n) => n != null) ? 68 : 34}%</b>
+        <ul>
+          <li class="feito">Ler o conteúdo</li>
+          <li class="${notas.some((n) => n != null) ? "feito" : ""}">Fazer o exercício</li>
+          <li class="${s.status === "Revisar" || s.feito ? "feito" : ""}">Revisar conceitos</li>
+        </ul>
+        ${proxima ? `<button class="primario" id="btn-proxima-palco">Próximo tópico →</button>` : ""}
+      </aside>
+    </div>
+    <p class="aula-resumo">${escapar(t.estudar)}</p>${t.porque ? `<details class="porque"><summary>Por que esse recurso</summary><p>${escapar(t.porque)}</p></details>` : ""}
 
     <section class="secao-aula">
       <h3>Recursos</h3>
@@ -474,6 +488,7 @@ function renderTopicoAberto() {
   el.querySelector("#btn-voltar-lobby-aula").addEventListener("click", voltarParaLobby);
   el.querySelector("#btn-voltar-fim").addEventListener("click", voltarParaArea);
   el.querySelector("#btn-proxima-aula-topo")?.addEventListener("click", () => abrirTopico(proxima.id));
+  el.querySelector("#btn-proxima-palco")?.addEventListener("click", () => abrirTopico(proxima.id));
   el.querySelector("#btn-proxima-aula")?.addEventListener("click", () => abrirTopico(proxima.id));
   el.querySelector("#btn-concluir-aula").addEventListener("click", () => {
     s.feito = true;
@@ -636,15 +651,20 @@ function renderFlashcards() {
     $("revisao").innerHTML = vazio("Fila zerada por hoje. O Caco aprova, volta amanhã.");
     return;
   }
-  $("revisao").innerHTML = `<div class="card-flash">
+  const posicao = Math.max(1, fila.indexOf(cardAtual) + 1);
+  $("revisao").innerHTML = `<div class="flash-palco"><span class="flash-seta" aria-hidden="true">‹</span><div class="card-flash">
       <div class="frente">${escapar(cardAtual.frente)}</div>
-      ${mostrarVerso ? `<div class="verso">${escapar(cardAtual.verso)}</div>` : ""}
-    </div>
+      ${mostrarVerso ? `<div class="verso">${escapar(cardAtual.verso)}</div>` : `<small>Clique para ver a resposta</small>`}
+    </div><span class="flash-seta" aria-hidden="true">›</span></div>
+    <p class="flash-contador">${posicao} / ${Math.max(fila.length, 1)}</p>
     ${mostrarVerso
       ? `<div class="avaliacoes">${[["errei", "Errei"], ["dificil", "Difícil"], ["bom", "Bom"], ["facil", "Fácil"]]
           .map(([v, r]) => `<button data-nota="${v}">${r}</button>`).join("")}</div>`
-      : `<button class="primario" id="btn-verso" style="width:100%">Mostrar resposta</button>`}`;
+      : `<div class="flash-acoes"><button class="secundario" id="btn-verso">◉ Mostrar resposta</button><button class="secundario" id="btn-pular-card">⏭ Pular</button></div>`}`;
   $("btn-verso")?.addEventListener("click", () => { mostrarVerso = true; renderFlashcards(); });
+  $("btn-pular-card")?.addEventListener("click", () => {
+    if (fila.length > 1) { fila.push(fila.shift()); cardAtual = fila[0]; mostrarVerso = false; renderFlashcards(); }
+  });
   document.querySelectorAll("[data-nota]").forEach((btn) =>
     btn.addEventListener("click", () => {
       avaliar(estado, cardAtual.id, btn.dataset.nota);
@@ -726,9 +746,9 @@ function abrirDesafio(id) {
   const numeroFase = DESAFIOS.indexOf(d) + 1;
   $("desafio-aberto").innerHTML = `<article class="topico fase-codigo">
     <button class="secundario" id="btn-voltar-desafios">← Mapa de fases</button>
+    <p class="migalhas">Prática › Desafio</p>
     <p class="fase-rotulo">FASE ${numeroFase}/${DESAFIOS.length} · ${escapar(d.tema).toUpperCase()} · ${escapar(d.dificuldade).toUpperCase()}</p>
     <h3>${escapar(d.titulo)}</h3>
-    <div class="arena" id="arena" aria-live="polite"><p class="arena-vazia">▶ Arena pronta. Escreve o código e aperta EXECUTAR pra ver ele rodando.</p></div>
     <span class="chip">${d.linguagem}</span><span class="chip">${d.dificuldade}</span>
     <span class="chip">${escapar(d.tema)}</span>
     <p>${escapar(d.enunciado)}</p>
@@ -737,16 +757,24 @@ function abrirDesafio(id) {
     ${d.linguagem === "Python" ? `<p class="meta">Python executa no navegador via Pyodide (carrega sob demanda, precisa de internet na primeira vez). Sem internet, use o gabarito e a autocorreção honesta.</p>` : ""}
     ${d.linguagem === "Java" ? `<p class="meta">Java não executa no navegador: code na mão, revele o gabarito e faça autocorreção honesta.</p>` : ""}
     ${dicas}
-    <label class="terminal-rotulo">TERMINAL DO COVIL — ${d.linguagem}</label>
-    <textarea class="codigo terminal-codigo" id="editor" spellcheck="false">${escapar(s.codigo)}</textarea>
-    <div class="controles">
+    <div class="pratica-palco">
+      <div class="editor-caixa">
+        <label class="terminal-rotulo">TERMINAL DO COVIL — ${d.linguagem}</label>
+        <textarea class="codigo terminal-codigo" id="editor" spellcheck="false">${escapar(s.codigo)}</textarea>
+      </div>
+      <aside class="testes-caixa"><h4>Testes</h4>
+        <div class="arena" id="arena" aria-live="polite"><p class="arena-vazia">▶ Arena pronta. Escreve o código e aperta EXECUTAR pra ver ele rodando.</p></div>
+        <div id="resultado"></div>
+      </aside>
+    </div>
+    <div class="controles pratica-acoes">
       ${executa ? `<button class="primario btn-executar" id="btn-testar">▶ Executar</button>` : ""}
+      <button class="secundario" id="btn-limpar-codigo">⌫ Limpar</button>
       <button class="secundario" id="btn-gabarito">Ver gabarito</button>
       <button class="secundario" data-auto="acertei">Acertei</button>
       <button class="secundario" data-auto="quase">Quase</button>
       <button class="secundario" data-auto="errei">Errei</button>
     </div>
-    <div id="resultado"></div>
     <div id="gabarito" hidden><pre class="gabarito">${escapar(d.gabarito)}</pre></div>
   </article>`;
   $("btn-voltar-desafios").addEventListener("click", () => {
@@ -756,6 +784,9 @@ function abrirDesafio(id) {
   });
   $("editor").addEventListener("input", (e) => { s.codigo = e.target.value; salvar(); });
   $("btn-gabarito").addEventListener("click", () => { $("gabarito").hidden = false; });
+  $("btn-limpar-codigo").addEventListener("click", () => {
+    $("editor").value = d.codigoInicial; s.codigo = d.codigoInicial; salvar(); $("editor").focus();
+  });
   $("btn-testar")?.addEventListener("click", async (e) => {
     s.tentativas++;
     e.target.disabled = true;
@@ -1038,7 +1069,7 @@ function renderPerfil() {
   const titulo = titulos[Math.min(s.nivel - 1, titulos.length - 1)];
   const conquistasFeitas = CONQUISTAS.filter(([, , teste]) => teste(s)).length;
   $("perfil").innerHTML = `
-    <h2 class="titulo-tela">Seu Perfil</h2>
+    <div class="tela-cabeca cabeca-perfil"><div><h2 class="titulo-tela">Seu Perfil</h2><p class="subtitulo-tela">Acompanhe sua evolução no Covil.</p></div></div>
     <div class="perfil-cabeca">
       <span class="perfil-retrato" style="--avatar-cor:${escapar(perfil().cor ?? "#b81f2d")}">${rostoHtml("avatar-rosto")}<i>${escapar(perfil().acessorio ?? "")}</i></span>
       <div class="perfil-identidade">
@@ -1093,7 +1124,7 @@ function renderPerfil() {
     <h3>Dias de estudo</h3>
     <p class="meta">Ofensiva de ${s.ofensiva} dia(s) · ${s.diasAtivos} dias ativos no app</p>
     <div class="evolucao">${s.ultimos7Dias.map((d) => `<span title="${d.data}: ${d.acoes} ações"><i style="height:${Math.max(8, Math.min(100, d.acoes * 20))}%"></i><small>${d.rotulo}</small></span>`).join("")}</div>
-    <h3 id="conquistas-titulo">Conquistas</h3><div class="conquistas">${CONQUISTAS.map(([nome, desc, teste]) => `
+    <h3 id="conquistas-titulo">Suas Conquistas</h3><div class="conquistas">${CONQUISTAS.map(([nome, desc, teste]) => `
       <div class="conquista ${teste(s) ? "desbloqueada" : ""}">
         <b>${nome}</b><small>${desc}</small>
       </div>`).join("")}</div>`;
@@ -1307,6 +1338,9 @@ $("caco-form").addEventListener("submit", (e) => {
 function renderTudo() { renderProgresso(); renderLobby(); if (areaAberta && !topicoAberto) renderAreaAberta(); }
 
 function navegar(destino) {
+  document.body.dataset.tela = destino;
+  const cabecaEstudos = $("estudos-cabeca");
+  if (cabecaEstudos) cabecaEstudos.hidden = destino !== "estudos";
   document.querySelectorAll(".menu-item").forEach((b) =>
     b.classList.toggle("ativa", b.dataset.destino === destino));
   if (destino === "perfil" || destino === "conquistas") {
@@ -1319,8 +1353,7 @@ function navegar(destino) {
   const aba = destino === "pratica" ? "pratica"
     : destino === "flashcards" ? "flashcards" : "topicos";
   document.querySelector(`#abas button[data-aba="${aba}"]`)?.click();
-  if (destino === "estudos") setTimeout(() =>
-    $("jornadas")?.scrollIntoView({ behavior: "smooth" }), 60);
+  if (destino === "estudos") window.scrollTo({ top: 0, behavior: "smooth" });
   else window.scrollTo({ top: 0, behavior: "smooth" });
 }
 document.querySelectorAll(".menu-item").forEach((btn) =>

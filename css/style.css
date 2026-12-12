@@ -1212,3 +1212,119 @@ footer{padding-bottom:24px}
 @media (prefers-reduced-motion:reduce){
   .hero-caco,.jornada-arte img{animation:none;transition:none}
 }
+
+/* ===== Referências do Luis por aba (2026-12-12): cenas reais recortadas,
+   Caco exato atrás do murinho, pedra caprichada, animações suaves. ===== */
+:root{--pedra:#2a1718;--pedra2:#1a0d0f;--fio:#5b2b26}
+body{background:radial-gradient(820px 420px at 88% -8%,rgba(160,18,36,.22),transparent 62%),#090405}
+.app{grid-template-columns:178px minmax(0,1fr)}
+.menu-lateral{background:linear-gradient(180deg,#17090b,#0b0406);border-right:2px solid #35181a;box-shadow:inset -1px 0 #000}
+.menu-item{border-radius:4px;padding:11px 12px}
+.menu-item.ativa{background:linear-gradient(90deg,#8f1226,#5c0a18);border-color:#a51b31;box-shadow:inset 3px 0 #e8483f}
+.topo{border-bottom:1px solid rgba(91,43,38,.55)}
+.hero{min-height:292px;border-radius:6px;border:2px solid var(--fio);background:#160709}
+.hero-arte{left:auto;right:0;width:58%;object-position:center 42%;filter:saturate(1.08)}
+.hero::after{background:linear-gradient(90deg,#0d0507 0%,rgba(13,5,7,.96) 34%,rgba(13,5,7,.38) 58%,transparent 78%)}
+.hero-texto{padding:34px 38px;z-index:4}
+.hero-texto h2{color:#d8263f}.hero-texto h2 span{color:#d8263f}
+.hero-murinho{position:absolute;right:0;bottom:0;width:58%;height:190px;z-index:3;pointer-events:none}
+.hero-caco{position:absolute;right:1.5%;bottom:22px;width:176px;height:176px;object-fit:contain;z-index:1;
+  filter:drop-shadow(0 8px 10px rgba(0,0,0,.65));animation:caco-espiar 4.8s ease-in-out infinite}
+@keyframes caco-espiar{0%,100%{transform:translateY(13px) rotate(-1deg)}50%{transform:translateY(0) rotate(1deg)}}
+.hero-muralha{position:absolute;left:0;right:0;bottom:0;height:58px;z-index:2;
+  background:url("../assets/cenas/muralha.jpg") center/cover no-repeat;
+  border-top:3px solid #4b2b28;box-shadow:0 -8px 18px rgba(0,0,0,.45),inset 0 2px rgba(255,210,180,.12)}
+.hero-patinha{position:absolute;bottom:48px;width:58px;height:30px;z-index:3;border-radius:55% 55% 35% 35%;
+  background:radial-gradient(circle at 50% 20%,#e8483f,#8f1226 72%);box-shadow:0 5px 7px rgba(0,0,0,.55)}
+.hero-patinha::after{content:"";position:absolute;left:7px;right:7px;bottom:-7px;height:12px;
+  background:linear-gradient(90deg,#f3e9dc 0 7px,transparent 7px 17px,#f3e9dc 17px 24px,transparent 24px 34px,#f3e9dc 34px 41px,transparent 41px);
+  clip-path:polygon(0 0,100% 0,88% 100%,72% 35%,58% 100%,42% 35%,28% 100%,12% 35%)}
+.hero-patinha.esquerda{right:142px;transform:rotate(-5deg)}
+.hero-patinha.direita{right:8px;transform:rotate(5deg)}
+.estudos-cabeca,.tela-cabeca{position:relative;overflow:hidden;min-height:142px;display:flex;align-items:center;
+  border:2px solid var(--fio);border-radius:6px;margin-bottom:20px;background:#140709}
+.estudos-cabeca img{position:absolute;right:0;top:0;width:52%;height:100%;object-fit:cover;opacity:.9}
+.estudos-cabeca::after,.tela-cabeca::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,4,6,.97),rgba(10,4,6,.72) 48%,transparent)}
+.estudos-cabeca>div,.tela-cabeca>div{position:relative;z-index:1;padding:24px 28px}
+.estudos-cabeca h2{font-family:var(--serifada);font-size:2.35rem;margin:0}
+.estudos-cabeca p{color:var(--muted);margin:5px 0 0}
+.tela-cabeca::before{content:"";position:absolute;right:0;top:0;width:48%;height:100%;background-size:cover;background-position:center}
+.cabeca-flashcards::before{background-image:url("../assets/cenas/fundo-flashcards.jpg")}
+.cabeca-pratica::before{background-image:url("../assets/cenas/fundo-pratica.jpg")}
+.cabeca-perfil::before{background-image:url("../assets/cenas/fundo-perfil.jpg")}
+body[data-tela="estudos"] .hero,body[data-tela="estudos"] #jornadas{display:none}
+body[data-tela="estudos"] .blocos{grid-template-columns:1fr;gap:14px}
+body[data-tela="estudos"] .jornada{display:grid;grid-template-columns:240px 1fr;grid-template-rows:auto auto auto;min-height:150px}
+body[data-tela="estudos"] .jornada-arte{grid-row:1/4;height:100%;min-height:150px}
+body[data-tela="estudos"] .jornada b{font-size:1.55rem;padding-top:20px}
+body[data-tela="estudos"] .jornada small{font-size:1rem}
+.jornada,.cartao-area,.linha-topico,.topico,.perfil,.desafio,.card-flash{border-radius:6px;border-color:var(--fio);
+  box-shadow:inset 0 1px rgba(255,220,190,.06),0 14px 30px rgba(0,0,0,.38)}
+.jornada-arte{height:118px}.jornada-arte img{object-position:center;filter:none!important}
+.banner-area{position:relative;height:190px;border-radius:6px;border:2px solid var(--fio)}
+.banner-area::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,3,5,.82),transparent 58%)}
+.banner-area span{position:absolute;z-index:1;left:22px;bottom:16px;font-family:var(--serifada);font-size:1.5rem}
+.aula-cabeca{position:relative;overflow:hidden;border:2px solid var(--fio);border-radius:6px;padding:22px 26px;margin-bottom:18px;background:#120709}
+.aula-cabeca::before{content:"";position:absolute;right:0;top:0;width:42%;height:100%;background:url("../assets/cenas/fundo-aula.jpg") center/cover}
+.aula-cabeca::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,4,6,.98),rgba(10,4,6,.78) 55%,transparent)}
+.aula-cabeca>div{position:relative;z-index:1;max-width:68%}
+.aula-palco{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(230px,.75fr);gap:22px;align-items:start;margin-bottom:20px}
+.aula-cena{margin:0;border:2px solid var(--fio);border-radius:6px;overflow:hidden;box-shadow:0 18px 36px rgba(0,0,0,.45)}
+.aula-cena img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover}
+.aula-progresso{padding:6px 2px}.aula-progresso h3{font-family:var(--serifada);font-size:1.25rem}
+.aula-progresso .barra{height:10px;border-radius:99px;background:#33161a;overflow:hidden;display:inline-block;width:78%;vertical-align:middle}
+.aula-progresso ul{list-style:none;padding:0;margin:22px 0;display:grid;gap:18px;color:var(--muted)}
+.aula-progresso li::before{content:"☐";margin-right:12px;font-size:1.25rem;color:#8a6f63}
+.aula-progresso li.feito{color:var(--texto)}.aula-progresso li.feito::before{content:"☑";color:var(--brasa)}
+.aula-resumo{font-size:1.05rem;line-height:1.65;max-width:760px}
+#baralhos{grid-template-columns:repeat(3,1fr);margin-bottom:18px}
+#baralhos .bloco{border-radius:6px;padding:13px 16px;text-align:left}
+.flash-palco{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px}
+.flash-seta{font-size:3rem;color:#a98a76;text-align:center}
+.card-flash{min-height:260px;display:grid;place-content:center;text-align:center;padding:42px 30px;
+  background:linear-gradient(180deg,#211014,#160a0d);border:2px solid var(--fio)}
+.card-flash small{color:#8a6f63;margin-top:34px}
+.flash-contador{text-align:center;color:var(--muted)}
+.flash-acoes{display:flex;justify-content:space-between;gap:14px}.flash-acoes button{min-width:190px;padding:13px 20px}
+.pratica-palco{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(240px,.7fr);gap:18px;align-items:stretch}
+.editor-caixa,.testes-caixa{border:2px solid var(--fio);border-radius:6px;background:#0d0507;padding:16px}
+.testes-caixa h4{font-family:var(--serifada);margin:0 0 12px;font-size:1.2rem}
+.terminal-codigo{min-height:330px;border-radius:4px;background:#080304}
+.pratica-acoes{margin-top:16px}.btn-executar{min-width:190px;padding:14px 24px}
+.perfil-cabeca{border-radius:6px;background:linear-gradient(120deg,#1d0d10,#100608)}
+.perfil-retrato{border-radius:6px;width:142px;height:142px}.perfil-retrato img{width:132px;height:132px}
+.perfil-stats span{border-radius:6px;min-width:128px}
+.conquistas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.conquista{border-radius:6px;text-align:center;padding:18px 12px}
+.conquista::before{content:"🏆";display:grid;place-items:center;width:58px;height:58px;margin:0 auto 10px;border:2px solid #8a5a2b;border-radius:50%;background:#211014;font-size:1.55rem}
+.conquista:not(.desbloqueada){opacity:.55;filter:grayscale(.7)}
+/* Agente: só o Caco recortado, sem bolinha/fundo */
+.btn-caco{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+  width:64px;height:64px;padding:0;overflow:visible;opacity:.96}
+.btn-caco img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 7px 7px rgba(0,0,0,.55));
+  transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.btn-caco:hover img,.btn-caco[aria-expanded="true"] img{transform:translateY(-4px) rotate(-4deg) scale(1.07)}
+.btn-caco:active img{transform:scale(.94)}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}.hud{left:0}
+  .hero{min-height:300px}.hero-arte{width:100%;opacity:.72}.hero::after{background:linear-gradient(90deg,rgba(10,4,6,.94),rgba(10,4,6,.42))}
+  .hero-texto{padding:28px 22px 76px}.hero-murinho{width:100%;height:150px}
+  .hero-caco{width:128px;height:128px;right:0;bottom:18px}.hero-patinha.esquerda{right:102px}.hero-patinha{width:46px}
+  .estudos-cabeca img,.tela-cabeca::before,.aula-cabeca::before{width:62%;opacity:.72}
+  .aula-cabeca>div{max-width:100%}
+  body[data-tela="estudos"] .jornada{grid-template-columns:128px 1fr;min-height:118px}
+  body[data-tela="estudos"] .jornada-arte{min-height:118px}
+  body[data-tela="estudos"] .jornada b{font-size:1.2rem;padding-top:12px}
+  .aula-palco,.pratica-palco{grid-template-columns:1fr}
+  #baralhos{grid-template-columns:1fr}
+  .flash-palco{grid-template-columns:24px 1fr 24px}.flash-seta{font-size:2rem}
+  .flash-acoes button{min-width:0;flex:1}
+  .perfil-stats{width:100%}.perfil-stats span{min-width:0;flex:1}
+  .btn-caco{width:58px;height:58px}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .hero{min-height:220px}.hero-caco{width:104px;height:104px}.hero-muralha{height:42px}.hero-patinha{bottom:34px}
+  .blocos{grid-template-columns:repeat(3,1fr)}
+  body[data-tela="estudos"] .blocos{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.hero-caco{animation:none}.btn-caco img{transition:none}}
