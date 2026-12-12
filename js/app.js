@@ -53,12 +53,18 @@ const PERSONAGENS = {
 // Acessorios desenhados (imagens inteiras no traco do Caco, sem emoji por cima).
 const ACESSORIOS = {
   "": { nome: "Nenhum", img: "" },
-  bone: { nome: "Boné, óculos e fone", img: "assets/caras/acessorios.png?v=20261212ai" },
-  coroa: { nome: "Coroa", img: "assets/caras/coroa.png?v=20261212ai" },
-  chapeu: { nome: "Chapéu de mago", img: "assets/caras/mago.png?v=20261212ai" },
-  cavaleiro: { nome: "Capacete de cavaleiro", img: "assets/caras/cavaleiro.png?v=20261212ai" },
+  oculos: { nome: "Óculos", img: "assets/icones/acessorio-oculos.svg" },
+  coroa: { nome: "Coroa", img: "assets/icones/acessorio-coroa.svg" },
+  chapeu: { nome: "Mago", img: "assets/icones/acessorio-mago.svg" },
+  cavaleiro: { nome: "Capacete", img: "assets/icones/acessorio-capacete.svg" },
+  bone: { nome: "Boné", img: "assets/icones/acessorio-bone.svg" },
+  fone: { nome: "Fone", img: "assets/icones/acessorio-fone.svg" },
 };
 const acessorioImg = (id) => ACESSORIOS[id]?.img ?? "";
+function acessorioHtml() {
+  const img = acessorioImg(perfil().acessorio);
+  return img ? `<img class="acessorio-elemento" src="${img}" alt="">` : "";
+}
 function personagemAtual() {
   const pf = perfil();
   return PERSONAGENS[pf.personagem] ?? PERSONAGENS.feliz;
@@ -66,7 +72,7 @@ function personagemAtual() {
 function perfil() {
   estado.perfil ??= { nickname: "", personagem: "feliz",
     cor: estado.avatar?.cor ?? "#b81f2d",
-    acessorio: estado.avatar?.acessorio ?? "", foto: "" };
+    acessorio: ACESSORIOS[estado.avatar?.acessorio] ? estado.avatar.acessorio : "", foto: "" };
   return estado.perfil;
 }
 const nickname = () => (perfil().nickname || "").trim();
@@ -76,8 +82,8 @@ function rostoHtml(classe = "") {
   const acImg = acessorioImg(pf.acessorio);
   const img = pf.foto
     ? `<img class="${classe}" src="${escapar(pf.foto)}" alt="Foto de perfil">`
-    : `<img class="${classe}" src="${acImg || personagemAtual().img}" alt="${personagemAtual().nome}">`;
-  return `<span class="rosto-wrap">${img}</span>`;
+    : `<img class="${classe}" src="${personagemAtual().img}" alt="${personagemAtual().nome}">`;
+  return `<span class="rosto-wrap">${img}${pf.foto ? "" : acessorioHtml()}</span>`;
 }
 function jogadorBadgeHtml() {
   const nome = nickname() || "Visitante do covil";
@@ -222,7 +228,7 @@ function abrirDoom() {
   // Tela cheia DIRETO no clique; se o overlay recusar, tenta a pagina toda
   // (o overlay fixo cobre a tela do mesmo jeito).
   pedirTelaCheia(overlay).catch(() =>
-    pedirTelaCheia(document.documentElement).catch(() => {}));
+    pedirTelaCheia(document.documentElement).catch(() => telaCheiaFalsa(overlay)));
   iniciarDoom();
 }
 async function iniciarDoom() {
@@ -289,7 +295,7 @@ function teclasDoom(e) {
     // Engole o Esc: nunca chega ao emulador (nada de menu do Doom).
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
     // So sai da tela cheia; fora dela, nao faz nada (Sair fecha o jogo).
-    if (e.type === "keydown" && (document.fullscreenElement || document.webkitFullscreenElement)) sairTelaCheia();
+    if (e.type === "keydown" && (document.fullscreenElement || document.webkitFullscreenElement || document.querySelector(".jogo-overlay.tela-cheia-falsa"))) sairTelaCheia();
   } else if (e.key === "F1" || e.code === "F1") {
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
     if (e.type === "keydown" && !e.repeat) enviarEscAoDoom("keydown");
@@ -301,26 +307,28 @@ window.addEventListener("keyup", teclasDoom, true);
 
 /* Tela cheia dos jogos: botão entra, Esc do navegador sai */
 function sairTelaCheia() {
+  document.querySelectorAll(".jogo-overlay.tela-cheia-falsa").forEach((el) => el.classList.remove("tela-cheia-falsa"));
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   else if (document.webkitFullscreenElement) document.webkitExitFullscreen?.();
 }
+function telaCheiaFalsa(el) { el?.classList.add("tela-cheia-falsa"); }
 function entrarTelaCheia(el) {
   if (!el || document.fullscreenElement === el) return;
   const pedir = el.requestFullscreen || el.webkitRequestFullscreen;
-  if (!pedir) return; // iPhone/Safari: sem tela cheia de elemento; overlay ja cobre a tela
-  pedirTelaCheia(el).catch(() => pedirTelaCheia(document.documentElement).catch(() => {}));
+  if (!pedir) { telaCheiaFalsa(el); return; } // iPhone/Safari: overlay 100dvh cobre a tela
+  pedirTelaCheia(el).catch(() => pedirTelaCheia(document.documentElement).catch(() => telaCheiaFalsa(el)));
 }
 async function alternarTelaCheia(id) {
   const el = $(id);
   if (!el) return;
-  if (document.fullscreenElement || document.webkitFullscreenElement) sairTelaCheia();
+  if (el.classList.contains("tela-cheia-falsa") || document.fullscreenElement || document.webkitFullscreenElement) sairTelaCheia();
   else entrarTelaCheia(el);
 }
 document.querySelectorAll("[data-tela-cheia]").forEach((b) =>
   b.addEventListener("click", () => alternarTelaCheia(b.dataset.telaCheia)));
 document.addEventListener("fullscreenchange", () => {
   document.querySelectorAll("[data-tela-cheia]").forEach((b) => {
-    const ativo = document.fullscreenElement?.id === b.dataset.telaCheia;
+    const ativo = document.fullscreenElement?.id === b.dataset.telaCheia || $(b.dataset.telaCheia)?.classList.contains("tela-cheia-falsa");
     b.textContent = ativo ? "Sair da tela cheia (Esc)" : "⛶ Tela cheia";
     b.setAttribute("aria-pressed", String(Boolean(ativo)));
   });
@@ -984,15 +992,16 @@ function aplicarAvatar() {
   const pf = perfil();
   const cor = pf.cor ?? "#b81f2d";
   document.documentElement.style.setProperty("--avatar-cor", cor);
+  document.documentElement.style.setProperty("--cor-covil", cor);
+  document.body?.style.setProperty("--avatar-cor", cor);
   // HUD: foto/personagem + acessório + nickname (ou nível, sem nickname)
   const foto = $("hud-foto"), emoji = $("hud-personagem");
   const personagem = personagemAtual();
   if (foto) { foto.src = pf.foto || personagem.img; foto.hidden = false;
     foto.style.filter = `drop-shadow(0 0 6px ${cor})`; }
   // so o agente/HUD seguem o perfil; topo e hero tem carinhas proprias
-  const acImg = acessorioImg(pf.acessorio);
-  if (foto && acImg && !pf.foto) foto.src = acImg;
-  for (const id of ["caco-agente-img","caco-cabeca-img"]) { const el=$(id); if(el && !pf.foto) el.src = acImg || personagem.img; }
+  for (const id of ["caco-agente-img","caco-cabeca-img"]) { const el=$(id); if(el && !pf.foto) el.src = personagem.img; }
+  for (const id of ["agente-acessorio","cabeca-acessorio"]) { const el=$(id); if(el) el.innerHTML = pf.foto ? "" : acessorioHtml(); }
   if (emoji) emoji.hidden = true;
   // Personagem conectado: badges do Doom/mini-fase e recompensa
   document.querySelectorAll("[data-jogador-badge]").forEach((el) => {
@@ -1130,71 +1139,50 @@ function ligarConta() {
   });
 }
 
+let perfilAba = "perfil"; // "perfil" | "conquistas": cada aba so o seu conteudo
 function renderPerfil() {
   const s = estatisticas(topicos, estado, DESAFIOS, mapaExercicios);
   const titulos = ["Novato do covil", "Explorador", "Caçador de bugs", "Slayer de algoritmos", "Mestre do covil"];
   const titulo = titulos[Math.min(s.nivel - 1, titulos.length - 1)];
   const conquistasFeitas = CONQUISTAS.filter(([, , teste]) => teste(s)).length;
-  $("perfil").innerHTML = `
-    <div class="tela-cabeca cabeca-perfil"><div><h2 class="titulo-tela">Seu Perfil</h2><p class="subtitulo-tela">Acompanhe sua evolução no Covil.</p></div></div>
-    <div class="perfil-cabeca">
-      <span class="perfil-retrato" style="--avatar-cor:${escapar(perfil().cor ?? "#b81f2d")}">${rostoHtml("avatar-rosto")}</span>
-      <div class="perfil-identidade">
-        <b>${escapar(nickname() || "Visitante do covil")}</b>
-        <small>Nível ${s.nivel} · ${titulo}</small>
-        <div class="barra"><i style="width:${s.progressoNivel}%"></i></div>
-        <small>${s.xp.toLocaleString("pt-BR")} XP · ${s.progressoNivel}% pro próximo nível</small>
-      </div>
-      <div class="perfil-stats">
-        <span><b>${s.ofensiva}</b><small>dias seguidos</small></span>
-        <span><b>${s.xp.toLocaleString("pt-BR")}</b><small>XP</small></span>
-        <span><b>${conquistasFeitas}</b><small>conquistas</small></span>
-      </div>
-    </div>
-    ${s.diasProva >= 0 ? `<p class="meta">Prova do TCE-GO em 17/01/2027: faltam ${s.diasProva} dias.</p>` : ""}
-    ${contaHtml()}
-    ${areasConcluidas().length ? `<button class="fase-bonus" id="btn-fase-bonus-perfil">Treino temático desbloqueado (${areasConcluidas().length} área(s) concluída(s)) — jogar mini-fase</button>` : `<p class="meta">Conclui uma área inteira pra desbloquear a mini-fase temática dela. O Doom fica na recompensa, mais abaixo no Perfil.</p>`}
-    <h3>Meu personagem</h3>
-    <div class="avatar-editor">
-      <span class="avatar-preview" style="--avatar-cor:${escapar(perfil().cor ?? "#b81f2d")}">
-        ${rostoHtml("avatar-rosto")}</span>
-      <div>
-        <label class="perfil-campo">Nickname
-          <input id="perfil-nickname" type="text" maxlength="30" placeholder="Ex.: ZeSlayer"
-            value="${escapar(perfil().nickname ?? "")}" autocomplete="nickname"></label>
-        <p class="meta">Cara do Caco, no traço do covil</p>
-        <div class="avatar-opcoes">${Object.entries(PERSONAGENS).map(([id, pers]) =>
-          `<button type="button" class="secundario personagem-opcao ${perfil().personagem === id && !perfil().foto ? "selecionada" : ""}" data-personagem="${id}" aria-pressed="${perfil().personagem === id && !perfil().foto}"><img src="${pers.img}" alt=""> ${pers.nome}</button>`).join("")}</div>
-        <p class="meta">Foto de perfil (PNG, JPEG ou WebP, até 2 MB; reduzida aqui no aparelho)</p>
-        <div class="controles">
-          <label class="secundario btn-foto">Enviar foto<input id="perfil-foto" type="file" accept="image/png,image/jpeg,image/webp" hidden></label>
-          ${perfil().foto ? `<button type="button" class="secundario" id="btn-remover-foto">Remover foto</button>` : ""}
-        </div>
-        <p class="meta">Cor do covil</p>
-        <div class="avatar-opcoes">${["#b81f2d","#7d8c3a","#c97a26","#8a5aa0","#3a7d8c","#e8dcc8"].map((c)=>
-          `<button type="button" class="avatar-cor ${(perfil().cor ?? "#b81f2d") === c ? "selecionada" : ""}" data-avatar-cor="${c}" style="background:${c}" aria-label="Cor ${c}" aria-pressed="${(perfil().cor ?? "#b81f2d") === c}"></button>`).join("")}</div>
-        <p class="meta">Acessório desenhado (escolha a face e o acessório específico)</p>
-        <div class="avatar-opcoes">${Object.entries(ACESSORIOS).map(([id, ac]) =>
-          `<button type="button" class="secundario acessorio-opcao ${(perfil().acessorio ?? "") === id ? "selecionada" : ""}" data-avatar-acessorio="${id}" aria-pressed="${(perfil().acessorio ?? "") === id}"><span class="acessorio-previa">${ac.img ? `<img src="${ac.img}" alt="">` : "—"}</span> ${ac.nome}</button>`).join("")}</div>
-        <p class="meta">Sua carinha e acessório aparecem no HUD, no agente e na recompensa do Doom, conectados ao seu progresso.</p>
-      </div>
-    </div>
-    <h3>Fases já feitas</h3>
-    ${areasConcluidas().length ? areasConcluidas().map((g)=>`<div class="stat"><b>✓ ${escapar(g.area)}</b>
-      <small>${escapar(BLOCOS.find((b)=>b.id===g.bloco).nome)} · ${g.itens.length} aulas · fase bônus temática desbloqueada</small>
-      <div class="controles"><button class="primario" data-jogar-area="${escapar(g.area)}">Jogar fase temática</button></div></div>`).join("")
-      : `<p class="meta">Nenhuma área concluída ainda. Fecha uma área pra desbloquear a fase temática dela.</p>`}
-    ${recompensaHtml()}
-    <h3>Mapa da trilha</h3>
-    ${mapaTrilhaHtml()}
-    <h3>Dias de estudo</h3>
-    <p class="meta">Ofensiva de ${s.ofensiva} dia(s) · ${s.diasAtivos} dias ativos no app</p>
-    <div class="evolucao">${s.ultimos7Dias.map((d) => `<span title="${d.data}: ${d.acoes} ações"><i style="height:${Math.max(8, Math.min(100, d.acoes * 20))}%"></i><small>${d.rotulo}</small></span>`).join("")}</div>
-    <h3 id="conquistas-titulo">Suas Conquistas</h3><div class="conquistas">${CONQUISTAS.map(([nome, desc, teste], i) => `
+  if (perfilAba === "conquistas") {
+    $("perfil").innerHTML = `
+    <div class="mc-painel">
+      <h2 class="titulo-tela">Conquistas</h2>
+      <p class="meta">${conquistasFeitas}/${CONQUISTAS.length}</p>
+      <div class="conquistas">${CONQUISTAS.map(([nome, desc, teste], i) => `
       <div class="conquista ${teste(s) ? "desbloqueada" : ""}">
         <img src="assets/caras/${teste(s) ? ["comemorando","feliz","acessorios"][i % 3] : ["dormindo","cansado","pensando"][i % 3]}.png?v=20261212ai" alt="">
         <b>${nome}</b><small>${desc}</small>
-      </div>`).join("")}</div>`;
+      </div>`).join("")}</div>
+    </div>`;
+    return;
+  }
+  $("perfil").innerHTML = `
+    <div class="mc-painel">
+      <div class="mc-criacao">
+        <span class="perfil-retrato mc-retrato" style="--avatar-cor:${escapar(perfil().cor ?? "#b81f2d")}">${rostoHtml("avatar-rosto")}</span>
+        <div class="mc-opcoes">
+          <label class="perfil-campo mc-nome">Nome
+            <input id="perfil-nickname" type="text" maxlength="30" placeholder="DevCovil"
+              value="${escapar(perfil().nickname ?? "")}" autocomplete="nickname"></label>
+          <small class="mc-nivel">Nv ${s.nivel} · ${titulo} · ${s.xp.toLocaleString("pt-BR")} XP</small>
+          <div class="mc-linha"><span>Cara</span><div class="avatar-opcoes mc-caras">${Object.entries(PERSONAGENS).map(([id, pers]) =>
+            `<button type="button" class="mc-slot ${perfil().personagem === id && !perfil().foto ? "selecionada" : ""}" data-personagem="${id}" aria-pressed="${perfil().personagem === id && !perfil().foto}" title="${pers.nome}"><img src="${pers.img}" alt="${pers.nome}"></button>`).join("")}</div></div>
+          <div class="mc-linha"><span>Cor</span><div class="avatar-opcoes">${["#b81f2d","#7d8c3a","#c97a26","#8a5aa0","#3a7d8c","#e8dcc8"].map((c)=>
+            `<button type="button" class="avatar-cor ${(perfil().cor ?? "#b81f2d") === c ? "selecionada" : ""}" data-avatar-cor="${c}" style="background:${c}" aria-label="Cor ${c}" aria-pressed="${(perfil().cor ?? "#b81f2d") === c}"></button>`).join("")}</div></div>
+          <div class="mc-linha"><span>Acessório</span><div class="avatar-opcoes mc-acessorios">${Object.entries(ACESSORIOS).map(([id, ac]) =>
+            `<button type="button" class="mc-slot ${perfil().acessorio === id ? "selecionada" : ""}" data-avatar-acessorio="${id}" aria-pressed="${perfil().acessorio === id}" title="${ac.nome}">${ac.img ? `<img src="${ac.img}" alt="${ac.nome}">` : "—"}</button>`).join("")}</div></div>
+          <div class="controles mc-foto">
+            <label class="secundario btn-foto">Foto<input id="perfil-foto" type="file" accept="image/png,image/jpeg,image/webp" hidden></label>
+            ${perfil().foto ? `<button type="button" class="secundario" id="btn-remover-foto">Remover foto</button>` : ""}
+          </div>
+        </div>
+      </div>
+      ${contaHtml()}
+      ${areasConcluidas().length ? `<button class="fase-bonus" id="btn-fase-bonus-perfil">Mini-fase desbloqueada — jogar</button>` : ""}
+      ${recompensaHtml()}
+    </div>`;
   ligarPerfil();
 }
 
@@ -1258,7 +1246,7 @@ let timerCochiloCaco = null;
 function mudarCaraCaco(cara) {
   const escolhida = personagemAtual();
   const [img, rotulo] = cara === "normal"
-    ? [acessorioImg(perfil().acessorio) || escolhida.img, `sua carinha: ${escolhida.nome}`]
+    ? [escolhida.img, `sua carinha: ${escolhida.nome}`]
     : (CARAS_CACO[cara] ?? [escolhida.img, escolhida.nome]);
   for (const id of ["caco-agente-img", "caco-cabeca-img"]) {
     const el = $(id); if (el) el.src = img;
@@ -1611,15 +1599,17 @@ function navegar(destino) {
   document.querySelectorAll(".menu-item").forEach((b) =>
     b.classList.toggle("ativa", b.dataset.destino === destino));
   if (destino === "configuracoes" || destino === "sair") {
-    if ($("perfil").hidden) $("btn-perfil").click();
+    perfilAba = "perfil";
+    if ($("perfil").hidden) $("btn-perfil").click(); else renderPerfil();
     setTimeout(() => document.querySelector(destino === "sair" ? "#btn-sair-conta, .conta-caixa, #perfil h3" : ".conta-caixa, #perfil h3")
       ?.scrollIntoView({ behavior: "smooth" }), 350);
     return;
   }
   if (destino === "perfil" || destino === "conquistas") {
-    if ($("perfil").hidden) $("btn-perfil").click();
-    if (destino === "conquistas") setTimeout(() =>
-      $("conquistas-titulo")?.scrollIntoView({ behavior: "smooth" }), 350);
+    perfilAba = destino;
+    if ($("perfil").hidden) $("btn-perfil").click(); else { perfilAba = destino; renderPerfil(); }
+    perfilAba = destino; renderPerfil();
+    window.scrollTo({ top: 0, behavior: "smooth" });
     return;
   }
   if (!$("perfil").hidden) $("btn-perfil").click();

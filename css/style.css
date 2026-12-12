@@ -720,3 +720,27 @@ body{padding-bottom:24px}
   .painel-caco .caco-redim-nw{left:0;top:0}
   .btn-caco{bottom:96px}
 }
+
+/* ===== cor do Covil aplicada + acessorio elemento + perfil Minecraft + fullscreen mobile ===== */
+.perfil-retrato,.avatar-preview{box-shadow:0 0 0 3px var(--avatar-cor,#b81f2d),3px 3px 0 #000!important;background:color-mix(in srgb,var(--avatar-cor,#b81f2d) 22%,#000)}
+.rosto-wrap{position:relative;display:inline-block;line-height:0}
+.rosto-wrap>img{width:100%;height:100%;object-fit:contain}
+.acessorio-elemento{position:absolute;left:50%;top:2%;transform:translateX(-50%);width:62%!important;height:auto!important;object-fit:contain;pointer-events:none;image-rendering:pixelated}
+.acessorio-slot .acessorio-elemento{position:absolute;left:50%;top:2%;transform:translateX(-50%);width:62%}
+.mc-painel{border:2px solid #000;box-shadow:inset 0 0 0 1px var(--linha),3px 3px 0 #000;padding:14px;margin:12px 0}
+.mc-criacao{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.mc-retrato{flex:0 0 auto}
+.mc-opcoes{flex:1;min-width:240px;display:flex;flex-direction:column;gap:10px}
+.mc-nome{font-size:.85rem}.mc-nome input{width:100%}
+.mc-nivel{color:var(--muted)}
+.mc-linha{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mc-linha>span{min-width:76px;font-size:.85rem;color:var(--muted)}
+.mc-slot{width:52px;height:52px;display:grid;place-items:center;background:var(--preto);border:2px solid var(--linha);padding:2px}
+.mc-slot img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.mc-slot.selecionada{border-color:var(--avatar-cor,#b81f2d);box-shadow:0 0 0 2px var(--avatar-cor,#b81f2d)}
+.mc-caras .mc-slot img{width:44px;height:44px}
+.mc-foto{gap:8px}
+.jogo-overlay.tela-cheia-falsa{position:fixed!important;inset:0;width:100vw;height:100dvh;max-height:100dvh;padding:0;background:#000;z-index:9999}
+.jogo-overlay.tela-cheia-falsa .jogo-caixa,.jogo-overlay.tela-cheia-falsa .doom-caixa{width:100%;height:100%;max-height:none;border:0;box-shadow:none;background:#000;display:flex;flex-direction:column}
+.jogo-overlay.tela-cheia-falsa #doom-player,.jogo-overlay.tela-cheia-falsa #jogo-player{flex:none;width:min(100vw,calc(100dvh*4/3));height:auto;aspect-ratio:4/3;margin:auto}
+@media (max-width:760px){.mc-criacao{flex-direction:column}.mc-retrato{align-self:center}.mc-opcoes{min-width:0;width:100%}}
