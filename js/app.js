@@ -1,15 +1,15 @@
 // Covil Dev — app principal: tópicos, flashcards e prática.
 // Sem framework, sem build: abre com qualquer servidor estático.
-import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212o";
-import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange, definirSessaoAtiva } from "./estado.js?v=20261212o";
-import { consentimentoCookies, definirConsentimentoCookies, verificarConta, cadastrar, entrar, sair } from "./conta.js?v=20261212o";
-import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212o";
-import { gerarCards, filaDoDia, avaliar } from "./flashcards.js?v=20261212o";
-import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212o";
-import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212o";
-import { gerarAtividade, corrigirResposta, avaliarNivel } from "./atividade.js?v=20261212o";
-import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212o";
-import { limitarBolinha, grudarBorda, posicaoPainel } from "./caco-posicao.js?v=20261212o";
+import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212p";
+import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange, definirSessaoAtiva } from "./estado.js?v=20261212p";
+import { consentimentoCookies, definirConsentimentoCookies, verificarConta, cadastrar, entrar, sair } from "./conta.js?v=20261212p";
+import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212p";
+import { gerarCards, filaDoDia, avaliar } from "./flashcards.js?v=20261212p";
+import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212p";
+import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212p";
+import { gerarAtividade, corrigirResposta, avaliarNivel } from "./atividade.js?v=20261212p";
+import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212p";
+import { limitarBolinha, grudarBorda, posicaoPainel } from "./caco-posicao.js?v=20261212p";
 
 let estado = carregarEstado();
 let mapaExercicios = {};
@@ -104,6 +104,7 @@ function renderHud() {
   const stats = estatisticas(topicos, estado, DESAFIOS, mapaExercicios);
   if ($("topo-dias")) $("topo-dias").textContent = stats.ofensiva + (stats.ofensiva === 1 ? " dia" : " dias");
   if ($("topo-xp")) $("topo-xp").textContent = stats.xp.toLocaleString("pt-BR") + " XP";
+  if ($("topo-nickname")) $("topo-nickname").textContent = nickname() || "DevCovil";
 }
 function renderProgresso() {
   const g = progresso(topicos);
@@ -318,6 +319,11 @@ function abrirArea(bloco, area) {
 }
 
 function voltarParaLobby() {
+  // Lobby = Início das referências (hero + jornadas); fases só em Estudos.
+  document.body.dataset.tela = "inicio";
+  const cabeca = $("estudos-cabeca"); if (cabeca) cabeca.hidden = true;
+  document.querySelectorAll(".menu-item").forEach((b) =>
+    b.classList.toggle("ativa", b.dataset.destino === "inicio"));
   areaAberta = null;
   topicoAberto = null;
   mostrarSecao("secao-topicos");
@@ -1343,6 +1349,12 @@ function navegar(destino) {
   if (cabecaEstudos) cabecaEstudos.hidden = destino !== "estudos";
   document.querySelectorAll(".menu-item").forEach((b) =>
     b.classList.toggle("ativa", b.dataset.destino === destino));
+  if (destino === "configuracoes" || destino === "sair") {
+    if ($("perfil").hidden) $("btn-perfil").click();
+    setTimeout(() => document.querySelector(destino === "sair" ? "#btn-sair-conta, .conta-caixa, #perfil h3" : ".conta-caixa, #perfil h3")
+      ?.scrollIntoView({ behavior: "smooth" }), 350);
+    return;
+  }
   if (destino === "perfil" || destino === "conquistas") {
     if ($("perfil").hidden) $("btn-perfil").click();
     if (destino === "conquistas") setTimeout(() =>

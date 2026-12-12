@@ -1328,3 +1328,176 @@ body[data-tela="estudos"] .jornada small{font-size:1rem}
   body[data-tela="estudos"] .blocos{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){.hero-caco{animation:none}.btn-caco img{transition:none}}
+
+/* ===== CÓPIA FIEL das 6 referências do Luis (2026-12-12) =====
+   Pedra escura, cantos quase retos, serifada, vermelho/vinho/preto
+   chapado. Sem vidro, sem pílula moderna, sem degradê de IA. */
+:root{--fundo:#0a0405;--superficie:#150a0c;--superficie2:#1d0f12;--texto:#f0e6da;
+  --muted:#b8a08e;--borda:#4a2620;--vinho:#7f0d20;--sangue:#c81e3a;--brasa:#e03040;
+  --ouro:#d9a441;--serifada:"Fraunces",Georgia,serif;--marca2:"Cinzel",Georgia,serif;
+  --corpo:Georgia,"Times New Roman",serif}
+body{background:#0a0405;font-family:var(--corpo)}
+body::before,body::after{display:none!important}
+*{border-radius:2px!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.btn-caco,.hud-face-wrap,.conquista::before,.cartao-area .no,.linha-topico .no{border-radius:50%!important}
+.app{grid-template-columns:152px minmax(0,1fr);max-width:1280px;margin:auto;
+  border-left:2px solid #2c1512;border-right:2px solid #2c1512;background:#0d0507}
+/* Sidebar estreita de pedra */
+.menu-lateral{position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;
+  padding:18px 0 14px;background:#100607 url("../assets/cenas/muralha.jpg") center/cover;
+  background-blend-mode:multiply;border-right:3px solid #3a1b16;box-shadow:inset -6px 0 12px rgba(0,0,0,.7)}
+.menu-lateral .home{margin:0 10px 18px;padding-bottom:14px;border-bottom:1px solid #3a1b16}
+.menu-lateral .logo img{width:64px;height:64px}
+.marca{font-size:1.3rem;letter-spacing:.18em}
+.menu-itens{gap:2px;padding:0 8px}
+.menu-item{padding:10px 12px;font-family:var(--corpo);font-size:.95rem;font-weight:400;
+  color:#cbb49c;border:1px solid transparent;background:transparent;transition:none}
+.menu-item span{color:#a98a76;font-size:.85rem}
+.menu-item:hover{background:#1d0d10;color:var(--texto);transform:none}
+.menu-item.ativa{background:#7f0d20;color:#fff;border-color:#a51b31;box-shadow:none}
+.menu-item.ativa span{color:#fff}
+.menu-rodape{margin-top:auto;padding:12px 8px 0;border-top:1px solid #3a1b16;display:flex;flex-direction:column;gap:2px}
+/* Topo fino */
+.topo{max-width:none;padding:10px 22px;border-bottom:2px solid #2c1512;background:#0d0507}
+.progresso-geral{display:none}
+.topo-stats{margin-left:auto;gap:0;font-size:.9rem;color:#e8d8c4}
+.topo-stats>span{padding:0 16px;border-right:1px solid #4a2620}
+.topo-stats b{font-weight:600}
+.btn-perfil{background:transparent;border:0;padding:4px 0 4px 16px;font-family:var(--corpo);
+  font-size:.95rem;color:#e8d8c4;clip-path:none}
+main{max-width:none;padding:20px 26px 30px}
+footer{padding:0 26px 90px;color:var(--muted)}
+/* Hero igual referência 1 */
+.hero{min-height:270px;border:2px solid #3a1b16;background:#160709;box-shadow:none;margin-bottom:22px}
+.hero-arte{width:62%}
+.hero::after{background:linear-gradient(90deg,#0d0507 0%,rgba(13,5,7,.92) 30%,rgba(13,5,7,.25) 55%,transparent 75%)}
+.hero-texto{padding:32px 36px}
+.hero-ola{font-size:1.3rem}
+.hero-texto h2{font-family:var(--serifada);font-weight:700;font-size:clamp(2.4rem,5vw,3.6rem);
+  color:#d8263f;text-shadow:2px 2px 0 #000}
+.hero-texto h2 span{color:#d8263f}
+.hero-lema{font-size:1.1rem;margin-bottom:18px}
+.btn-hero,.primario{background:#a81627;border:1px solid #d8263f;color:#fff;font-family:var(--corpo);
+  font-size:.98rem;padding:11px 22px;box-shadow:3px 3px 0 rgba(0,0,0,.6);clip-path:none}
+.btn-hero:hover,.primario:hover{background:#c81e3a;box-shadow:3px 3px 0 rgba(0,0,0,.6)}
+.secundario{background:#1d0f12;border:1px solid #4a2620;color:#e8d8c4;font-family:var(--corpo);
+  padding:10px 18px;box-shadow:none;clip-path:none}
+.hero-proxima{font-size:.88rem}
+.titulo-secao{font-family:var(--serifada);font-size:1.35rem;margin:20px 0 12px}
+/* Jornadas: 3 cartões pedra */
+.blocos{gap:14px}
+.jornada{background:#150a0c;border:2px solid #3a1b16;box-shadow:none;padding:0}
+.jornada:hover{transform:none;border-color:#7f0d20;box-shadow:none}
+.jornada.ativo{outline:2px solid #a51b31;outline-offset:-2px}
+.jornada-arte{height:112px;border-bottom:2px solid #3a1b16}
+.jornada b{font-family:var(--serifada);font-size:1.15rem;padding:12px 16px 2px}
+.jornada small{padding:0 16px 4px;line-height:1.45}
+.jornada-rodape{padding:10px 16px 14px}
+.jornada-rodape .barra{height:6px;background:#33161a;border:0;clip-path:none}
+.barra>i{background:#c81e3a!important}
+.jornada-contagem{display:none!important}
+/* Início = só hero + jornadas (referência 1); fases ficam em Estudos */
+body:not([data-tela="estudos"]) #fases-titulo,
+body:not([data-tela="estudos"]) #lista-areas{display:none}
+body[data-tela="estudos"] .hero,body[data-tela="estudos"] #jornadas{display:none}
+body[data-tela="estudos"] #fases-titulo{display:block}
+/* Cabeçalhos de tela com cena à direita */
+.estudos-cabeca,.tela-cabeca,.aula-cabeca{border:2px solid #3a1b16;background:#120709;min-height:128px}
+.estudos-cabeca h2,.titulo-tela{font-family:var(--serifada);font-size:2.1rem}
+.subtitulo-tela{font-size:1rem}
+/* Estudos: linhas horizontais */
+body[data-tela="estudos"] .jornada{display:grid;grid-template-columns:230px 1fr;min-height:138px}
+body[data-tela="estudos"] .jornada-arte{height:100%;min-height:138px;border-bottom:0;border-right:2px solid #3a1b16}
+body[data-tela="estudos"] .jornada b{font-size:1.45rem;padding-top:18px}
+body[data-tela="estudos"] .jornada-contagem{display:block!important;color:#e03040;font-size:.95rem;padding:2px 16px 14px}
+body[data-tela="estudos"] .jornada-rodape{display:none}
+.cartao-area,.linha-topico{background:#150a0c;border:2px solid #3a1b16;box-shadow:none;padding:13px 16px}
+.cartao-area:hover,.linha-topico:hover{transform:none;border-color:#7f0d20}
+.cartao-area .no,.linha-topico .no{background:#2b1418;border:1px solid #4a2620;color:#d9a441}
+.migalhas{color:#c86a5a;font-size:.9rem}
+/* Aula */
+.aula-cena{border:2px solid #3a1b16;box-shadow:none}
+.aula-progresso .barra{border-radius:0!important;height:8px}
+.chip{background:#1d0f12;border:1px solid #4a2620;color:#cbb49c;font-family:var(--corpo)}
+.topico,.perfil,.desafio,.criar-card,.questao,.stat,.teste,.cartao-link{
+  background:#150a0c;border:2px solid #3a1b16;box-shadow:none}
+input,select,textarea{background:#0d0507;border:1px solid #4a2620;color:var(--texto);font-family:var(--corpo)}
+textarea.codigo,.terminal-codigo{font-family:ui-monospace,Menlo,Consolas,monospace;background:#080304}
+/* Prática */
+.editor-caixa,.testes-caixa{border:2px solid #3a1b16;background:#0d0507}
+.fase-rotulo{color:#c86a5a;letter-spacing:.08em}
+.btn-executar{min-width:180px}
+/* Flashcards */
+#baralhos .bloco{background:#150a0c;border:2px solid #3a1b16;color:var(--texto);font-family:var(--serifada)}
+#baralhos .bloco.ativo{outline:2px solid #a51b31}
+.card-flash{background:#1a0d10;border:2px solid #4a2620;min-height:250px;box-shadow:none}
+.card-flash .frente{font-family:var(--serifada);font-size:1.45rem;line-height:1.4}
+.flash-acoes button{padding:12px 20px}
+/* Perfil igual referência 6 */
+.perfil-cabeca{display:grid;grid-template-columns:150px 1fr;gap:18px;border:0;background:transparent;padding:0}
+.perfil-retrato{width:150px;height:150px;border:2px solid #4a2620;background:#0d0507}
+.perfil-retrato img{width:138px;height:138px}
+.perfil-identidade{border:2px solid #3a1b16;background:#150a0c;padding:18px 20px}
+.perfil-identidade b{font-family:var(--serifada);font-size:1.6rem}
+.perfil-identidade .barra{height:8px;background:#33161a;border:0}
+.perfil-stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.perfil-stats span{border:2px solid #3a1b16;background:#150a0c;padding:14px;text-align:center}
+.perfil-stats b{font-family:var(--serifada);font-size:1.4rem}
+.conquista{background:#150a0c;border:2px solid #3a1b16;box-shadow:none}
+.conquista.desbloqueada{box-shadow:none;border-color:#8a5a2b}
+.avatar-cor{border-radius:50%!important}
+.avatar-preview{border:2px solid #4a2620;background:#0d0507}
+/* HUD pedra chapado */
+.hud{left:152px;background:#100607;border-top:3px solid #3a1b16;box-shadow:none}
+.hud-cel{background:transparent;border-right:1px solid #2c1512}
+.hud-cel small{font-family:var(--corpo);color:#a98a76}
+.hud-cel b{font-family:var(--serifada);color:var(--texto)}
+/* Chat do Caco: pedra, reto; agente só a imagenzinha */
+.painel-caco{background:#150a0c;border:2px solid #4a2620;box-shadow:6px 6px 0 rgba(0,0,0,.55)}
+.caco-cabeca{background:#1d0f12;border-bottom:2px solid #3a1b16}
+.caco-abas button,.caco-atalhos button{background:#1d0f12;border:1px solid #4a2620;color:#e8d8c4;font-family:var(--corpo)}
+.caco-abas button.ativa{background:#7f0d20;color:#fff}
+.msg{border:1px solid #3a1b16;background:#1d0f12}
+.msg.eu{background:#7f0d20;color:#fff}
+.caco-enviar input{background:#0d0507;border:1px solid #4a2620}
+.caco-enviar-btn{background:#a81627;border:1px solid #d8263f;color:#fff}
+.banner-cookies{background:#150a0c;border:2px solid #4a2620;box-shadow:6px 6px 0 rgba(0,0,0,.55)}
+.jogo-caixa{background:#100607;border:3px solid #4a2620;box-shadow:none}
+.fase-bonus{background:#1d0f12;border:2px solid #8a5a2b;color:#e8d8c4;font-family:var(--corpo)}
+.btn-jogo{background:#a81627;border:1px solid #d8263f;color:#fff;font-family:var(--corpo);padding:12px 24px}
+#carregando{background:#0a0405}
+.wm-carga{font-family:var(--marca2);letter-spacing:.14em}
+/* Celular: sidebar vira barra inferior de pedra */
+@media (max-width:860px){
+  .app{grid-template-columns:1fr;border:0}
+  .menu-lateral{position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;z-index:60;
+    flex-direction:row;padding:4px 2px calc(4px + env(safe-area-inset-bottom));
+    border-right:0;border-top:3px solid #3a1b16;background:#100607}
+  .menu-lateral .home,.menu-rodape{display:none}
+  .menu-itens{flex-direction:row;width:100%;padding:0;gap:0}
+  .menu-item{flex:1;flex-direction:column;gap:1px;padding:7px 1px;font-size:.64rem;
+    text-align:center;min-height:50px;justify-content:center;border:0}
+  .menu-item.ativa{box-shadow:inset 0 3px #e8483f}
+  .conteudo{padding-bottom:150px}
+  .hud{left:0;bottom:calc(58px + env(safe-area-inset-bottom))}
+  .topo{padding:8px 14px}
+  .topo-stats>span{padding:0 10px}
+  main{padding:14px 14px 24px}
+  .hero{min-height:290px}
+  .hero-texto{padding:24px 20px 84px}
+  .blocos{grid-template-columns:1fr}
+  body[data-tela="estudos"] .jornada{grid-template-columns:118px 1fr;min-height:112px}
+  body[data-tela="estudos"] .jornada-arte{min-height:112px}
+  body[data-tela="estudos"] .jornada b{font-size:1.15rem;padding-top:10px}
+  .perfil-cabeca{grid-template-columns:104px 1fr;gap:12px}
+  .perfil-retrato{width:104px;height:104px}
+  .perfil-retrato img{width:94px;height:94px}
+  .perfil-stats{gap:8px}
+  .aula-palco,.pratica-palco{grid-template-columns:1fr}
+  .flash-acoes button{min-width:0;flex:1}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .hero{min-height:210px}
+  .blocos{grid-template-columns:repeat(3,1fr)}
+  body[data-tela="estudos"] .blocos{grid-template-columns:1fr}
+}
