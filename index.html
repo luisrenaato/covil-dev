@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Press+Start+2P&family=Teko:wght@500;600;700&family=VT323&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261212e">
+<link rel="stylesheet" href="css/style.css?v=20261212f">
 </head>
 <body>
 <div id="carregando" role="status" aria-live="polite">
@@ -139,6 +139,16 @@
   <div class="hud-cel"><small>AMMO</small><b id="hud-ammo">0</b></div>
   <div class="hud-cel hud-arms"><small>ARMS</small><b id="hud-arms">- - -</b></div>
 </div>
+<section class="jogo-overlay doom-overlay" id="doom-overlay" hidden aria-label="Doom shareware jogável">
+  <div class="jogo-caixa doom-caixa">
+    <div class="jogo-topo"><b>DOOM</b><span>Episódio shareware original (1993), direto no app, sem site intermediário</span>
+      <button class="secundario" id="doom-fechar">Sair ✕</button></div>
+    <div id="doom-player" aria-label="Doom shareware rodando no navegador"></div>
+    <p class="meta" id="doom-status">Carregando o Doom…</p>
+    <p class="meta">Controles: setas anda e vira · Ctrl atira · Espaço abre porta · Shift corre · , e . desliza · 1–7 armas · Esc menu · Tab mapa. No celular, use os controles na tela do player (teclado virtual e botões). Som liga após o primeiro toque/clique.</p>
+    <p class="meta">Shareware redistribuível da id Software (episódio 1, v1.9), rodando via js-dos/DOSBox no navegador. Não é o jogo comercial completo.</p>
+  </div>
+</section>
 <section class="jogo-overlay freedoom-overlay" id="freedoom-overlay" hidden aria-label="Freedoom completo">
   <div class="jogo-caixa freedoom-caixa">
     <div class="jogo-topo"><b>FREEDOOM COMPLETO</b><span>Jogo completo gratuito estilo Doom clássico, roda no navegador</span>
@@ -166,6 +176,6 @@
     <p class="meta">Teclado: WASD/setas anda e vira · espaço atira · toque nos botões no celular</p>
   </div>
 </section>
-<script type="module" src="js/app.js?v=20261212e"></script>
+<script type="module" src="js/app.js?v=20261212f"></script>
 </body>
 </html>

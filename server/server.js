@@ -35,11 +35,11 @@ const LIMITE_CONTEXTO = 8000; // caracteres das estatísticas enviadas
 const HEADERS_SEGURANCA = {
   "Content-Security-Policy": [
     "default-src 'self'",
-    "script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'",
-    "style-src 'self' https://fonts.googleapis.com 'unsafe-inline'",
+    "script-src 'self' https://cdn.jsdelivr.net https://v8.js-dos.com 'wasm-unsafe-eval'",
+    "style-src 'self' https://fonts.googleapis.com https://v8.js-dos.com 'unsafe-inline'",
     "font-src 'self' https://fonts.gstatic.com",
-    "img-src 'self' data:",
-    "connect-src 'self' https://text.pollinations.ai https://api.llm7.io https://cdn.jsdelivr.net",
+    "img-src 'self' data: blob:",
+    "connect-src 'self' https://text.pollinations.ai https://api.llm7.io https://cdn.jsdelivr.net https://v8.js-dos.com",
     "worker-src 'self' blob:",
     "frame-src https://doom.spipu.net",
     "object-src 'none'",

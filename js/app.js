@@ -1,13 +1,13 @@
 // Covil Dev — app principal: tópicos, flashcards e prática.
 // Sem framework, sem build: abre com qualquer servidor estático.
-import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212e";
-import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange } from "./estado.js?v=20261212e";
-import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212e";
-import { gerarCards, filaDoDia, avaliar } from "./flashcards.js?v=20261212e";
-import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212e";
-import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212e";
-import { gerarAtividade, corrigirResposta, avaliarNivel } from "./atividade.js?v=20261212e";
-import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212e";
+import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212f";
+import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange } from "./estado.js?v=20261212f";
+import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212f";
+import { gerarCards, filaDoDia, avaliar } from "./flashcards.js?v=20261212f";
+import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212f";
+import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212f";
+import { gerarAtividade, corrigirResposta, avaliarNivel } from "./atividade.js?v=20261212f";
+import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212f";
 
 let estado = carregarEstado();
 let mapaExercicios = {};
@@ -123,18 +123,22 @@ function mapaTrilhaHtml() {
 }
 
 
-/* ---------- Freedoom: recompensa grande (jogo completo gratuito) ---------- */
+/* ---------- Doom shareware direto + Freedoom completo ---------- */
 const FREEDOOM_URL = "https://doom.spipu.net/";
 function freedoomHtml() {
-  return `<section class="freedoom-cartao" aria-label="Freedoom completo">
-    <button class="btn-freedoom" data-freedoom>▶ JOGAR FREEDOOM COMPLETO</button>
-    <p><b>A recompensa grande do covil:</b> jogo completo e gratuito estilo Doom clássico (motor Doom, conteúdo livre do projeto Freedoom, licença BSD), direto no navegador. Não é o Doom comercial nem usa arte dele: é o Freedoom, feito pra ser livre. As mini-fases temáticas continuam como treino do assunto.</p>
-    <p class="meta">Controles: WASD/setas anda · mouse vira · Ctrl/clique atira · Espaço abre porta · Shift corre. No celular, controles na tela.</p>
+  return `<section class="freedoom-cartao" aria-label="Doom jogável">
+    <button class="btn-freedoom" data-doom>▶ JOGAR DOOM</button>
+    <p><b>Direto no app, sem site intermediário:</b> o episódio shareware original do Doom (1993, v1.9), que a id Software liberou pra redistribuir, rodando aqui dentro via DOSBox no navegador. Clicou, bootou, jogou.</p>
+    <button class="btn-freedoom-secundario" data-freedoom>▶ FREEDOOM COMPLETO (jogo inteiro gratuito)</button>
+    <p class="meta">O Freedoom é a segunda opção: jogo completo e gratuito estilo Doom clássico (conteúdo livre, licença BSD), abre embutido. As mini-fases temáticas continuam como treino do assunto.</p>
+    <p class="meta">Controles: setas anda e vira · Ctrl atira · Espaço abre porta · Shift corre. No celular, controles na tela.</p>
   </section>`;
 }
 function ligarFreedoom(raiz = document) {
   raiz.querySelectorAll("[data-freedoom]").forEach((b) =>
     b.addEventListener("click", abrirFreedoom));
+  raiz.querySelectorAll("[data-doom]").forEach((b) =>
+    b.addEventListener("click", abrirDoom));
 }
 function abrirFreedoom() {
   const frame = $("freedoom-frame");
@@ -142,6 +146,52 @@ function abrirFreedoom() {
   $("freedoom-overlay").hidden = false;
 }
 $("freedoom-fechar")?.addEventListener("click", () => { $("freedoom-overlay").hidden = true; });
+
+let doomProps = null;
+let doomCarregando = null;
+function carregarJsDos() {
+  if (window.Dos) return Promise.resolve();
+  if (doomCarregando) return doomCarregando;
+  doomCarregando = new Promise((resolve, reject) => {
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = "https://v8.js-dos.com/latest/js-dos.css";
+    document.head.appendChild(css);
+    const script = document.createElement("script");
+    script.src = "https://v8.js-dos.com/latest/js-dos.js";
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error("js-dos não carregou"));
+    document.head.appendChild(script);
+  });
+  return doomCarregando;
+}
+async function abrirDoom() {
+  $("doom-overlay").hidden = false;
+  const status = $("doom-status");
+  if (doomProps) { status.textContent = "Doom rodando. Bom jogo, Slayer."; return; }
+  status.textContent = "Carregando o Doom… (primeira vez baixa o emulador, uns segundos)";
+  try {
+    await carregarJsDos();
+    doomProps = window.Dos($("doom-player"), {
+      url: "assets/doom-shareware.jsdos",
+      autoStart: true,
+      theme: "black",
+      backend: "dosbox",
+      imageRendering: "pixelated",
+      renderAspect: "4/3",
+      mouseCapture: false,
+      onEvent: (evento) => {
+        if (evento === "ci-ready") status.textContent = "Doom rodando. Bom jogo, Slayer.";
+      },
+    });
+  } catch {
+    status.textContent = "Não consegui carregar o emulador agora (rede?). Fecha e tenta de novo, ou joga o Freedoom completo.";
+  }
+}
+$("doom-fechar")?.addEventListener("click", async () => {
+  $("doom-overlay").hidden = true;
+  if (doomProps) { try { await doomProps.stop(); } catch {} doomProps = null; $("doom-player").innerHTML = ""; }
+});
 
 /* ---------- lobby de áreas -> página da área -> página da aula ---------- */
 function cartaoLink(rotulo, celula) {
