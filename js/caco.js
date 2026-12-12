@@ -1,11 +1,12 @@
 // Caco, o agente do covil: acompanha o desempenho real e tira dúvidas.
 //
-// Sem chave de IA, ele responde localmente a partir dos seus dados:
-// próximo passo, plano do dia, onde está travado, teste com exercício e
-// resumo de desempenho. Com o backend opcional (server/) e uma chave no
-// servidor (COVIL_IA_CHAVE), as perguntas livres vão para a IA de verdade,
-// levando um resumo das suas estatísticas como contexto. A chave nunca
-// passa pelo navegador.
+// Ele responde localmente a partir dos seus dados: próximo passo, plano do
+// dia, onde está travado, teste com exercício e resumo de desempenho. Com o
+// backend opcional (server/), as perguntas livres tentam, nesta ordem, a IA
+// com chave própria (COVIL_IA_CHAVE no servidor), um provedor gratuito sem
+// chave e, se tudo falhar, estas respostas locais — sempre levando um
+// resumo das suas estatísticas como contexto. A chave nunca passa pelo
+// navegador.
 import { BLOCOS } from "./dados.js";
 import { filaDoDia, gerarCards } from "./flashcards.js";
 
@@ -188,11 +189,12 @@ export function respostaLocal(pergunta, topicos, estado, desafios, mapaExercicio
     t.titulo.toLowerCase().split(/\s+/).some((palavra) => palavra.length > 4 && p.includes(palavra)));
   if (achado)
     return `Sobre ${achado.titulo} (${achado.area}): o que estudar é ${achado.estudar}.\nNo tópico da trilha tem vídeo, material gratuito e exercícios com gabarito. Quer que eu te teste nele? É só pedir "me testa".`;
-  return "Essa eu respondo melhor com a IA ligada no backend (server/ com COVIL_IA_CHAVE). Sem ela, eu te ajudo com seus números: pergunta o que estudar hoje, onde você está travado, seu desempenho, ou pede um teste com exercício.";
+  return "Essa eu respondo melhor com o backend rodando (node server/server.js): lá eu tento a IA gratuita sem chave, ou a sua chave própria se você configurar. Sem backend, eu te ajudo com seus números: pergunta o que estudar hoje, onde você está travado, seu desempenho, ou pede um teste com exercício.";
 }
 
 /**
- * Pergunta ao Caco: tenta a IA do backend; sem backend/chave, responde local.
+ * Pergunta ao Caco: tenta a IA do backend (chave própria, depois gratuito
+ * sem chave); sem backend ou com tudo fora do ar, responde local.
  * Retorna {resposta, viaIa}.
  */
 export async function perguntarAoCaco(pergunta, topicos, estado, desafios, mapaExercicios) {

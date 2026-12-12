@@ -3,8 +3,9 @@
 // Serve os arquivos estáticos da raiz do repositório e expõe uma API mínima
 // para guardar o estado do app (o mesmo objeto que o navegador salva no
 // localStorage), permitindo continuar de onde parou em outro aparelho.
-// Também expõe POST /api/caco: o agente Caco com IA opcional, ativado só se
-// a variável de ambiente COVIL_IA_CHAVE estiver definida (veja o README).
+// Também expõe POST /api/caco: o agente Caco tenta, nesta ordem, a IA com
+// chave própria (COVIL_IA_CHAVE), um provedor gratuito sem chave e, se tudo
+// falhar, devolve erro para o frontend cair nas respostas locais (README).
 //
 // Uso:  node server/server.js          (porta 8000, ou $PORT)
 // Veja server/README.md. Sem o servidor, o app funciona igual, só local.
@@ -21,7 +22,8 @@ const RAIZ = path.resolve(__dirname, ".."); // raiz do repositório
 const ARQUIVO_ESTADO = path.join(__dirname, "estado.json");
 const LIMITE_CORPO = 2 * 1024 * 1024; // ~2 MB, folga de sobra para o estado
 const PORTA = Number(process.env.PORT) || 8000;
-const TEMPO_LIMITE_IA_MS = 30 * 1000; // teto de espera pela resposta da IA
+const TEMPO_LIMITE_IA_MS = 30 * 1000; // teto de espera pela IA com chave
+const TEMPO_LIMITE_GRATIS_MS = 20 * 1000; // teto do provedor gratuito sem chave
 
 const TIPOS = {
   ".html": "text/html; charset=utf-8",
@@ -155,7 +157,57 @@ function configIa() {
     chave: process.env.COVIL_IA_CHAVE || "",
     url: process.env.COVIL_IA_URL || "https://api.openai.com/v1/chat/completions",
     modelo: process.env.COVIL_IA_MODELO || "gpt-4o-mini",
+    // Provedor gratuito sem chave (Pollinations, endpoint OpenAI-compatível).
+    // Instável/limitado por natureza: é o plano B, não a base. Desliga com
+    // COVIL_IA_GRATIS=0. URL/modelo sobrescrevíveis para trocar de provedor.
+    gratisLigado: process.env.COVIL_IA_GRATIS !== "0",
+    gratisUrl: process.env.COVIL_IA_GRATIS_URL || "https://text.pollinations.ai/openai",
+    gratisModelo: process.env.COVIL_IA_GRATIS_MODELO || "openai-fast",
   };
+}
+
+// Chama um endpoint de chat OpenAI-compatível e devolve o texto da resposta.
+// Lança erro genérico em qualquer falha; detalhes do provedor e a chave
+// nunca são repassados ao navegador nem escritos no log.
+async function chamarChat({ url, modelo, chave, mensagens, tempoLimiteMs }) {
+  const controle = new AbortController();
+  const temporizador = setTimeout(() => controle.abort(), tempoLimiteMs);
+  let respostaIa;
+  try {
+    respostaIa = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(chave ? { Authorization: `Bearer ${chave}` } : {}),
+      },
+      body: JSON.stringify({ model: modelo, messages: mensagens }),
+      signal: controle.signal,
+    });
+  } catch (erro) {
+    console.error("Falha ao chamar a IA:", erro.name);
+    throw erro;
+  } finally {
+    clearTimeout(temporizador);
+  }
+  if (!respostaIa.ok) {
+    console.error("IA respondeu com erro, status:", respostaIa.status);
+    throw new Error(`ia-status-${respostaIa.status}`);
+  }
+  let dadosIa;
+  try {
+    dadosIa = await respostaIa.json();
+  } catch {
+    throw new Error("ia-resposta-invalida");
+  }
+  const conteudo = dadosIa?.choices?.[0]?.message?.content;
+  // A maioria dos provedores devolve texto; alguns devolvem partes.
+  const resposta = Array.isArray(conteudo)
+    ? conteudo.map((parte) => (typeof parte?.text === "string" ? parte.text : "")).join("")
+    : conteudo;
+  if (typeof resposta !== "string" || !resposta.trim()) {
+    throw new Error("ia-resposta-vazia");
+  }
+  return resposta.trim();
 }
 
 function receberCaco(req, res) {
@@ -170,67 +222,45 @@ function receberCaco(req, res) {
       return responderErro(400, "contexto deve ser texto");
     }
 
-    const { chave, url, modelo } = configIa();
-    if (!chave) {
-      // Sem IA configurada: o frontend cai nas respostas locais do Caco.
-      return responderErro(501, "ia-nao-configurada");
+    const mensagens = [
+      { role: "system", content: PROMPT_SISTEMA_CACO },
+      {
+        role: "user",
+        content:
+          `Estatísticas atuais de quem está estudando:\n${contexto?.trim() || "(sem contexto)"}` +
+          `\n\nMensagem:\n${mensagem.trim()}`,
+      },
+    ];
+    const config = configIa();
+
+    // 1) Chave própria, se existir: caminho confiável.
+    if (config.chave) {
+      try {
+        const resposta = await chamarChat({
+          url: config.url, modelo: config.modelo, chave: config.chave,
+          mensagens, tempoLimiteMs: TEMPO_LIMITE_IA_MS,
+        });
+        return responderJson(res, 200, { resposta, modo: "chave" });
+      } catch {
+        // Cai para o gratuito; se ele também falhar, o cliente usa o local.
+      }
     }
 
-    const controle = new AbortController();
-    const temporizador = setTimeout(() => controle.abort(), TEMPO_LIMITE_IA_MS);
-    let respostaIa;
-    try {
-      respostaIa = await fetch(url, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${chave}`,
-        },
-        body: JSON.stringify({
-          model: modelo,
-          messages: [
-            { role: "system", content: PROMPT_SISTEMA_CACO },
-            {
-              role: "user",
-              content:
-                `Estatísticas atuais de quem está estudando:\n${contexto?.trim() || "(sem contexto)"}` +
-                `\n\nMensagem:\n${mensagem.trim()}`,
-            },
-          ],
-        }),
-        signal: controle.signal,
-      });
-    } catch (erro) {
-      // Só o nome do erro no log: nada de cabeçalhos ou chave.
-      console.error("Falha ao chamar a IA:", erro.name);
-      if (erro.name === "AbortError") return responderErro(504, "ia-tempo-esgotado");
-      return responderErro(502, "ia-indisponivel");
-    } finally {
-      clearTimeout(temporizador);
+    // 2) Provedor gratuito sem chave: instável/limitado, mas zero cadastro.
+    if (config.gratisLigado) {
+      try {
+        const resposta = await chamarChat({
+          url: config.gratisUrl, modelo: config.gratisModelo, chave: "",
+          mensagens, tempoLimiteMs: TEMPO_LIMITE_GRATIS_MS,
+        });
+        return responderJson(res, 200, { resposta, modo: "gratis" });
+      } catch {
+        // Sem drama: o frontend cai nas respostas locais do Caco.
+      }
     }
 
-    if (!respostaIa.ok) {
-      // O corpo do erro do provedor não é repassado (pode trazer detalhes
-      // da conta); fica só o status no log do servidor.
-      console.error("IA respondeu com erro, status:", respostaIa.status);
-      return responderErro(502, "ia-indisponivel");
-    }
-
-    let dadosIa;
-    try {
-      dadosIa = await respostaIa.json();
-    } catch {
-      return responderErro(502, "ia-indisponivel");
-    }
-    const conteudo = dadosIa?.choices?.[0]?.message?.content;
-    // A maioria dos provedores devolve texto; alguns devolvem partes.
-    const resposta = Array.isArray(conteudo)
-      ? conteudo.map((parte) => (typeof parte?.text === "string" ? parte.text : "")).join("")
-      : conteudo;
-    if (typeof resposta !== "string" || !resposta.trim()) {
-      return responderErro(502, "ia-indisponivel");
-    }
-    responderJson(res, 200, { resposta: resposta.trim() });
+    // 3) Nada respondeu: erro genérico, cliente usa o fallback local.
+    return responderErro(502, "ia-indisponivel");
   });
 }
 
@@ -308,6 +338,11 @@ const servidor = http.createServer((req, res) => {
 });
 
 servidor.listen(PORTA, () => {
-  const ia = configIa().chave ? "IA do Caco ligada" : "IA do Caco desligada (sem COVIL_IA_CHAVE)";
+  const config = configIa();
+  const ia = config.chave
+    ? "IA do Caco com chave própria (gratuito sem chave de reserva)"
+    : config.gratisLigado
+      ? "IA do Caco no modo gratuito sem chave (instável; chave própria é o caminho confiável)"
+      : "IA do Caco desligada (respostas locais)";
   console.log(`Covil Dev no ar: http://localhost:${PORTA} (estado em server/estado.json; ${ia})`);
 });

@@ -2,8 +2,8 @@
 
 Servidor em Node puro, **zero dependências**: serve o app (arquivos estáticos
 da raiz do repositório), guarda o estado de estudos num arquivo para você
-continuar de onde parou em outro aparelho e, se você configurar uma chave,
-liga a IA do agente Caco. Sem ele, o app funciona igual — o progresso fica
+continuar de onde parou em outro aparelho e liga a IA do agente Caco
+(com chave própria, ou gratuita sem chave). Sem ele, o app funciona igual — o progresso fica
 só no `localStorage` do navegador e o Caco responde com as respostas locais.
 
 ## Como rodar
@@ -25,43 +25,63 @@ mudanças automaticamente (veja `js/estado.js`). O estado fica em
 Apagar esse arquivo zera a sincronização; o navegador mantém a cópia local
 e a reenvia na próxima abertura.
 
-## Caco com IA (opcional)
+## Caco com IA: três modos
 
-Com uma chave configurada, `POST /api/caco` conversa com uma API de chat
-compatível com a da OpenAI: o frontend envia `{ "mensagem": "...",
-"contexto": "..." }`, onde `contexto` é um resumo textual das suas
-estatísticas de estudo, e recebe `{ "resposta": "..." }`. O Caco usa essas
-estatísticas para recomendar o próximo passo e tirar dúvidas da trilha
-(base, faculdade, concurso), em português direto, um passo de cada vez.
+`POST /api/caco` recebe `{ "mensagem": "...", "contexto": "..." }`, onde
+`contexto` é um resumo textual das suas estatísticas de estudo, e responde
+`{ "resposta": "...", "modo": "..." }`. O Caco usa essas estatísticas para
+recomendar o próximo passo e tirar dúvidas da trilha (base, faculdade,
+concurso), em português direto, um passo de cada vez. Ele tenta, nesta
+ordem:
+
+1. **Chave própria** (`modo: "chave"`) — o caminho confiável. Se
+   `COVIL_IA_CHAVE` estiver definida, conversa com uma API de chat
+   compatível com a da OpenAI. A opção gratuita recomendada é a chave do
+   Gemini (Google AI Studio, sem cartão):
+   `COVIL_IA_URL=https://generativelanguage.googleapis.com/v1beta/openai/chat/completions`
+   e `COVIL_IA_MODELO=gemini-2.5-flash`.
+2. **Gratuito sem chave** (`modo: "gratis"`) — sem cadastro nem token: o
+   servidor chama o provedor gratuito Pollinations
+   (`https://text.pollinations.ai/openai`). Aviso honesto: esse modo é
+   **instável e limitado** — pode cair, demorar ou limitar o uso a qualquer
+   hora, e a qualidade varia. Serve para usar sem criar nada; para depender
+   dele no dia a dia, a chave do Gemini é o caminho confiável. Desliga com
+   `COVIL_IA_GRATIS=0`; `COVIL_IA_GRATIS_URL`/`COVIL_IA_GRATIS_MODELO`
+   trocam o provedor/modelo.
+3. **Respostas locais** — se os dois falharem (ou sem backend), o frontend
+   cai nas respostas locais do Caco a partir dos seus dados: plano do dia,
+   onde está travado, desempenho, teste com exercício. Nada quebra.
 
 Configuração só por variáveis de ambiente — nenhum segredo no código:
 
-| Variável          | Obrigatória | Padrão                                              |
-| ----------------- | ----------- | --------------------------------------------------- |
-| `COVIL_IA_CHAVE`  | sim         | — (sem ela, a IA fica desligada)                    |
-| `COVIL_IA_URL`    | não         | `https://api.openai.com/v1/chat/completions`        |
-| `COVIL_IA_MODELO` | não         | `gpt-4o-mini`                                       |
+| Variável               | Obrigatória | Padrão                                              |
+| ---------------------- | ----------- | --------------------------------------------------- |
+| `COVIL_IA_CHAVE`       | não         | — (sem ela, vai direto pro gratuito sem chave)      |
+| `COVIL_IA_URL`         | não         | `https://api.openai.com/v1/chat/completions`        |
+| `COVIL_IA_MODELO`      | não         | `gpt-4o-mini`                                       |
+| `COVIL_IA_GRATIS`      | não         | ligado (`0` desliga o gratuito sem chave)           |
+| `COVIL_IA_GRATIS_URL`  | não         | `https://text.pollinations.ai/openai`               |
+| `COVIL_IA_GRATIS_MODELO` | não       | `openai-fast`                                       |
 
 `COVIL_IA_URL` é a URL **completa** do endpoint de chat completions do
 provedor (serve para qualquer API compatível com OpenAI, não só a dela).
-Exemplo:
+Exemplos:
 
 ```sh
-COVIL_IA_CHAVE=sua-chave-aqui node server/server.js
+# sem chave nenhuma: Caco no modo gratuito (instável)
+node server/server.js
 
-# outro provedor/modelo compatível:
+# chave própria do Gemini (grátis, confiável):
 COVIL_IA_CHAVE=sua-chave-aqui \
-COVIL_IA_URL=https://provedor.exemplo/v1/chat/completions \
-COVIL_IA_MODELO=nome-do-modelo \
+COVIL_IA_URL=https://generativelanguage.googleapis.com/v1beta/openai/chat/completions \
+COVIL_IA_MODELO=gemini-2.5-flash \
 node server/server.js
 ```
 
-Sem `COVIL_IA_CHAVE`, `POST /api/caco` responde
-`501 { "erro": "ia-nao-configurada" }` e o frontend cai nas respostas
-locais do Caco — nada quebra. Se o provedor falhar ou demorar mais de
-30 segundos, a resposta é um erro genérico (`502`/`504`, sempre no formato
-`{ "erro": "..." }`); detalhes do provedor e a chave nunca são repassados
-ao navegador.
+Se nenhum provedor responder, o endpoint devolve um erro genérico
+(`502 { "erro": "ia-indisponivel" }`) e o frontend usa as respostas locais;
+detalhes do provedor e a chave nunca são repassados ao navegador. Tempos
+limite: 30s para a chave própria, 20s para o gratuito.
 
 ## API
 

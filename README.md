@@ -58,13 +58,21 @@ Ele serve o app e guarda o estado em `server/estado.json` (fora do Git). Detalhe
 
 ## 👹 O Caco, agente do covil
 
-O botão com a carinha do Caco, no canto da tela, abre o agente de estudos. Sem nenhuma chave, ele já responde a partir dos seus dados locais: o que estudar hoje, onde você está travado, seu desempenho e testes com exercício. Para ele responder qualquer dúvida com IA de verdade, defina a chave no servidor (nunca no código nem no navegador):
+O botão com a carinha do Caco, no canto da tela, abre o agente de estudos. Ele funciona em três modos, nesta ordem:
 
-```bash
-COVIL_IA_CHAVE=sua-chave node server/server.js
+1. **Chave própria** — o caminho confiável: defina a chave no servidor (nunca no código nem no navegador). A opção gratuita recomendada é a do Gemini, do Google AI Studio, sem cartão:
+
+```sh
+COVIL_IA_CHAVE=sua-chave \
+COVIL_IA_URL=https://generativelanguage.googleapis.com/v1beta/openai/chat/completions \
+COVIL_IA_MODELO=gemini-2.5-flash \
+node server/server.js
 ```
 
-A chave fica só no servidor, o frontend manda apenas a pergunta e um resumo das suas estatísticas. Variáveis opcionais `COVIL_IA_URL` e `COVIL_IA_MODELO` permitem usar qualquer API compatível com OpenAI. Sem chave, o endpoint responde 501 e o Caco usa as respostas locais.
+2. **Gratuito sem chave** — rodando o backend sem configurar nada (`node server/server.js`), o Caco conversa via provedor gratuito Pollinations, sem cadastro nem token. Aviso honesto: é instável e limitado, pode cair ou limitar a qualquer hora; para o dia a dia, a chave do Gemini é o caminho confiável.
+3. **Respostas locais** — sem backend, ou se os provedores falharem, ele responde a partir dos seus dados locais: o que estudar hoje, onde você está travado, seu desempenho e testes com exercício.
+
+Nos modos com IA, o frontend manda apenas a pergunta e um resumo das suas estatísticas; a chave, quando existe, fica só no servidor. Detalhes e variáveis em `server/README.md`.
 
 ## 📱 Ícone e instalação
 
