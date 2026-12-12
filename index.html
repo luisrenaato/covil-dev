@@ -7,36 +7,37 @@
 <meta name="description" content="Trilha gratuita de estudos de programação: base, faculdade e concurso, com exercícios, flashcards, prática de código e o Caco acompanhando seu desempenho.">
 <meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="dark light">
-<link rel="icon" href="assets/caco.png?v=20261212bk" type="image/png">
+<link rel="icon" href="assets/caco.png?v=20261212bn" type="image/png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icone-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Inter:wght@400;500;600;700&display=swap">
-<script>try{var c=JSON.parse(localStorage.getItem("covil-dev-v1")||"{}").configuracoes||{};document.documentElement.dataset.tema=c.tema==="branco"||(c.tema==="auto"&&matchMedia("(prefers-color-scheme: light)").matches)?"branco":"preto";document.documentElement.dataset.temaEscolha=["auto","branco","preto"].includes(c.tema)?c.tema:"preto";document.documentElement.dataset.doomHud=c.doomHud==="oculto"?"oculto":"completo";document.documentElement.style.setProperty("--doom-brilho",String(Math.min(140,Math.max(60,Number(c.doomBrilho)||100))/100))}catch(e){document.documentElement.dataset.tema="preto"}</script>
-<link rel="stylesheet" href="css/style.css?v=20261212bk">
+<script>try{var c=JSON.parse(localStorage.getItem("covil-dev-v1")||"{}").configuracoes||{};document.documentElement.dataset.tema=c.tema==="branco"||(c.tema==="auto"&&matchMedia("(prefers-color-scheme: light)").matches)?"branco":"preto";document.documentElement.dataset.temaEscolha=["auto","branco","preto"].includes(c.tema)?c.tema:"preto";document.documentElement.dataset.fonte=["grande","extra"].includes(c.tamanhoFonte)?c.tamanhoFonte:"normal";document.documentElement.dataset.movimento=c.movimento==="reduzido"?"reduzido":"auto";document.documentElement.dataset.doomHud=c.doomHud==="oculto"?"oculto":"completo";document.documentElement.style.setProperty("--doom-brilho",String(Math.min(140,Math.max(60,Number(c.doomBrilho)||100))/100))}catch(e){document.documentElement.dataset.tema="preto"}</script>
+<link rel="stylesheet" href="css/style.css?v=20261212bn">
 </head>
 <body data-tela="inicio">
+<a class="skip-link" href="#conteudo-principal">Pular para o conteúdo</a>
 <div id="carregando" role="status" aria-live="polite">
-  <img src="assets/caco.png?v=20261212bk" alt="">
+  <img src="assets/caco.png?v=20261212bn" alt="">
   <div class="wm-carga"><span class="wm-covil">COVIL</span> <span class="wm-dev">DEV</span></div>
   <div class="barra-carga"><i></i></div>
   <p class="mono">descendo pro covil<b>_</b></p>
 </div>
 <div class="app">
-<aside class="menu-lateral">
+<aside class="menu-lateral" aria-label="Navegação principal">
   <a class="home" id="home" href="./" aria-label="Voltar ao início">
-    <span class="logo"><img src="assets/caras/feliz.png?v=20261212bk" alt="Caco, mascote do Covil Dev"></span>
+    <span class="logo"><img src="assets/caras/feliz.png?v=20261212bn" alt=""></span>
     <span class="marca"><span class="wm-covil">COVIL</span> <span class="wm-dev">DEV</span></span>
   </a>
   <nav class="menu-itens" aria-label="Seções do app">
-    <button class="menu-item ativa" data-destino="inicio"><img class="icone icone-pixel" src="assets/icones/inicio-castelo.svg?v=20261212bk" alt="" aria-hidden="true">Início</button>
-    <button class="menu-item" data-destino="estudos"><img class="icone icone-pixel" src="assets/icones/estudos-livro.svg?v=20261212bk" alt="" aria-hidden="true">Estudos</button>
-    <button class="menu-item" data-destino="pratica"><img class="icone icone-pixel" src="assets/icones/pratica-codigo.svg?v=20261212bk" alt="" aria-hidden="true">Prática</button>
-    <button class="menu-item" data-destino="flashcards"><img class="icone icone-pixel" src="assets/icones/flashcards.svg?v=20261212bk" alt="" aria-hidden="true"><span class="rotulo-longo">Flashcards</span><span class="rotulo-curto" aria-hidden="true">Cards</span></button>
-    <button class="menu-item" data-destino="conquistas"><img class="icone icone-pixel" src="assets/icones/conquistas-trofeu.svg?v=20261212bk" alt="" aria-hidden="true"><span class="rotulo-longo">Conquistas</span><span class="rotulo-curto" aria-hidden="true">Troféu</span></button>
-    <button class="menu-item" data-destino="perfil"><img class="icone icone-pixel" src="assets/icones/perfil-caco.svg?v=20261212bk" alt="" aria-hidden="true">Perfil</button>
-    <button class="menu-item" data-destino="configuracoes" aria-label="Configurações"><img class="icone icone-pixel" src="assets/icones/configuracoes-engrenagem.svg?v=20261212bk" alt="" aria-hidden="true"><span class="rotulo-longo">Configurações</span><span class="rotulo-curto" aria-hidden="true">Config.</span></button>
+    <button class="menu-item ativa" data-destino="inicio" aria-current="page"><img class="icone icone-pixel" src="assets/icones/inicio-castelo.svg?v=20261212bn" alt="" aria-hidden="true">Início</button>
+    <button class="menu-item" data-destino="estudos"><img class="icone icone-pixel" src="assets/icones/estudos-livro.svg?v=20261212bn" alt="" aria-hidden="true">Estudos</button>
+    <button class="menu-item" data-destino="pratica"><img class="icone icone-pixel" src="assets/icones/pratica-codigo.svg?v=20261212bn" alt="" aria-hidden="true">Prática</button>
+    <button class="menu-item" data-destino="flashcards"><img class="icone icone-pixel" src="assets/icones/flashcards.svg?v=20261212bn" alt="" aria-hidden="true"><span class="rotulo-longo">Flashcards</span><span class="rotulo-curto" aria-hidden="true">Cards</span></button>
+    <button class="menu-item" data-destino="conquistas"><img class="icone icone-pixel" src="assets/icones/conquistas-trofeu.svg?v=20261212bn" alt="" aria-hidden="true"><span class="rotulo-longo">Conquistas</span><span class="rotulo-curto" aria-hidden="true">Troféu</span></button>
+    <button class="menu-item" data-destino="perfil"><img class="icone icone-pixel" src="assets/icones/perfil-caco.svg?v=20261212bn" alt="" aria-hidden="true">Perfil</button>
+    <button class="menu-item" data-destino="configuracoes" aria-label="Configurações"><img class="icone icone-pixel" src="assets/icones/configuracoes-engrenagem.svg?v=20261212bn" alt="" aria-hidden="true"><span class="rotulo-longo">Configurações</span><span class="rotulo-curto" aria-hidden="true">Config.</span></button>
   </nav>
   <nav class="menu-rodape" aria-label="Conta">
     <button class="menu-item" data-destino="sair"><span aria-hidden="true">↩</span>Sair</button>
@@ -45,21 +46,23 @@
 <div class="conteudo">
 <header class="topo">
   <div class="progresso-geral" id="progresso-geral"></div>
-  <div class="topo-stats" aria-label="Seu ritmo">
+  <div class="topo-stats" role="group" aria-label="Seu ritmo">
     <span title="Dias seguidos de estudo"><b id="topo-dias">0 dias</b></span>
     <span title="Experiência acumulada">★ <b id="topo-xp">0 XP</b></span>
+    <button class="btn-som" id="btn-foco" type="button" aria-pressed="false" title="Modo foco: esconde distrações">◎ Foco</button>
     <button class="btn-som" id="btn-som" type="button" aria-pressed="false" title="Silenciar os sons do covil">♪ Som ligado</button>
-    <button class="btn-perfil" id="btn-perfil" aria-expanded="false"><span id="topo-nickname">DevCovil</span> <span aria-hidden="true">▾</span></button>
+    <button class="btn-perfil" id="btn-perfil" type="button" aria-expanded="false"><span id="topo-nickname">DevCovil</span> <span aria-hidden="true">▾</span></button>
   </div>
 </header>
-<p class="sync-status" id="sync-status"></p>
-<nav class="abas" id="abas" aria-label="Seções do app" hidden>
+<p class="sync-status" id="sync-status" role="status"></p>
+<nav class="abas" id="abas" aria-label="Atalhos de estudo" hidden>
   <button data-aba="topicos" class="ativa">Tópicos</button>
   <button data-aba="flashcards">Flashcards</button>
   <button data-aba="pratica">Prática</button>
 </nav>
 
-<main>
+<main id="conteudo-principal" tabindex="-1">
+  <h1 class="sr-only">Covil Dev — estudos de programação</h1>
   <section class="perfil" id="perfil" hidden></section>
 
   <!-- ===== Lobby: opções de área compactas, por bloco ===== -->
@@ -67,7 +70,7 @@
     <div class="hero">
       <div class="hero-caco-wrap">
         <p class="balao-caco">Bora estudar um tópico?</p>
-        <img class="hero-caco" id="hero-caco" src="assets/caras/acessorios.png?v=20261212bk" alt="Caco com fone, desenho do Luis">
+        <img class="hero-caco" id="hero-caco" src="assets/caras/acessorios.png?v=20261212bn" alt="Caco com fone, desenho do Luis">
       </div>
       <div class="hero-texto">
         <p class="hero-ola">Bem-vindo ao</p>
@@ -75,15 +78,15 @@
         <p class="hero-lema">Estude. Pratique. Evolua.</p>
         <div class="continuar" id="continuar"></div>
         <nav class="hotbar" aria-label="Atalhos rápidos">
-          <button type="button" data-atalho="estudos"><img class="icone icone-pixel" src="assets/icones/estudos-livro.svg?v=20261212bk" alt="" aria-hidden="true"> Estudos</button>
-          <button type="button" data-atalho="pratica"><img class="icone icone-pixel" src="assets/icones/pratica-codigo.svg?v=20261212bk" alt="" aria-hidden="true"> Prática</button>
-          <button type="button" data-atalho="flashcards"><img class="icone icone-pixel" src="assets/icones/flashcards.svg?v=20261212bk" alt="" aria-hidden="true"> Flashcards</button>
-          <button type="button" data-atalho="perfil"><img class="icone icone-pixel" src="assets/icones/perfil-caco.svg?v=20261212bk" alt="" aria-hidden="true"> Perfil</button>
+          <button type="button" data-atalho="estudos"><img class="icone icone-pixel" src="assets/icones/estudos-livro.svg?v=20261212bn" alt="" aria-hidden="true"> Estudos</button>
+          <button type="button" data-atalho="pratica"><img class="icone icone-pixel" src="assets/icones/pratica-codigo.svg?v=20261212bn" alt="" aria-hidden="true"> Prática</button>
+          <button type="button" data-atalho="flashcards"><img class="icone icone-pixel" src="assets/icones/flashcards.svg?v=20261212bn" alt="" aria-hidden="true"> Flashcards</button>
+          <button type="button" data-atalho="perfil"><img class="icone icone-pixel" src="assets/icones/perfil-caco.svg?v=20261212bn" alt="" aria-hidden="true"> Perfil</button>
         </nav>
       </div>
     </div>
     <div class="estudos-cabeca" id="estudos-cabeca" hidden>
-      <img class="estudos-img" src="assets/icones/estudos-livro.svg?v=20261212bk" alt="" width="64" height="64">
+      <img class="estudos-img" src="assets/icones/estudos-livro.svg?v=20261212bn" alt="" width="64" height="64">
       <div><h2>Estudos</h2><p>Escolha uma área para continuar.</p></div>
     </div>
     <h3 class="titulo-secao" id="jornadas">Suas áreas</h3>
@@ -104,14 +107,14 @@
 
   <!-- ===== Flashcards ===== -->
   <section id="secao-flashcards" hidden>
-    <div class="tela-cabeca cabeca-flashcards"><img class="cara-decor" src="assets/caras/pensando.png?v=20261212bk" alt=""><div><h2 class="titulo-tela">Flashcards</h2><p class="subtitulo-tela">Revise um conceito de cada vez.</p></div></div>
+    <div class="tela-cabeca cabeca-flashcards"><img class="cara-decor" src="assets/caras/pensando.png?v=20261212bn" alt=""><div><h2 class="titulo-tela">Flashcards</h2><p class="subtitulo-tela">Revise um conceito de cada vez.</p></div></div>
     <div class="blocos" id="baralhos"></div>
     <div id="revisao"></div>
     <details class="criar-card">
       <summary>Criar meu card</summary>
-      <label>Frente <input id="novo-frente" type="text"></label>
-      <label>Verso <textarea id="novo-verso" rows="3"></textarea></label>
-      <label>Bloco
+      <label for="novo-frente">Frente <input id="novo-frente" type="text" autocomplete="off"></label>
+      <label for="novo-verso">Verso <textarea id="novo-verso" rows="3"></textarea></label>
+      <label for="novo-bloco">Bloco
         <select id="novo-bloco">
           <option value="base">Base 2026</option>
           <option value="faculdade">Faculdade 2027</option>
@@ -125,7 +128,8 @@
 
   <!-- ===== Prática ===== -->
   <section id="secao-pratica" hidden>
-    <div class="tela-cabeca cabeca-pratica"><img class="cara-decor" src="assets/caras/cansado.png?v=20261212bk" alt=""><div><h2 class="titulo-tela">Prática</h2><p class="subtitulo-tela">Desafios de código que executam aqui dentro.</p></div></div>
+    <div class="tela-cabeca cabeca-pratica"><img class="cara-decor" src="assets/caras/cansado.png?v=20261212bn" alt=""><div><h2 class="titulo-tela">Prática</h2><p class="subtitulo-tela">Desafios de código que executam aqui dentro.</p></div></div>
+    <div id="treino-tce"></div>
     <div class="filtros">
       <select id="filtro-linguagem" aria-label="Filtrar por linguagem">
         <option value="">Todas as linguagens</option>
@@ -135,7 +139,7 @@
         <option value="">Todas as dificuldades</option>
         <option>Fácil</option><option>Médio</option><option>Difícil</option>
       </select>
-      <span id="pratica-contador"></span>
+      <span id="pratica-contador" role="status"></span>
     </div>
     <div id="lista-desafios"></div>
     <div id="desafio-aberto"></div>
@@ -162,20 +166,20 @@
 </section>
 
 <!-- ===== Caco, agente do covil ===== -->
-<button class="btn-caco" id="btn-caco" aria-label="Abrir o Caco (arraste para mover)" title="Arraste para mover" aria-expanded="false">
-  <img id="caco-agente-img" src="assets/caras/feliz.png?v=20261212bk" alt="" draggable="false"><span class="acessorio-slot" id="agente-acessorio" aria-hidden="true"></span>
+<button class="btn-caco" id="btn-caco" aria-label="Abrir o Caco (arraste para mover)" title="Arraste para mover" aria-expanded="false" aria-controls="painel-caco">
+  <img id="caco-agente-img" src="assets/caras/feliz.png?v=20261212bn" alt="" draggable="false"><span class="acessorio-slot" id="agente-acessorio" aria-hidden="true"></span>
 </button>
-<section class="painel-caco" id="painel-caco" hidden aria-label="Caco, agente de estudos">
+<section class="painel-caco" id="painel-caco" hidden role="dialog" aria-label="Caco, agente de estudos">
   <div class="caco-cabeca">
-    <span class="rosto-wrap caco-cabeca-rosto"><img id="caco-cabeca-img" src="assets/caras/feliz.png?v=20261212bk" alt=""><span class="acessorio-slot" id="cabeca-acessorio" aria-hidden="true"></span></span>
+    <span class="rosto-wrap caco-cabeca-rosto"><img id="caco-cabeca-img" src="assets/caras/feliz.png?v=20261212bn" alt=""><span class="acessorio-slot" id="cabeca-acessorio" aria-hidden="true"></span></span>
     <div><b>Caco</b><small id="caco-estado">acompanha seu desempenho e tira dúvidas</small></div>
     <button class="caco-minimizar" id="caco-minimizar" type="button" aria-label="Minimizar o chat" aria-expanded="true" title="Minimizar">–</button><button class="caco-fechar" id="caco-fechar" type="button" aria-label="Fechar o chat">✕</button>
   </div>
   <div class="caco-abas">
-    <button data-caco-aba="chat" class="ativa">Chat</button>
-    <button data-caco-aba="desempenho">Desempenho</button>
+    <button data-caco-aba="chat" class="ativa" aria-pressed="true">Chat</button>
+    <button data-caco-aba="desempenho" aria-pressed="false">Desempenho</button>
   </div>
-  <div class="caco-corpo" id="caco-corpo"></div>
+  <div class="caco-corpo" id="caco-corpo" aria-live="polite"></div>
   <div id="caco-chat-rodape">
     <div class="caco-atalhos">
       <button data-pergunta="O que eu estudo hoje?">O que estudo hoje?</button>
@@ -191,34 +195,34 @@
 <div class="caco-redimensionar caco-redim-nw" data-redim="nw" aria-hidden="true" title="Arraste para deixar o chat menor ou maior"></div><div class="caco-redimensionar caco-redim-ne" data-redim="ne" aria-hidden="true" title="Arraste para deixar o chat menor ou maior"></div><div class="caco-redimensionar caco-redim-sw" data-redim="sw" aria-hidden="true" title="Arraste para deixar o chat menor ou maior"></div><div class="caco-redimensionar caco-redim-se" data-redim="se" aria-hidden="true" title="Arraste para deixar o chat menor ou maior"></div>
 </section>
 
-<section class="jogo-overlay doom-overlay" id="doom-overlay" hidden aria-label="Doom shareware jogável">
+<section class="jogo-overlay doom-overlay" id="doom-overlay" hidden role="dialog" aria-label="Doom shareware jogável">
   <div class="jogo-caixa doom-caixa">
     <div class="jogo-topo"><b>DOOM</b><span>Episódio shareware original (1993), direto no app, sem site intermediário</span>
       <span class="jogador-badge" data-jogador-badge></span><button class="secundario" data-tela-cheia="doom-overlay" aria-pressed="false">⛶ Tela cheia</button><button class="secundario" id="doom-fechar">Sair ✕</button></div>
     <div id="doom-player" aria-label="Doom shareware rodando no navegador"></div>
     <p class="meta" id="doom-status">Carregando o Doom…</p>
-    <p class="meta">Controles: setas anda e vira · Ctrl atira · Espaço abre porta · Shift corre · , e . desliza · 1–7 armas · F1 menu do Doom · Esc só sai da tela cheia · Tab mapa. No celular: joystick esquerdo move, dedo direito arrastando gira a tela e ATIRAR atira. Som liga após o primeiro toque.</p>
+    <p class="meta">Controles: setas anda e vira · Ctrl atira · Espaço abre porta · Shift corre · , e . desliza · 1–7 armas · F1 menu do Doom · Esc só sai da tela cheia · Tab mapa. No celular: ATIRAR confirma New Game e as escolhas e atira no jogo, joystick esquerdo move e escolhe no menu, dedo direito arrastando gira a tela. Som liga após o primeiro toque.</p>
     <p class="meta">Shareware redistribuível da id Software (episódio 1, v1.9), rodando via js-dos/DOSBox no navegador. Não é o jogo comercial completo.</p>
     <div class="doom-touch" id="doom-touch" aria-label="Controles do Doom no celular">
-      <div class="doom-olhar" id="doom-olhar" aria-label="Arraste o dedo direito para girar a tela"></div>
-      <p class="doom-touch-dica">Joystick move · dedo direito gira</p>
+      <div class="doom-olhar" id="doom-olhar" aria-label="Arraste o dedo direito para girar a tela; toque rápido confirma New Game no menu"></div>
+      <p class="doom-touch-dica">ATIRAR confirma New Game · joystick move/escolhe · dedo direito gira</p>
       <div class="doom-joystick" id="doom-joystick" aria-label="Joystick para andar">
         <span class="doom-joy-cruz" aria-hidden="true"></span>
         <span class="doom-joy-bolinha" id="doom-joy-bolinha" aria-hidden="true"></span>
         <small>MOVER</small>
       </div>
       <button class="doom-touch-btn doom-usar" id="doom-usar" type="button" aria-label="Usar ou abrir porta">USAR</button>
-      <button class="doom-touch-btn doom-atirar" id="doom-atirar" type="button" aria-label="Atirar">ATIRAR</button>
+      <button class="doom-touch-btn doom-atirar" id="doom-atirar" type="button" aria-label="Atirar e confirmar no menu">ATIRAR</button>
       <button class="doom-touch-btn doom-menu-mobile" id="doom-menu-mobile" type="button" aria-label="Abrir o menu do Doom">MENU</button>
       <button class="doom-touch-btn doom-sair-mobile" id="doom-sair-mobile" type="button" aria-label="Sair do Doom">✕</button>
     </div>
   </div>
 </section>
-<section class="jogo-overlay" id="jogo-overlay" hidden aria-label="Fase bônus jogável">
+<section class="jogo-overlay" id="jogo-overlay" hidden role="dialog" aria-label="Fase bônus jogável">
   <div class="jogo-caixa">
     <div class="jogo-topo"><b>FASE BÔNUS</b><span id="jogo-status">Derrote os alvos do covil</span>
       <span class="jogador-badge" data-jogador-badge></span><button class="secundario" data-tela-cheia="jogo-overlay" aria-pressed="false">⛶ Tela cheia</button><button class="secundario" id="jogo-fechar">Sair ✕</button></div>
-    <canvas id="jogo-canvas" width="480" height="300"></canvas>
+    <canvas id="jogo-canvas" width="480" height="300" role="img" aria-label="Fase bônus: derrote os alvos do covil"></canvas>
     <div class="jogo-hud"><span id="jogo-vida">Vida 100%</span><span id="jogo-alvos">ALVOS 0/5</span><span id="jogo-municao">Tiros ∞</span></div>
     <div class="jogo-controles">
       <button data-jogo="esquerda" aria-label="Virar à esquerda">◀</button>
@@ -230,6 +234,6 @@
     <p class="meta">Teclado: WASD/setas anda e vira · espaço atira · toque nos botões no celular</p>
   </div>
 </section>
-<script type="module" src="js/app.js?v=20261212bk"></script>
+<script type="module" src="js/app.js?v=20261212bn"></script>
 </body>
 </html>
