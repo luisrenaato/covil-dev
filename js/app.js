@@ -107,18 +107,7 @@ function areasConcluidas() {
     .filter((g) => g.itens.length && g.itens.every((t) => estado.topicos[t.id]?.feito));
 }
 function renderHud() {
-  if (!topicos.length || !$("hud-health")) return;
-  const g = progresso(topicos);
-  const confs = topicos.map((t)=>estado.topicos[t.id]?.confianca??0).filter((c)=>c>0);
-  const armor = confs.length ? Math.round(confs.reduce((a,c)=>a+c,0)/confs.length*10) : 0;
-  const ammo = filaDoDia([...gerarCards(topicos), ...estado.cardsProprios], estado).length;
-  const resolvidos = DESAFIOS.filter((d)=>estado.pratica[d.id]?.resolvido).length;
-  $("hud-health").textContent = g.pct + "%";
-  $("hud-armor").textContent = armor + "%";
-  $("hud-ammo").textContent = ammo;
-  $("hud-arms").textContent = resolvidos + "/" + DESAFIOS.length;
-  $("hud-nivel").textContent = nickname() || ("Nível " + (1 + Math.floor(g.feitos / 15)));
-  $("hud-nivel").title = "Nível " + (1 + Math.floor(g.feitos / 15));
+  if (!topicos.length) return;
   const stats = estatisticas(topicos, estado, DESAFIOS, mapaExercicios);
   if ($("topo-dias")) $("topo-dias").textContent = stats.ofensiva + (stats.ofensiva === 1 ? " dia" : " dias");
   if ($("topo-xp")) $("topo-xp").textContent = stats.xp.toLocaleString("pt-BR") + " XP";
@@ -1341,29 +1330,41 @@ try { painelLivre = JSON.parse(localStorage.getItem(CHAVE_PAINEL_CACO) || "null"
 function salvarPainelCaco() {
   try { localStorage.setItem(CHAVE_PAINEL_CACO, JSON.stringify(painelLivre)); } catch { /* sem storage */ }
 }
+function viewportVisivel() {
+  const vv = window.visualViewport;
+  return { largura: vv?.width || document.documentElement.clientWidth,
+    altura: vv?.height || window.innerHeight,
+    topo: vv?.offsetTop || 0, esquerda: vv?.offsetLeft || 0 };
+}
 function limitarPainel(x, y, largura, altura) {
-  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
-  largura = Math.min(Math.max(largura, 260), vw - 16);
-  altura = Math.min(Math.max(altura, 240), vh - 16);
+  const vp = viewportVisivel(), vw = vp.largura, vh = vp.altura;
+  largura = Math.min(Math.max(largura, Math.min(260, vw - 16)), vw - 16);
+  altura = Math.min(Math.max(altura, Math.min(240, vh - 16)), vh - 16);
   return { largura, altura,
-    x: Math.min(Math.max(x, 8), Math.max(8, vw - largura - 8)),
-    y: Math.min(Math.max(y, 8), Math.max(8, vh - 64)) };
+    x: Math.min(Math.max(x, vp.esquerda + 8), Math.max(vp.esquerda + 8, vp.esquerda + vw - largura - 8)),
+    y: Math.min(Math.max(y, vp.topo + 8), Math.max(vp.topo + 8, vp.topo + vh - altura - 8)) };
 }
 function posicionarPainelCaco() {
   if (!posCaco) return;
   let caixa;
   if (painelLivre) {
     caixa = limitarPainel(painelLivre.x, painelLivre.y, painelLivre.largura, painelLivre.altura);
-    painelLivre = { ...painelLivre, ...caixa };
+    // nao grava o tamanho clampado (teclado aberto encolhe so na tela)
+  } else if (document.documentElement.clientWidth <= 760) {
+    const vp = viewportVisivel();
+    caixa = limitarPainel(vp.esquerda + 8, vp.topo + vp.altura,
+      vp.largura - 16, Math.min(520, vp.altura - 16));
   } else {
     const p = posicaoPainel(
       { x: posCaco.x, y: posCaco.y, tam: tamanhoBolinha() },
       { largura: 360, alturaMax: 520 },
       document.documentElement.clientWidth, window.innerHeight);
-    caixa = { x: p.left, y: p.top, largura: p.largura, altura: p.altura };
+    caixa = limitarPainel(p.left, p.top, p.largura, p.altura);
     painelCaco.dataset.lado = p.lado;
     painelCaco.dataset.vertical = p.vertical;
   }
+  if (document.documentElement.clientWidth <= 760)
+    caixa = limitarPainel(caixa.x, caixa.y, viewportVisivel().largura - 16, caixa.altura);
   painelCaco.style.left = `${caixa.x}px`;
   painelCaco.style.top = `${caixa.y}px`;
   painelCaco.style.right = "auto";
@@ -1521,8 +1522,8 @@ document.querySelectorAll("[data-redim]").forEach((alca) => {
     if (redimPainel.dir.includes("w")) { largura -= dx; x += dx; }
     if (redimPainel.dir.includes("n")) { altura -= dy; y += dy; }
     // limites: minimo legivel, maximo a tela; ancoragem do canto oposto
-    const vw = document.documentElement.clientWidth, vh = window.innerHeight;
-    largura = Math.min(Math.max(largura, 260), vw - 16);
+    const vw = viewportVisivel().largura, vh = viewportVisivel().altura;
+    largura = Math.min(Math.max(largura, Math.min(260, vw - 16)), vw - 16);
     altura = Math.min(Math.max(altura, 300), vh - 16);
     if (redimPainel.dir.includes("w")) x = redimPainel.x + redimPainel.largura - largura;
     if (redimPainel.dir.includes("n")) y = redimPainel.y + redimPainel.altura - altura;
@@ -1551,6 +1552,12 @@ window.addEventListener("resize", () => {
   const x = posCaco.lado === "esquerda" ? 10 : document.documentElement.clientWidth - tam - 10;
   posCaco = { ...limitarBolinha(x, posCaco.y, document.documentElement.clientWidth, window.innerHeight, tam), lado: posCaco.lado };
   aplicarPosCaco();
+});
+window.visualViewport?.addEventListener("resize", () => {
+  if (!painelCaco.hidden) posicionarPainelCaco();
+});
+$("caco-entrada")?.addEventListener("focus", () => {
+  setTimeout(() => { if (!painelCaco.hidden) posicionarPainelCaco(); }, 60);
 });
 restaurarPosCaco();
 document.querySelectorAll("[data-caco-aba]").forEach((b) =>

@@ -697,3 +697,26 @@ footer{margin-top:26px;padding:11px 14px}
 .hud{display:none!important}
 body{padding-bottom:24px}
 @media(max-width:760px){body{padding-bottom:138px}}
+
+/* ===== Mobile: sem barrinha inferior + chat do Caco dentro da tela ===== */
+.hud{display:none!important}
+@media (max-width:760px){
+  body{padding-bottom:86px}
+  .menu-lateral{bottom:0}
+  .conteudo{padding-bottom:18px}
+  .painel-caco{
+    left:8px!important;right:8px!important;
+    width:auto!important;max-width:calc(100vw - 16px);
+    max-height:calc(100dvh - 16px);
+    overflow:hidden;border-radius:18px;
+  }
+  .painel-caco .caco-corpo{min-height:0;flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .painel-caco #caco-chat-rodape{flex:0 0 auto;padding-bottom:env(safe-area-inset-bottom)}
+  .painel-caco .caco-enviar{display:flex;align-items:center}
+  .painel-caco .caco-enviar input{flex:1 1 auto;min-width:0;font-size:16px}
+  .painel-caco .caco-redim-se{right:0;bottom:0}
+  .painel-caco .caco-redim-sw{left:0;bottom:0}
+  .painel-caco .caco-redim-ne{right:0;top:0}
+  .painel-caco .caco-redim-nw{left:0;top:0}
+  .btn-caco{bottom:96px}
+}
