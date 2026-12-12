@@ -1474,6 +1474,14 @@ btnCaco.addEventListener("keydown", (e) => {
 });
 $("caco-fechar").addEventListener("click", () => alternarPainelCaco(false));
 $("caco-minimizar")?.addEventListener("click", alternarMinimizarCaco);
+/* Clicar/tocar fora do chat fecha o agente, sem precisar do X.
+   Cliques dentro do painel (incl. arrastar/redimensionar) e na bolinha
+   que abre o chat nao fecham. */
+document.addEventListener("pointerdown", (e) => {
+  if (painelCaco.hidden) return;
+  if (painelCaco.contains(e.target) || btnCaco.contains(e.target)) return;
+  alternarPainelCaco(false);
+});
 document.querySelector(".caco-cabeca")?.addEventListener("dblclick", (e) => {
   if (!e.target.closest("button")) alternarMinimizarCaco();
 });
