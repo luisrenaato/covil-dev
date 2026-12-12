@@ -22,7 +22,7 @@ A trilha é dividida em três blocos separados, cada um com seu progresso própr
 - Flashcards estilo Anki, com repetição espaçada e fila de revisão do dia.
 - Desafios de prática para codar na mão no editor, com exigências de linguagem e restrições, testes automáticos quando a linguagem roda no navegador e gabarito para autocorreção honesta quando não roda.
 - Acompanhamento de progresso, status, confiança de 0 a 10 e notas livres por tópico.
-- Home limpa, só tópicos: continuar estudando discreto, blocos, busca/filtros e a lista compacta de tópicos. Mapa em trilha, fase, dias de estudo, XP, ofensiva e conquistas ficam dentro do Perfil.
+- Home limpa, só tópicos: continuar estudando discreto, blocos, filtros simples de status/área e os tópicos reduzidos agrupados por área, em ordem de aprendizado. Clicar num tópico abre a página só daquela aula (vídeo, material, atividade no app), com voltar, concluir e próxima aula. Mapa em trilha, fase, dias de estudo, XP, ofensiva e conquistas ficam dentro do Perfil.
 - Tela do tópico ao clicar: o que estudar, vídeo da aula, livro/material de apoio, documentação, status, confiança, notas e a atividade respondida dentro do app, com correção e feedback imediatos, questão de código manual com testes quando o tópico pede, e avaliação do Caco sugerindo a confiança a partir do desempenho, com o porquê.
 - O Caco, mascote e agente do covil: chat que acompanha seu desempenho real, recomenda o próximo passo, monta o plano do dia, aponta onde você está travado, te testa com exercício e tira dúvidas da trilha, mais a aba Desempenho com estatísticas por bloco e área, evolução e pontos fracos.
 

@@ -272,3 +272,20 @@ main{padding:12px 16px}
 .mapa-bloco small{color:var(--muted)}
 .mapa-bloco .trilha{border:0;background:transparent;clip-path:none;padding:8px 0 2px;margin:0}
 .perfil h3{margin:18px 0 4px;text-transform:uppercase;letter-spacing:.6px;font-size:.95rem}
+/* ===== Home por área + página da aula ===== */
+.grupo-area{margin-bottom:14px}
+.area-titulo{display:flex;align-items:baseline;gap:10px;margin:14px 2px 8px;
+  font-size:.92rem;text-transform:uppercase;letter-spacing:.8px;color:var(--texto)}
+.area-titulo::after{content:"";flex:1;border-top:1px solid var(--borda)}
+.area-titulo small{color:var(--muted);font-weight:400;letter-spacing:0}
+.grupo-area[data-bloco="base"] .area-titulo span{color:var(--base)}
+.grupo-area[data-bloco="faculdade"] .area-titulo span{color:var(--faculdade)}
+.grupo-area[data-bloco="tce"] .area-titulo span{color:var(--tce)}
+.aula-nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.aula-nav #btn-proxima-aula-topo{margin-left:auto}
+.aula-fim{margin-top:18px;padding-top:14px;border-top:1px solid var(--borda)}
+.aula-fim #btn-concluir-aula{margin-left:auto}
+@media (max-width:560px){
+  .aula-fim button{flex:1}
+  .aula-fim #btn-concluir-aula{margin-left:0}
+}
