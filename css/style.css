@@ -1146,3 +1146,110 @@ html[data-tema="branco"] .hotbar button:hover .icone-pixel{
 .alternativa.correta{border-color:#3f9e4d;background:rgba(63,158,77,.14)}
 .alternativa.errada{border-color:#c0392b;background:rgba(192,57,43,.14)}
 .card-flash .verso{white-space:pre-wrap;text-align:left}
+
+/* ===== Modo foco + legibilidade ===== */
+body.modo-foco .btn-caco,body.modo-foco .painel-caco,body.modo-foco .recompensa-jogos,
+body.modo-foco .fase-bonus,body.modo-foco #topo-xp,body.modo-foco .hotbar{display:none!important}
+body.modo-foco .hero-caco-wrap{opacity:.35}
+.titulo-tela,.titulo-secao{font-size:max(1rem,1em)}
+.menu-item,.chip,.meta small,small{line-height:1.45}
+@media (max-width:640px){.menu-item{font-size:.82rem}.chip{font-size:.78rem;padding:4px 8px}}
+/* Simulado/cronograma/erros/discursiva (Prática) */
+.treino-prova{border:2px solid var(--linha,#3a3a3a);padding:16px;margin:16px 0;display:grid;gap:12px}
+.treino-prova h3{margin:0}.treino-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
+.treino-cartao{border:1px solid var(--linha,#3a3a3a);padding:12px}.treino-cartao b{display:block;margin-bottom:6px}
+.simulado-cabeca{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.simulado-tempo{font-variant-numeric:tabular-nums;font-weight:700}
+.rota-meta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+
+/* ===== Acessibilidade e leitura fácil =====
+   Skip-link, foco visível em tudo, contraste, alvos de toque de 44px,
+   fonte configurável (Configurações > Leitura e movimento) e movimento
+   reduzido manual além do prefers-reduced-motion do aparelho. */
+/* texto só para leitor de tela */
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;
+ overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+/* pular direto pro conteúdo (aparece só no foco pelo teclado) */
+.skip-link{position:fixed;top:-64px;left:12px;z-index:200;background:#f2e7e4;color:#1a0b0e;
+ border:3px solid #000;box-shadow:3px 3px 0 #000;padding:12px 18px;font-weight:700;
+ text-decoration:none;transition:top .15s}
+.skip-link:focus{top:12px}
+html[data-tema="branco"] .skip-link{background:#1c1114;color:#f7f3ee}
+/* foco visível em qualquer elemento focável, nos dois temas */
+:focus-visible{outline:3px solid var(--selecao,#f2e7e4);outline-offset:2px;
+ box-shadow:0 0 0 5px #000}
+html[data-tema="branco"] :focus-visible{outline-color:var(--selecao);box-shadow:0 0 0 5px #fff}
+main:focus{outline:none}
+/* contraste: vermelho de texto mais claro no escuro (5.7:1 no painel;
+   era 4.4:1) e hover de botão primário mais escuro p/ texto branco */
+html:not([data-tema="branco"]){--claro:#f0566a}
+.primario:hover,.caco-enviar-btn:hover,.btn-jogo:hover{background:#9c1a28}
+::placeholder{color:var(--muted);opacity:1}
+html[data-tema="branco"] input::placeholder,html[data-tema="branco"] textarea::placeholder{color:#75554c}
+/* conquista travada: só a imagem apaga, o texto continua legível */
+.conquista,html[data-tema="branco"] .conquista{opacity:1}
+.conquista:not(.desbloqueada) img{opacity:.5}
+.conquista-estado{font-weight:700;margin-top:4px}
+/* tamanho de fonte configurável: escala o rem do site inteiro */
+body{font-size:1rem}
+html[data-fonte="grande"]{font-size:18px}
+html[data-fonte="extra"]{font-size:20px}
+/* alvos de toque mínimos de 44px */
+.secundario,.btn-som,.btn-perfil,.abas button,.caco-abas button,.caco-atalhos button,
+.banner-cookies-botoes button,.avaliacoes button{min-height:44px}
+.caco-atalhos button{padding:10px 14px}
+.link-botao{min-height:44px;padding:10px 6px}
+summary{min-height:44px;padding:12px 0}
+input,select{min-height:44px}
+input[type="range"]{min-height:44px;padding:0}
+input[type="checkbox"],input[type="radio"]{min-height:0;width:20px;height:20px;accent-color:var(--vermelho)}
+.alternativa{min-height:44px;align-items:center}
+.alternativa input{width:20px;height:20px}
+.avatar-cor{width:44px;height:44px}
+.trilha .no{min-width:44px;height:44px}
+.doom-menu-mobile,.doom-sair-mobile{height:44px}
+fieldset.alternativas{border:0;padding:0;margin:12px 0;min-width:0}
+.desafio-titulo{font-size:1.05rem;font-weight:700;line-height:1.4}
+/* leitura fácil da aula: resumo antes dos recursos, medida de linha curta */
+.aula-resumo-caixa{background:var(--painel);border:3px solid #000;
+ box-shadow:3px 3px 0 rgba(0,0,0,.8);padding:16px 18px;margin:20px 0}
+.aula-resumo-caixa>h3{font-family:var(--pixel);font-size:.8rem;line-height:1.6;margin:0 0 10px}
+.aula-resumo{line-height:1.7;max-width:68ch}
+.aula-resumo-lista{line-height:1.6;max-width:68ch;padding-left:20px;margin:10px 0}
+.aula-resumo-lista li{margin:6px 0}
+.questao p,.treino-prova p{line-height:1.65;max-width:72ch}
+/* movimento reduzido manual (Configurações), igual ao do aparelho */
+html[data-movimento="reduzido"]{scroll-behavior:auto}
+html[data-movimento="reduzido"] *,html[data-movimento="reduzido"] *::before,
+html[data-movimento="reduzido"] *::after{animation:none!important;transition:none!important}
+
+/* ===== cor do perfil no site todo + RGB arco-iris ===== */
+.avatar-cor-rgb{background:conic-gradient(#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}
+html{scrollbar-color:var(--cor-covil,#b81f2d) var(--painel2)}
+::selection{background:var(--cor-covil,#b81f2d);color:#fff}
+:focus-visible{outline-color:var(--claro)}
+a{color:var(--claro)}
+.menu-item.ativa{border-left-color:var(--claro)}
+.bloco.ativo{box-shadow:inset 0 0 0 999px color-mix(in srgb,var(--vinho) 55%,transparent),inset 0 0 0 1px var(--linha),3px 3px 0 #000}
+.menu-item:hover{background:var(--superficie-hover)}
+.cartao-area.tema-0{--acento:var(--cor-covil,#b81f2d)}
+.doom-joy-bolinha{background:color-mix(in srgb,var(--cor-covil,#b81f2d) 78%,transparent)}
+.doom-atirar{background:color-mix(in srgb,var(--cor-covil,#b81f2d) 58%,transparent)}
+.doom-touch-btn.pressionado{background:color-mix(in srgb,var(--cor-covil,#b81f2d) 82%,transparent)}
+
+/* Caco sempre vermelho: a cor do perfil/RGB tinge o site, nunca ele */
+:root{--caco-vermelho:#b81f2d}
+.btn-caco{filter:drop-shadow(0 4px 10px rgba(0,0,0,.7)) drop-shadow(0 0 6px rgba(184,31,45,.55))}
+#caco-agente-img,#caco-cabeca-img,.avatar-rosto{filter:none}
+html[data-tema="branco"] #caco-agente-img,html[data-tema="branco"] #caco-cabeca-img{filter:drop-shadow(1.5px 0 0 #120608) drop-shadow(-1.5px 0 0 #120608) drop-shadow(0 1.5px 0 #120608) drop-shadow(0 -1.5px 0 #120608)}
+/* ===== claro/escuro polido ===== */
+body,.menu-lateral,.hero,.bloco,.cartao-area,.linha-topico,.desafio,.cartao-link,
+.questao,.card-flash,.conquista,.painel-caco,.config-bloco,.stat,.mc-painel,
+input,select,textarea,button{transition:background-color .2s,color .2s,border-color .2s}
+@media (prefers-reduced-motion:reduce){body,.menu-lateral,.hero,.bloco,.cartao-area,
+.linha-topico,.desafio,.cartao-link,.questao,.card-flash,.conquista,.painel-caco,
+.config-bloco,.stat,.mc-painel,input,select,textarea,button{transition:none}}
+html[data-movimento="reduzido"] *{transition:none!important}
+html[data-tema="branco"] ::-webkit-scrollbar-thumb{background:var(--cor-covil,#b81f2d)}
+html[data-tema="branco"] .doom-touch-dica{background:rgba(255,255,255,.82);color:#1c1114}
+html[data-tema="branco"] .chip,html[data-tema="branco"] .no{border:2px solid var(--linha)}
