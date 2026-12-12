@@ -772,3 +772,9 @@ body{padding-bottom:24px}
 .painel-caco,.painel-caco.minimizado,.caco-cabeca,.msg,.caco-abas button,.caco-atalhos button,.caco-enviar input,.caco-enviar-btn,.caco-fechar,.caco-minimizar{border-radius:0!important}
 .caco-cabeca-rosto{display:none!important}
 .painel-caco{border:3px solid #000;box-shadow:6px 6px 0 rgba(0,0,0,.65)}
+
+/* ===== cada aba só ela ===== */
+body[data-tela="inicio"] #jornadas,body[data-tela="inicio"] #blocos,
+body[data-tela="inicio"] #fases-titulo,body[data-tela="inicio"] #lista-areas{display:none!important}
+body[data-tela="estudos"] .hero{display:none!important}
+body[data-tela]:not([data-tela="inicio"]) footer{display:none!important}

@@ -382,9 +382,14 @@ function renderLobby() {
 let rolagemLobby = 0;
 let rolagemArea = 0;
 
+// Cada aba mostra SÓ ela: mostrar uma seção esconde todas as outras.
+const SECOES = ["perfil", "secao-topicos", "secao-area", "secao-topico", "secao-flashcards", "secao-pratica"];
 function mostrarSecao(id) {
-  for (const secao of ["secao-topicos", "secao-area", "secao-topico", "secao-flashcards", "secao-pratica"])
-    $(secao).hidden = secao !== id;
+  for (const secao of SECOES) $(secao).hidden = secao !== id;
+  if (id !== "perfil") $("btn-perfil")?.setAttribute("aria-expanded", "false");
+  const tela = { "secao-area": "estudos", "secao-topico": "estudos",
+    "secao-flashcards": "flashcards", "secao-pratica": "pratica" }[id];
+  if (tela) document.body.dataset.tela = tela;
 }
 
 // Clicar numa área redireciona para a página só daquela área.
@@ -1139,12 +1144,28 @@ function ligarConta() {
   });
 }
 
-let perfilAba = "perfil"; // "perfil" | "conquistas": cada aba so o seu conteudo
+let perfilAba = "perfil"; // "perfil" | "conquistas" | "configuracoes" | "sair": cada aba só o seu conteúdo
 function renderPerfil() {
   const s = estatisticas(topicos, estado, DESAFIOS, mapaExercicios);
   const titulos = ["Novato do covil", "Explorador", "Caçador de bugs", "Slayer de algoritmos", "Mestre do covil"];
   const titulo = titulos[Math.min(s.nivel - 1, titulos.length - 1)];
   const conquistasFeitas = CONQUISTAS.filter(([, , teste]) => teste(s)).length;
+  if (perfilAba === "configuracoes" || perfilAba === "sair") {
+    const sair = perfilAba === "sair";
+    $("perfil").innerHTML = `
+    <div class="mc-painel">
+      <h2 class="titulo-tela">${sair ? "Sair" : "Configurações"}</h2>
+      ${sair && !conta?.logado
+        ? `<p class="meta">Você não está logado em nenhuma conta — seu progresso fica salvo neste aparelho.</p>
+           <div class="controles"><button class="secundario" id="btn-ir-config" type="button">Ir para Configurações</button></div>`
+        : contaHtml()}
+      ${sair ? "" : `<div class="controles"><button class="link-botao" id="btn-cookies-config" type="button">Cookies e privacidade</button></div>`}
+    </div>`;
+    ligarConta();
+    $("btn-cookies-config")?.addEventListener("click", () => mostrarBannerCookies(true));
+    $("btn-ir-config")?.addEventListener("click", () => navegar("configuracoes"));
+    return;
+  }
   if (perfilAba === "conquistas") {
     $("perfil").innerHTML = `
     <div class="mc-painel">
@@ -1179,23 +1200,14 @@ function renderPerfil() {
           </div>
         </div>
       </div>
-      ${contaHtml()}
       ${areasConcluidas().length ? `<button class="fase-bonus" id="btn-fase-bonus-perfil">Mini-fase desbloqueada — jogar</button>` : ""}
       ${recompensaHtml()}
     </div>`;
   ligarPerfil();
 }
 
-$("btn-perfil").addEventListener("click", () => {
-  const abrir = $("perfil").hidden;
-  $("perfil").hidden = !abrir;
-  $("btn-perfil").setAttribute("aria-expanded", String(abrir));
-  if (abrir) {
-    garantirExercicios().then(() => { if (!$("perfil").hidden) renderPerfil(); });
-    renderPerfil();
-    $("perfil").scrollIntoView({ behavior: "smooth" });
-  }
-});
+$("btn-perfil").addEventListener("click", () =>
+  navegar($("perfil").hidden ? "perfil" : "inicio"));
 
 /* ---------- Caco agente: chat + desempenho ---------- */
 let cacoAba = "chat";
@@ -1598,26 +1610,23 @@ function navegar(destino) {
   if (cabecaEstudos) cabecaEstudos.hidden = destino !== "estudos";
   document.querySelectorAll(".menu-item").forEach((b) =>
     b.classList.toggle("ativa", b.dataset.destino === destino));
-  if (destino === "configuracoes" || destino === "sair") {
-    perfilAba = "perfil";
-    if ($("perfil").hidden) $("btn-perfil").click(); else renderPerfil();
-    setTimeout(() => document.querySelector(destino === "sair" ? "#btn-sair-conta, .conta-caixa, #perfil h3" : ".conta-caixa, #perfil h3")
-      ?.scrollIntoView({ behavior: "smooth" }), 350);
-    return;
-  }
-  if (destino === "perfil" || destino === "conquistas") {
+  // Perfil, Conquistas, Configurações e Sair: só essa aba, nada das outras embaixo.
+  if (["perfil", "conquistas", "configuracoes", "sair"].includes(destino)) {
     perfilAba = destino;
-    if ($("perfil").hidden) $("btn-perfil").click(); else { perfilAba = destino; renderPerfil(); }
-    perfilAba = destino; renderPerfil();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    mostrarSecao("perfil");
+    $("btn-perfil").setAttribute("aria-expanded", "true");
+    garantirExercicios().then(() => {
+      if (!$("perfil").hidden && perfilAba === destino) renderPerfil();
+    });
+    renderPerfil();
+    window.scrollTo({ top: 0 });
     return;
   }
-  if (!$("perfil").hidden) $("btn-perfil").click();
+  // Início, Estudos, Prática e Flashcards: esconde o perfil e mostra só a seção dela.
   const aba = destino === "pratica" ? "pratica"
     : destino === "flashcards" ? "flashcards" : "topicos";
   document.querySelector(`#abas button[data-aba="${aba}"]`)?.click();
-  if (destino === "estudos") window.scrollTo({ top: 0, behavior: "smooth" });
-  else window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({ top: 0 });
 }
 document.querySelectorAll(".menu-item").forEach((btn) =>
   btn.addEventListener("click", () => navegar(btn.dataset.destino)));
@@ -1629,6 +1638,8 @@ document.querySelectorAll("#abas button").forEach((btn) =>
     document.querySelectorAll("#abas button").forEach((b) => b.classList.toggle("ativa", b === btn));
     topicoAberto = null;
     areaAberta = null;
+    $("perfil").hidden = true;
+    $("btn-perfil")?.setAttribute("aria-expanded", "false");
     $("secao-topico").hidden = true;
     $("secao-area").hidden = true;
     for (const aba of ["topicos", "flashcards", "pratica"])
