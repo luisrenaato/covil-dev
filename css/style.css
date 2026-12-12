@@ -760,3 +760,15 @@ body{padding-bottom:24px}
 .mc-slot:hover{border-color:#fff}
 .mc-slot.selecionada{border-color:var(--avatar-cor,#b81f2d);box-shadow:inset 2px 2px 0 #3a3a3a,inset -2px -2px 0 #050505,0 0 0 2px var(--avatar-cor,#b81f2d)}
 .mc-caras .mc-slot img{width:40px;height:40px}
+
+/* ===== ajustes finais: estudos, logo, chat quadrado ===== */
+.estudos-cabeca{display:flex;align-items:center;gap:16px}
+.estudos-cabeca[hidden]{display:none!important}
+.estudos-img{width:64px;height:64px;object-fit:contain;image-rendering:pixelated;flex:0 0 64px}
+.home .logo img{transition:transform .18s steps(3)}
+.home:hover .logo img{animation:caco-pula .45s steps(3) infinite}
+.home.logo-animando .logo img{animation:caco-pula .45s steps(3) 2}
+@keyframes caco-pula{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(-4deg)}}
+.painel-caco,.painel-caco.minimizado,.caco-cabeca,.msg,.caco-abas button,.caco-atalhos button,.caco-enviar input,.caco-enviar-btn,.caco-fechar,.caco-minimizar{border-radius:0!important}
+.caco-cabeca-rosto{display:none!important}
+.painel-caco{border:3px solid #000;box-shadow:6px 6px 0 rgba(0,0,0,.65)}

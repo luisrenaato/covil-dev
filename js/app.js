@@ -1640,6 +1640,8 @@ document.querySelectorAll("#abas button").forEach((btn) =>
 // Clicar no logo (ou no Caco do topo) volta pro início: aba Tópicos, lobby, topo da página.
 $("home").addEventListener("click", (e) => {
   e.preventDefault();
+  $("home").classList.remove("logo-animando"); void $("home").offsetWidth; $("home").classList.add("logo-animando");
+  navegar("inicio");
   document.querySelector('#abas button[data-aba="topicos"]').click();
   voltarParaLobby();
   window.scrollTo({ top: 0 });
