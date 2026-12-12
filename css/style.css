@@ -1254,6 +1254,3 @@ html[data-tema="branco"] ::-webkit-scrollbar-thumb{background:var(--cor-covil,#b
 html[data-tema="branco"] .doom-touch-dica{background:rgba(255,255,255,.82);color:#1c1114}
 html[data-tema="branco"] .chip,html[data-tema="branco"] .no{border:2px solid var(--linha)}
 html[data-tema="branco"] #caco-agente-img,html[data-tema="branco"] #caco-cabeca-img,html[data-tema="branco"] .perfil-retrato img,html[data-tema="branco"] .avatar-rosto{filter:var(--contorno-desenho-grande)!important}
-html[data-tema="branco"]{--fundo:#efe3d3;--painel:#fbf4e8;--painel2:#f3e2cf;--texto:#2b171c;--muted:#6b4a4a;--linha:#3a2028}
-html[data-tema="branco"] body{background-color:var(--fundo)}
-html[data-tema="branco"] .menu-lateral,html[data-tema="branco"] .hero,html[data-tema="branco"] .bloco,html[data-tema="branco"] .cartao-area,html[data-tema="branco"] .topo{background-color:var(--painel);border-color:var(--linha)}
