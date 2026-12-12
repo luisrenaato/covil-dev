@@ -1,16 +1,21 @@
 // Covil Dev — app principal: tópicos, flashcards e prática.
 // Sem framework, sem build: abre com qualquer servidor estático.
 import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212ai";
-import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange, definirSessaoAtiva, exportarEstado, importarEstado } from "./estado.js?v=20261212bk";
+import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange, definirSessaoAtiva, exportarEstado, importarEstado } from "./estado.js?v=20261212bm";
 import { consentimentoCookies, definirConsentimentoCookies, verificarConta, cadastrar, entrar, sair } from "./conta.js?v=20261212ai";
 import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212ai";
-import { gerarCards, filaDoDia, avaliar, cardsLiberados, LIMITE_NOVOS_DIA } from "./flashcards.js?v=20261212bk";
+import { gerarCards, filaDoDia, avaliar, cardsLiberados, LIMITE_NOVOS_DIA } from "./flashcards.js?v=20261212bm";
 import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212ai";
 import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212ai";
-import { gerarAtividade, corrigirResposta, corrigirObjetiva, avaliarNivel, registrarTentativa, podeConcluir, NOTA_MINIMA_CONCLUSAO } from "./atividade.js?v=20261212bk";
+import { gerarAtividade, corrigirResposta, corrigirObjetiva, avaliarNivel, registrarTentativa, podeConcluir, NOTA_MINIMA_CONCLUSAO } from "./atividade.js?v=20261212bm";
 import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212ai";
 import { limitarBolinha, grudarBorda, posicaoPainel } from "./caco-posicao.js?v=20261212ai";
-import { tocarSom, alternarSom, somAtivo } from "./sons.js?v=20261212ai";
+import { tocarSom, alternarSom, somAtivo, definirSilencioFoco } from "./sons.js?v=20261212bm";
+import { aplicarAtualizacao } from "./offline.js?v=20261212bm";
+import { estimarTempo, objetivoECriterio, prerequisitosDoTopico, proximaRecomendada } from "./rota.js?v=20261212bm";
+import { recursosDoTopico } from "./recursos.js?v=20261212bm";
+import { explicacaoDaArea, guiaDeEstudo } from "./explicacoes.js?v=20261212bm";
+import { montarSimulado, resumoBanco, corrigirSimulado, atualizarBancoErros, resumoBancoErros, filaRevisaoErros, montarRevisaoErros, cronogramaRegressivo, montarTreinoDiscursivo, avaliarDiscursiva, RUBRICA_DISCURSIVA, CHECKLIST_DISCURSIVA, formatarTempo } from "./simulado-tce.js?v=20261212bm";
 
 let estado = carregarEstado();
 let mapaExercicios = {};
@@ -33,7 +38,8 @@ const estadoTopico = (id) => (estado.topicos[id] ??= {
 const salvar = () => salvarEstado(estado);
 // Registra atividade do dia (ofensiva e evolução no Perfil/Desempenho).
 function registrarAtividade() {
-  const hoje = new Date().toISOString().slice(0, 10);
+  const agora = new Date();
+  const hoje = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}-${String(agora.getDate()).padStart(2, "0")}`;
   estado.historico ??= {};
   estado.historico[hoje] = (estado.historico[hoje] ?? 0) + 1;
 }
@@ -87,6 +93,9 @@ function configuracoes() {
   if (!["auto", "branco", "preto"].includes(c.tema)) c.tema = "preto";
   if (c.doomHud !== "oculto") c.doomHud = "completo";
   c.doomBrilho = Math.min(140, Math.max(60, Number(c.doomBrilho) || 100));
+  c.modoFoco = c.modoFoco === true;
+  if (!["normal", "grande", "extra"].includes(c.tamanhoFonte)) c.tamanhoFonte = "normal";
+  if (!["auto", "reduzido"].includes(c.movimento)) c.movimento = "auto";
   return c;
 }
 function aplicarConfiguracoes() {
@@ -96,6 +105,11 @@ function aplicarConfiguracoes() {
   document.documentElement.dataset.temaEscolha = c.tema;
   document.documentElement.style.colorScheme = temaEfetivo === "branco" ? "light" : "dark";
   document.documentElement.dataset.doomHud = c.doomHud;
+  document.documentElement.dataset.fonte = c.tamanhoFonte;
+  document.documentElement.dataset.movimento = c.movimento;
+  document.body?.classList.toggle("modo-foco", c.modoFoco);
+  definirSilencioFoco(c.modoFoco);
+  if (c.modoFoco) { const painel = $("painel-caco"); if (painel) painel.hidden = true; }
   document.documentElement.style.setProperty("--doom-brilho", String(c.doomBrilho / 100));
   document.querySelector('meta[name="theme-color"]')
     ?.setAttribute("content", temaEfetivo === "branco" ? "#f7f3ee" : "#000000");
@@ -103,8 +117,12 @@ function aplicarConfiguracoes() {
 }
 aplicarConfiguracoes();
 midiaTemaClaro?.addEventListener?.("change", () => {
-  if (configuracoes().tema === "auto") aplicarConfiguracoes();
+  if (configuracoes().tema === "auto") { aplicarConfiguracoes(); aplicarAvatar(); }
 });
+const midiaMovimento = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+const movimentoReduzido = () =>
+  configuracoes().movimento === "reduzido" || Boolean(midiaMovimento?.matches);
+const comportamentoRolagem = () => (movimentoReduzido() ? "auto" : "smooth");
 // Rosto do personagem: foto enviada > personagem escolhido.
 function rostoHtml(classe = "") {
   const pf = perfil();
@@ -151,7 +169,7 @@ function renderHud() {
 function renderProgresso() {
   const g = progresso(topicos);
   $("progresso-geral").innerHTML =
-    `${g.feitos}/${g.total} tópicos · ${g.pct}%<div class="barra"><i style="width:${g.pct}%"></i></div>`;
+    `${g.feitos}/${g.total} tópicos · ${g.pct}%<div class="barra" role="progressbar" aria-label="Progresso geral" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${g.pct}"><i style="width:${g.pct}%"></i></div>`;
   const jornadas = {
     base: ["Base", "Lógica e fundamentos da programação."],
     faculdade: ["Faculdade", "O que cai na Unifan, período a período."],
@@ -164,7 +182,7 @@ function renderProgresso() {
     return `<button class="bloco jornada ${b.id === blocoAtivo ? "ativo" : ""}" data-bloco="${b.id}" aria-pressed="${b.id === blocoAtivo}">
       <img class="cara-bloco" src="assets/caras/${caraBloco}.png?v=20261212ai" alt="">
       <b>${nome}</b><small>${desc}</small>
-      <span class="jornada-rodape"><span class="barra"><i style="width:${p.pct}%"></i></span><em>${p.pct}%</em><span aria-hidden="true">→</span></span>
+      <span class="jornada-rodape"><span class="barra" aria-hidden="true"><i style="width:${p.pct}%"></i></span><em>${p.pct}%</em><span aria-hidden="true">→</span></span>
       <small class="jornada-contagem">${p.pct}% concluído · ${p.feitos}/${p.total} aulas</small></button>`;
   }).join("");
   document.querySelectorAll("#blocos .bloco").forEach((el) =>
@@ -178,6 +196,10 @@ function renderProgresso() {
 
 /* ---------- continuar estudando + mapa em trilha ---------- */
 function proximoTopico() {
+  if (blocoAtivo === "base") {
+    const rec = proximaRecomendada(topicos, estado);
+    if (rec?.entrada?.topico) return rec.entrada.topico;
+  }
   return topicos.find((t) => t.bloco === blocoAtivo && !estado.topicos[t.id]?.feito)
     ?? topicos.find((t) => !estado.topicos[t.id]?.feito) ?? null;
 }
@@ -205,7 +227,7 @@ function mapaTrilhaHtml() {
       <div class="trilha">${lista.map((t, i) => {
         const feito = estado.topicos[t.id]?.feito;
         const classe = feito ? "feito" : t === proximo ? "proximo" : "";
-        return `<button class="no ${classe}" data-no="${t.id}" title="${escapar(t.titulo)}" aria-label="${escapar(t.titulo)}">${feito ? "✓" : i + 1}</button>`;
+        return `<button class="no ${classe}" data-no="${t.id}" title="${escapar(t.titulo)}" aria-label="${escapar(t.titulo)}${feito ? " (concluída)" : t === proximo ? " (próxima)" : ""}">${feito ? "✓" : i + 1}</button>`;
       }).join("")}</div></div>`;
   }).join("");
 }
@@ -285,7 +307,7 @@ async function iniciarDoom() {
   if (doomProps) {
     $("doom-overlay").classList.add("doom-pronto");
     status.textContent = doomMobile()
-      ? "Doom rodando. Joystick esquerdo move, dedo direito gira, ATIRAR atira."
+      ? "Doom rodando. ATIRAR confirma New Game e as escolhas; joystick move e escolhe, dedo direito gira."
       : "Doom rodando. Bom jogo, Slayer. F1 abre o menu do Doom; Esc só sai da tela cheia.";
     return;
   }
@@ -314,7 +336,7 @@ async function iniciarDoom() {
           for (const [nome, fontes] of doomTeclasAtivas)
             if (fontes.size) despacharTeclaDoom(nome, "keydown");
           status.textContent = doomMobile()
-            ? "Doom rodando. Joystick esquerdo move, dedo direito gira, ATIRAR atira."
+            ? "Doom rodando. ATIRAR confirma New Game e as escolhas; joystick move e escolhe, dedo direito gira."
             : "Doom rodando. Bom jogo, Slayer. F1 abre o menu do Doom; Esc só sai da tela cheia; Sair fecha o jogo.";
           $("doom-player").querySelector("canvas")?.focus?.();
         }
@@ -362,7 +384,7 @@ function recuperarDoomAposTelaCheia() {
     const canvas = $("doom-player").querySelector("canvas");
     if (canvas) { canvas.tabIndex = -1; canvas.focus?.({ preventScroll: true }); }
     if (doomProps) $("doom-status").textContent = doomMobile()
-      ? "Doom rodando. Joystick esquerdo move, dedo direito gira, ATIRAR atira."
+      ? "Doom rodando. ATIRAR confirma New Game e as escolhas; joystick move e escolhe, dedo direito gira."
       : "Saiu da tela cheia e o Doom continua rodando aqui. Clica no jogo pra jogar, Tela cheia pra voltar, Sair pra fechar. F1 abre o menu do Doom.";
   };
   requestAnimationFrame(() => requestAnimationFrame(recuperar));
@@ -395,6 +417,9 @@ const TECLAS_DOOM_TOUCH = {
   viraDireita: { key: "ArrowRight", code: "ArrowRight", keyCode: 39 },
   atirar: { key: "Control", code: "ControlLeft", keyCode: 17 },
   usar: { key: " ", code: "Space", keyCode: 32 },
+  /* Enter: confirma a opção destacada do menu do Doom (New Game,
+     episódio, dificuldade). No celular chega pelo toque na tela. */
+  entrar: { key: "Enter", code: "Enter", keyCode: 13 },
 };
 const doomTeclasAtivas = new Map(); // tecla -> fontes que a seguram
 const doomPulsosGiro = new Map();
@@ -417,6 +442,19 @@ function definirTeclaDoom(nome, pressionada, fonte) {
   if (pressionada) fontes.add(fonte); else fontes.delete(fonte);
   if (!estava && fontes.size) despacharTeclaDoom(nome, "keydown");
   if (estava && !fontes.size) despacharTeclaDoom(nome, "keyup");
+}
+/* Toque rápido na tela = Enter no Doom: é assim que se toca em
+   "New Game" (e depois no episódio e na dificuldade) no celular,
+   sem botão novo. Segurar o Enter por um instante garante que o
+   emulador registre o keydown mesmo com o canvas ainda focando. */
+let doomEnterTimer = null;
+function pulsarEnterDoom() {
+  if (!doomMobile() || $("doom-overlay")?.hidden) return;
+  const canvas = $("doom-player")?.querySelector("canvas");
+  if (canvas) { canvas.tabIndex = -1; canvas.focus?.({ preventScroll: true }); }
+  definirTeclaDoom("entrar", true, "toque-menu");
+  clearTimeout(doomEnterTimer);
+  doomEnterTimer = setTimeout(() => definirTeclaDoom("entrar", false, "toque-menu"), 120);
 }
 function pulsarGiroDoom(nome) {
   const oposta = nome === "viraDireita" ? "viraEsquerda" : "viraDireita";
@@ -463,11 +501,13 @@ function soltarJoystickDoom() {
 let doomOlharPonteiro = null;
 let doomOlharX = 0;
 let doomOlharAcumulado = 0;
+let doomOlharInicio = null; // toque rápido (sem arrastar) vira Enter
 function soltarTeclasDoomTouch() {
   for (const timer of doomPulsosGiro.values()) clearTimeout(timer);
   doomPulsosGiro.clear();
   soltarJoystickDoom();
   doomOlharPonteiro = null;
+  doomOlharInicio = null;
   doomOlharAcumulado = 0;
   for (const [nome, fontes] of doomTeclasAtivas)
     if (fontes.size) { fontes.clear(); despacharTeclaDoom(nome, "keyup"); }
@@ -499,6 +539,7 @@ function ligarControlesDoomTouch() {
     doomOlharPonteiro = e.pointerId;
     doomOlharX = e.clientX;
     doomOlharAcumulado = 0;
+    doomOlharInicio = { t: performance.now(), x: e.clientX, y: e.clientY };
     olhar.setPointerCapture?.(e.pointerId);
   });
   olhar.addEventListener("pointermove", (e) => {
@@ -515,17 +556,28 @@ function ligarControlesDoomTouch() {
   for (const ev of ["pointerup", "pointercancel"])
     olhar.addEventListener(ev, (e) => {
       if (e.pointerId !== doomOlharPonteiro) return;
+      /* Toque curto e quase parado = tocar em "New Game" no menu:
+         manda Enter pro emulador. Arrastar continua sendo só giro. */
+      if (ev === "pointerup" && doomOlharInicio &&
+          performance.now() - doomOlharInicio.t < 300 &&
+          Math.hypot(e.clientX - doomOlharInicio.x, e.clientY - doomOlharInicio.y) < 14)
+        pulsarEnterDoom();
+      doomOlharInicio = null;
       doomOlharPonteiro = null;
       doomOlharAcumulado = 0;
     });
 
-  const ligarBotao = (id, nome) => {
+  const ligarBotao = (id, nome, confirmar = false) => {
     const btn = $(id);
     if (!btn) return;
     btn.addEventListener("pointerdown", (e) => {
       e.preventDefault(); e.stopPropagation();
       btn.setPointerCapture?.(e.pointerId);
       btn.classList.add("pressionado");
+      /* ATIRAR tambem escolhe no menu: pulsa Enter (confirma New Game,
+         episodio e dificuldade) e segura o Ctrl pra atirar no jogo.
+         Toque na tela sozinho nao aceitava no celular do Luis. */
+      if (confirmar) pulsarEnterDoom();
       definirTeclaDoom(nome, true, id);
     });
     const soltar = (e) => {
@@ -536,7 +588,7 @@ function ligarControlesDoomTouch() {
     for (const ev of ["pointerup", "pointercancel", "lostpointercapture"])
       btn.addEventListener(ev, soltar);
   };
-  ligarBotao("doom-atirar", "atirar");
+  ligarBotao("doom-atirar", "atirar", true);
   ligarBotao("doom-usar", "usar");
 
   const menu = $("doom-menu-mobile");
@@ -615,15 +667,27 @@ function aoMudarTelaCheia() {
 document.addEventListener("fullscreenchange", aoMudarTelaCheia);
 document.addEventListener("webkitfullscreenchange", aoMudarTelaCheia);
 // Clicar no jogo devolve o teclado pra ele (sem isso, parecia travado).
-$("doom-player")?.addEventListener("pointerdown", () => {
+// No celular, toque rápido no canvas também confirma "New Game"
+// (Enter), igual ao toque na área do dedo direito.
+let doomToqueCanvas = null;
+$("doom-player")?.addEventListener("pointerdown", (e) => {
   const canvas = $("doom-player").querySelector("canvas");
   if (canvas) { canvas.tabIndex = -1; canvas.focus?.({ preventScroll: true }); }
+  doomToqueCanvas = { id: e.pointerId, t: performance.now(), x: e.clientX, y: e.clientY };
 });
+$("doom-player")?.addEventListener("pointerup", (e) => {
+  if (!doomToqueCanvas || e.pointerId !== doomToqueCanvas.id) return;
+  const rapido = performance.now() - doomToqueCanvas.t < 300 &&
+    Math.hypot(e.clientX - doomToqueCanvas.x, e.clientY - doomToqueCanvas.y) < 14;
+  doomToqueCanvas = null;
+  if (rapido) pulsarEnterDoom();
+});
+$("doom-player")?.addEventListener("pointercancel", () => { doomToqueCanvas = null; });
 
 /* ---------- lobby de áreas -> página da área -> página da aula ---------- */
 function cartaoLink(rotulo, celula) {
   if (!celula?.link || !/^https:\/\//i.test(celula.link)) return "";
-  return `<a class="cartao-link" href="${escapar(celula.link)}" target="_blank" rel="noopener noreferrer"><small>${rotulo}</small><span>${escapar(celula.texto)}</span></a>`;
+  return `<a class="cartao-link" href="${escapar(celula.link)}" target="_blank" rel="noopener noreferrer"><small>${rotulo}</small><span>${escapar(celula.texto)}</span><span class="sr-only">(abre em nova aba)</span></a>`;
 }
 // Rótulo pelo que o link É, não pela coluna da planilha: edital não é
 // vídeo-aula, documentação não é vídeo, e link repetido aparece uma vez.
@@ -637,16 +701,34 @@ function rotuloRecurso(celula, rotuloColuna) {
   if (/cursa\.|kultivi|descomplica/i.test(link)) return "Curso gratuito (pode pedir cadastro)";
   return rotuloColuna;
 }
+// Explicação didática da área (passo a passo, exemplo, erro comum) +
+// guia do bloco, recolhida pra não poluir a aula.
+function explicacaoHtml(t) {
+  const ex = explicacaoDaArea(t.area);
+  const guia = guiaDeEstudo(t.bloco);
+  if (!ex && !guia) return "";
+  return `<details class="porque explicacao-area"><summary>Explicação passo a passo · ${escapar(t.area)}</summary>
+    ${ex ? `<p>${escapar(ex.oQueE)}</p>
+    <ol>${(ex.passoAPasso ?? []).map((p) => `<li>${escapar(p)}</li>`).join("")}</ol>
+    <p><b>Exemplo:</b> ${escapar(ex.exemplo)}</p>
+    <p><b>Erro comum:</b> ${escapar(ex.erroComum)}</p>
+    <p><b>Como praticar:</b> ${escapar(ex.comoPraticar)}</p>` : ""}
+    ${guia ? `<p><b>${escapar(guia.titulo)}:</b> ${escapar(guia.objetivo)}</p>
+    <ol>${(guia.passoAPasso ?? []).map((p) => `<li>${escapar(p)}</li>`).join("")}</ol>` : ""}
+  </details>`;
+}
 function recursosHtml(t) {
-  const vistos = new Set();
-  const cartoes = [];
-  for (const [rotulo, celula] of [["Vídeo-aula", t.video],
-      ["Livro / material", t.material], ["Documentação", t.doc]]) {
-    if (!celula?.link || vistos.has(celula.link)) continue;
-    vistos.add(celula.link);
-    cartoes.push(cartaoLink(rotuloRecurso(celula, rotulo), celula));
-  }
-  return cartoes.join("") || `<p class="meta">Sem recurso indicado nesta aula.</p>`;
+  const recursos = recursosDoTopico(t, { complementares: true });
+  if (!recursos.length) return `<p class="meta">Sem recurso indicado nesta aula.</p>`;
+  return recursos.map((r) => {
+    const link = r.linkSeguro ?? r.link;
+    if (!/^https:\/\//i.test(link)) return "";
+    const avisos = [...(r.avisos ?? []), r.generico ? `Genérico: ${r.motivoGenerico}` : ""].filter(Boolean);
+    return `<a class="cartao-link" href="${escapar(link)}" target="_blank" rel="noopener noreferrer">
+      <small>${escapar(r.rotulo)}${r.complementar ? " · geral da área" : ""}</small>
+      <span>${escapar(r.texto)}</span>
+      ${avisos.length ? `<small>${escapar(avisos.join(" "))}</small>` : ""}<span class="sr-only">(abre em nova aba)</span></a>`;
+  }).join("");
 }
 
 // Áreas do bloco na ordem em que aparecem na trilha (ordem de aprendizado).
@@ -677,11 +759,11 @@ function renderLobby() {
     const p = progresso(grupo.itens);
     const proxima = grupo.itens.find((t) => !estado.topicos[t.id]?.feito);
     return `<button class="cartao-area ${temaArea(grupo.area)}" style="--i:${i}" data-area="${escapar(grupo.area)}" data-bloco="${grupo.bloco}">
-      <span class="no ${p.feitos === p.total ? "feito" : ""}">${p.feitos === p.total ? "✓" : i + 1}</span>
+      <span class="no ${p.feitos === p.total ? "feito" : ""}" aria-hidden="true">${p.feitos === p.total ? "✓" : i + 1}</span>
       <img class="cara-area" src="assets/caras/${["pensando","feliz","acessorios","comemorando","cansado","dormindo"][i % 6]}.png?v=20261212ai" alt="">
       <span class="linha-texto"><b>${escapar(grupo.area)}</b>
         <small>${p.feitos}/${p.total} aulas${proxima ? "" : " · concluída ✓"}</small>
-        <span class="barra"><i style="width:${p.pct}%"></i></span></span>
+        <span class="barra" aria-hidden="true"><i style="width:${p.pct}%"></i></span></span>
       <span aria-hidden="true">›</span>
     </button>`;
   }).join("")}</div>` + recompensaHtml();
@@ -721,8 +803,7 @@ function voltarParaLobby() {
   // Lobby = Início das referências (hero + jornadas); fases só em Estudos.
   document.body.dataset.tela = "inicio";
   const cabeca = $("estudos-cabeca"); if (cabeca) cabeca.hidden = true;
-  document.querySelectorAll(".menu-item").forEach((b) =>
-    b.classList.toggle("ativa", b.dataset.destino === "inicio"));
+  marcarMenuAtual("inicio");
   areaAberta = null;
   topicoAberto = null;
   mostrarSecao("secao-topicos");
@@ -744,13 +825,13 @@ function renderAreaAberta() {
     <p class="migalhas">Estudos › ${escapar(BLOCOS.find((b) => b.id === grupo.bloco).nome)} › ${escapar(grupo.area)}</p>
     <h2 class="area-titulo">${escapar(grupo.area)}</h2>
     <p class="meta">${p.feitos} de ${p.total} aulas concluídas · ${p.pct}%</p>
-    <div class="barra barra-area"><i style="width:${p.pct}%"></i></div>
+    <div class="barra barra-area" role="progressbar" aria-label="Progresso da área" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.pct}"><i style="width:${p.pct}%"></i></div>
     ${p.feitos === p.total ? `<button class="fase-bonus" id="btn-fase-bonus-area">Área concluída! Treino temático desbloqueado — jogar mini-fase</button>` : ""}
     <div class="lista-aulas">
     ${grupo.itens.map((t, k) => {
       const s = estadoTopico(t.id);
       return `<button class="linha-topico ${s.feito ? "feito" : ""}" style="--i:${k}" data-id="${t.id}">
-        <span class="no ${s.feito ? "feito" : ""}">${s.feito ? "✓" : t.ordem}</span>
+        <span class="no ${s.feito ? "feito" : ""}" aria-hidden="true">${s.feito ? "✓" : t.ordem}</span>
         <span class="linha-texto"><b>${escapar(t.titulo)}</b>
           <small>${escapar(s.status)}</small></span>
         <span aria-hidden="true">›</span>
@@ -841,11 +922,23 @@ function renderTopicoAberto() {
     <p class="migalhas">Estudos › ${escapar(BLOCOS.find((b) => b.id === t.bloco).nome)} › ${escapar(t.area)}</p>
     <div class="aula-cabeca"><div><h2>${escapar(t.titulo)}</h2>
     <p class="subtitulo-tela">Entenda o conceito e pratique aqui dentro do covil.</p>
-    <span class="chip">${escapar(t.nivel)}</span><span class="chip">prioridade ${escapar(t.prioridade)}</span></div></div>
+    <span class="chip">${escapar(t.nivel)}</span><span class="chip">prioridade ${escapar(t.prioridade)}</span>
+    <span class="chip">≈ ${estimarTempo(t).minutos} min (${estimarTempo(t).minutosMin}–${estimarTempo(t).minutosMax})</span></div></div>
+    <section class="secao-aula aula-resumo-caixa" aria-labelledby="aula-resumo-titulo">
+      <h3 id="aula-resumo-titulo">Resumo da aula</h3>
+      <p class="meta"><b>O que você vai aprender:</b> ${escapar(objetivoECriterio(t).objetivo)}</p>
+      ${t.estudar ? `<p class="aula-resumo">${escapar(t.estudar)}</p>` : ""}
+      <ul class="aula-resumo-lista">
+        <li><b>Você dominou quando:</b> ${escapar(objetivoECriterio(t).criterio.join(" · "))}</li>
+        ${prerequisitosDoTopico(t, topicos).length ? `<li><b>Pré-requisitos:</b> ${escapar(prerequisitosDoTopico(t, topicos).map((pre) => pre.titulo ?? topicos.find((x) => x.id === pre.id)?.titulo ?? pre.id).join(" · "))}</li>` : ""}
+        <li><b>Como estudar:</b> leia este resumo, abra um recurso abaixo e responda a atividade aqui dentro.</li>
+      </ul>
+      ${t.porque ? `<details class="porque"><summary>Por que esse recurso</summary><p>${escapar(t.porque)}</p></details>` : ""}
+      ${explicacaoHtml(t)}
+    </section>
     <div class="aula-progresso"><span>Progresso da aula · ${notas.filter((n) => n != null).length}/${questoes.length} questões respondidas</span>
-      <div class="barra"><i style="width:${progressoAula}%"></i></div>
+      <div class="barra" role="progressbar" aria-label="Progresso da aula" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progressoAula}"><i style="width:${progressoAula}%"></i></div>
       <b>${progressoAula}%</b></div>
-    <p class="aula-resumo">${escapar(t.estudar)}</p>${t.porque ? `<details class="porque"><summary>Por que esse recurso</summary><p>${escapar(t.porque)}</p></details>` : ""}
 
     <section class="secao-aula">
       <h3>Recursos</h3>
@@ -866,10 +959,10 @@ function renderTopicoAberto() {
         <label><input type="checkbox" class="feito" ${s.feito ? "checked" : ""}> Feito</label>
         <label>Status <select class="status">${["Não iniciado", "Estudando", "Concluído", "Revisar"]
           .map((op) => `<option ${op === s.status ? "selected" : ""}>${op}</option>`).join("")}</select></label>
-        <label>Minha confiança <input type="range" class="confianca" min="0" max="10" value="${s.confianca}">
+        <label>Minha confiança <input type="range" class="confianca" min="0" max="10" step="1" value="${s.confianca}" aria-label="Minha confiança, de 0 a 10">
           <b class="conf-valor">${s.confianca}</b>/10</label>
       </div>
-      <textarea class="notas" placeholder="Suas notas sobre este tópico…">${escapar(s.notas)}</textarea>
+      <label for="aula-notas">Suas notas</label><textarea class="notas" id="aula-notas" placeholder="Suas notas sobre este tópico…">${escapar(s.notas)}</textarea>
     </section>
 
     <nav class="aula-nav aula-fim">
@@ -894,14 +987,21 @@ function renderTopicoAberto() {
       $("aula-concluida").innerHTML = `<div class="avaliacao-caco"><div>
         <b>Ainda não.</b><p>Pra concluir, ${conclusao.motivo}.</p>
         ${conclusao.faltam === 0 ? `<div class="controles"><button class="secundario" id="btn-refazer-atividade">Refazer a atividade do zero</button></div>
-        <p class="meta">Refazer apaga as notas desta aula e libera uma nova primeira tentativa — depois de revisar o material.</p>` : ""}
+        <p class="meta">Refazer libera nova primeira tentativa, mas fica registrado (${s.refezes ?? 0} refazer(es) até aqui), guarda sua média anterior e rebaixa a confiança pra no máximo 4/10. Revisa o material antes.</p>` : ""}
         </div></div>`;
       $("btn-refazer-atividade")?.addEventListener("click", () => {
+        // Refazer tem registro e custo: guarda a média anterior, conta a
+        // tentativa e rebaixa a confiança — não é um reset invisível pra
+        // transformar gabarito visto em 100 limpo.
+        s.historicoAtividade = [...(s.historicoAtividade ?? []),
+          { media: conclusao.media, em: new Date().toISOString() }].slice(-20);
+        s.refezes = (s.refezes ?? 0) + 1;
+        s.confianca = Math.min(s.confianca ?? 0, 4);
         s.atividade = {}; s.exercicios = {}; s.feito = false;
         if (s.status === "Concluído") s.status = "Estudando";
         salvar(); renderTopicoAberto(); renderProgresso();
       });
-      $("aula-concluida").scrollIntoView({ behavior: "smooth", block: "center" });
+      $("aula-concluida").scrollIntoView({ behavior: comportamentoRolagem(), block: "center" });
       return;
     }
     tocarSom("concluir");
@@ -922,7 +1022,7 @@ function renderTopicoAberto() {
     caixa.querySelector("#btn-voltar-concluida").addEventListener("click", voltarParaArea);
     caixa.querySelector("#btn-lobby-concluida").addEventListener("click", voltarParaLobby);
     caixa.querySelector("#btn-proxima-concluida")?.addEventListener("click", () => abrirTopico(proxima.id));
-    caixa.scrollIntoView({ behavior: "smooth", block: "center" });
+    caixa.scrollIntoView({ behavior: comportamentoRolagem(), block: "center" });
   });
   el.querySelector(".feito").addEventListener("change", (e) => {
     const conclusaoFeito = podeConcluir(notas, questoes.length);
@@ -950,10 +1050,11 @@ function renderTopicoAberto() {
     let valor = Number(e.target.value);
     // Confiança manual com teto pelo desempenho: sem atividade boa, não
     // dá pra se declarar 10/10. Teto = sugerida do Caco + 2.
-    if (avaliacao && valor > avaliacao.sugerida + 2) {
-      valor = avaliacao.sugerida + 2;
+    const tetoConfianca = avaliacao ? avaliacao.sugerida + 2 : 3;
+    if (valor > tetoConfianca) {
+      valor = tetoConfianca;
       e.target.value = valor;
-      $("aula-concluida").innerHTML = `<p class="meta">Confiança travada em ${valor}/10: seu desempenho na atividade sustenta ${avaliacao.sugerida}/10 (teto de +2). Melhora a média que o teto sobe.</p>`;
+      $("aula-concluida").innerHTML = `<p class="meta">Confiança travada em ${valor}/10: ${avaliacao ? `seu desempenho sustenta ${avaliacao.sugerida}/10 (teto de +2)` : "sem responder a atividade, confiança é chute — teto de 3/10"}. Responde/melhora a atividade que o teto sobe.</p>`;
     }
     s.confianca = valor;
     el.querySelector(".conf-valor").textContent = s.confianca; salvar();
@@ -970,16 +1071,16 @@ function questaoHtml(q, s) {
     return `<div class="questao questao-objetiva" data-questao="${q.indice}">
     <p><b>Questão ${q.indice + 1} · ${escapar(q.tipo)}</b></p>
     <p>${escapar(q.enunciado)}</p>
-    <div class="alternativas" role="radiogroup" aria-label="Alternativas da questão ${q.indice + 1}">
+    <fieldset class="alternativas"><legend class="sr-only">Alternativas da questão ${q.indice + 1}</legend>
       ${q.alternativas.map((alt, i) => `<label class="alternativa ${reg.nota != null && alt === q.correta ? "correta" : reg.nota != null && reg.resposta === alt ? "errada" : ""}">
         <input type="radio" name="alt-${q.indice}" value="${escapar(alt)}" ${(reg.respostaRevisao ?? reg.resposta) === alt ? "checked" : ""}>
-        <b>${letras[i]})</b> ${escapar(alt)}</label>`).join("")}
-    </div>
+        <b>${letras[i]})</b> ${escapar(alt)}${reg.nota != null && alt === q.correta ? `<span class="sr-only"> (resposta correta)</span>` : reg.nota != null && reg.resposta === alt ? `<span class="sr-only"> (sua resposta, incorreta)</span>` : ""}</label>`).join("")}
+    </fieldset>
     <div class="controles">
       <button class="primario" data-corrigir>${reg.nota != null ? "Corrigir revisão (não muda a nota)" : "Corrigir"}</button>
       ${q.dica ? `<button class="secundario" data-dica>Ver dica</button>` : ""}
     </div>
-    <div class="feedback">${reg.nota != null ? feedbackHtml(reg) : ""}</div>
+    <div class="feedback" aria-live="polite">${reg.nota != null ? feedbackHtml(reg) : ""}</div>
   </div>`;
   }
   const codigo = q.formato === "codigo";
@@ -990,13 +1091,13 @@ function questaoHtml(q, s) {
     <p>${escapar(q.enunciado)}</p>
     ${codigo ? (q.desafio.exigencias ?? []).map((e) => `<p class="meta">Exigência: ${escapar(e)}</p>`).join("") : ""}
     ${codigo && q.desafio.linguagem === "Java" ? `<p class="meta">Java não executa no navegador: code na mão, corrija e compare com o gabarito.</p>` : ""}
-    <textarea class="${codigo ? "codigo" : "resposta"}" spellcheck="false"
+    <textarea class="${codigo ? "codigo" : "resposta"}" spellcheck="false" aria-label="${codigo ? "Seu código" : "Sua resposta"} da questão ${q.indice + 1}"
       placeholder="${codigo ? "Seu código aqui…" : "Sua resposta, com suas palavras…"}">${escapar(valor)}</textarea>
     <div class="controles">
       <button class="primario" data-corrigir>${reg.nota != null && !codigo ? "Corrigir revisão (não muda a nota)" : "Corrigir"}</button>
       ${q.dica ? `<button class="secundario" data-dica>Ver dica</button>` : ""}
     </div>
-    <div class="feedback">${reg.nota != null ? feedbackHtml(reg) : ""}</div>
+    <div class="feedback" aria-live="polite">${reg.nota != null ? feedbackHtml(reg) : ""}</div>
   </div>`;
 }
 
@@ -1031,7 +1132,7 @@ function ligarQuestao(q, s) {
       s.exercicios[q.indice] = regObj.nota >= 55;
       registrarAtividade(); salvar(); renderTopicoAberto(); renderProgresso();
       document.querySelector(`[data-questao="${q.indice}"]`)
-        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+        ?.scrollIntoView({ behavior: comportamentoRolagem(), block: "center" });
       return;
     }
     const resposta = caixa.querySelector("textarea").value;
@@ -1062,7 +1163,7 @@ function ligarQuestao(q, s) {
     registrarAtividade(); salvar();
     renderTopicoAberto();
     document.querySelector(`[data-questao="${q.indice}"]`)
-      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      ?.scrollIntoView({ behavior: comportamentoRolagem(), block: "center" });
   });
 }
 
@@ -1090,6 +1191,8 @@ function ligarAvaliacao(av, s) {
     registrarAtividade(); salvar(); renderTopicoAberto(); renderProgresso();
   });
   $("btn-manter-confianca")?.addEventListener("click", () => {
+    const teto = av ? av.sugerida + 2 : 3;
+    if (s.confianca > teto) { s.confianca = teto; salvar(); renderTopicoAberto(); return; }
     s.avaliacaoCaco = { media: av.media, sugerida: av.sugerida, aceita: false, quando: new Date().toISOString() };
     salvar();
     $("avaliacao-caco").innerHTML =
@@ -1111,7 +1214,7 @@ function renderFlashcards() {
     const novos = pendentes.filter((c) => !estado.flashcards[c.id]).length;
     const aprendendo = pendentes.filter((c) => estado.flashcards[c.id]?.intervalo === 0).length;
     const travados = doBloco.length - liberados.length;
-    return `<button class="bloco ${b.id === baralhoAtivo ? "ativo" : ""}" data-bloco="${b.id}">
+    return `<button class="bloco ${b.id === baralhoAtivo ? "ativo" : ""}" data-bloco="${b.id}" aria-pressed="${b.id === baralhoAtivo}">
       <b>${b.nome}</b><small>${pendentes.length} hoje · ${novos} novos (máx. ${LIMITE_NOVOS_DIA}/dia) · ${aprendendo} aprendendo${travados ? ` · ${travados} travados até estudar a aula` : ""}</small></button>`;
   }).join("");
   document.querySelectorAll("#baralhos .bloco").forEach((el) =>
@@ -1131,7 +1234,7 @@ function renderFlashcards() {
     return;
   }
   const posicao = Math.max(1, fila.indexOf(cardAtual) + 1);
-  $("revisao").innerHTML = `<div class="flash-palco"><span class="flash-seta" aria-hidden="true">‹</span><div class="card-flash">
+  $("revisao").innerHTML = `<div class="flash-palco"><span class="flash-seta" aria-hidden="true">‹</span><div class="card-flash" aria-live="polite">
       <div class="frente">${escapar(cardAtual.frente)}</div>
       ${mostrarVerso ? `<div class="verso">${escapar(cardAtual.verso)}</div>` : `<small>Clique para ver a resposta</small>`}
     </div><span class="flash-seta" aria-hidden="true">›</span></div>
@@ -1139,7 +1242,7 @@ function renderFlashcards() {
     ${mostrarVerso
       ? `<div class="avaliacoes">${[["errei", "Errei"], ["dificil", "Difícil"], ["bom", "Bom"], ["facil", "Fácil"]]
           .map(([v, r]) => `<button data-nota="${v}">${r}</button>`).join("")}</div>`
-      : `<div class="flash-acoes"><button class="secundario" id="btn-verso">◉ Mostrar resposta</button><button class="secundario" id="btn-pular-card">⏭ Pular</button></div>`}`;
+      : `<div class="flash-acoes"><button class="secundario" id="btn-verso">◉ Mostrar resposta</button><button class="secundario" id="btn-pular-card">Pular</button></div>`}`;
   $("btn-verso")?.addEventListener("click", () => { mostrarVerso = true; renderFlashcards(); });
   $("btn-pular-card")?.addEventListener("click", () => {
     if (fila.length > 1) { fila.push(fila.shift()); cardAtual = fila[0]; mostrarVerso = false; renderFlashcards(); }
@@ -1160,8 +1263,8 @@ function renderMeusCards() {
         <b>${escapar(c.frente)}</b>
         <p class="meta">${escapar(c.verso)}</p>
         <div class="controles">
-          <button class="secundario" data-editar="${c.id}">Editar</button>
-          <button class="secundario" data-excluir="${c.id}">Excluir</button>
+          <button class="secundario" data-editar="${c.id}" aria-label="Editar card: ${escapar(c.frente)}">Editar</button>
+          <button class="secundario" data-excluir="${c.id}" aria-label="Excluir card: ${escapar(c.frente)}">Excluir</button>
         </div>
       </article>`).join("")
     : "";
@@ -1194,7 +1297,200 @@ function renderMeusCards() {
 }
 
 /* ---------- prática ---------- */
+
+/* ---------- treino de prova TCE: simulado, erros, cronograma, discursiva ---------- */
+let simuladoAtual = null, simuladoInicio = 0, simuladoTimer = null, discursivaAtual = null;
+function renderTreinoTce() {
+  const caixa = $("treino-tce"); if (!caixa || simuladoAtual || discursivaAtual) return;
+  estado.simulados ??= []; estado.bancoErros ??= {}; estado.discursivas ??= [];
+  const horasDia = Math.min(8, Math.max(1, Number(configuracoes().horasEstudoDia) || 2));
+  const crono = cronogramaRegressivo({ horasPorDia: horasDia });
+  const erros = resumoBancoErros(estado.bancoErros);
+  const filaErros = filaRevisaoErros(estado.bancoErros);
+  const ultimo = estado.simulados.at(-1);
+  const hoje = crono.hojePlano;
+  caixa.innerHTML = `<section class="treino-prova" aria-label="Treino de prova TCE-GO">
+    <div class="simulado-cabeca"><h3>Treino de prova · TCE-GO</h3>
+      <span class="chip">${crono.diasRestantes} dias pra prova · ${escapar(crono.faseAtual.nome)}</span></div>
+    <div class="treino-grade">
+      <div class="treino-cartao"><b>Hoje</b><span>${escapar(hoje.rotulo ?? hoje.tipo)} · meta ${hoje.metas.questoes} questões · ${hoje.metas.minutos} min</span>
+        <small>${escapar(hoje.foco?.especificos ?? "")} ${escapar(hoje.foco?.gerais ?? "")}</small></div>
+      <div class="treino-cartao"><b>Simulados</b><span>${estado.simulados.length} feitos${ultimo ? ` · último ${ultimo.pontos}/${ultimo.pontosMaximos} (${ultimo.percentual}%)` : ""}</span>
+        <small>70 questões · 25 Gerais peso 1 + 45 Específicos peso 2 · cronometrado</small></div>
+      <div class="treino-cartao"><b>Banco de erros</b><span>${erros.total ?? Object.keys(estado.bancoErros).length} questões · ${filaErros.length} pra revisar hoje</span>
+        <small>Erro volta amanhã; acerto espaça 3/7/15 dias.</small></div>
+      <div class="treino-cartao"><b>Discursiva</b><span>${estado.discursivas.length} treinos${estado.discursivas.at(-1) ? ` · último ${estado.discursivas.at(-1).notaPercentual}% (autoavaliação)` : ""}</span>
+        <small>Estudo de caso com rubrica de treino, não nota oficial.</small></div>
+    </div>
+    <p class="meta">Plano de hoje: ${hoje.blocos.length ? hoje.blocos.map((b) => escapar(b.descricao)).join(" · ") : escapar((hoje.marcos ?? []).join(" · ") || "descanso")}
+      <label><input type="checkbox" id="cronograma-feito" ${estado.cronogramaFeitos?.[hoje.data] ? "checked" : ""}> cumpri o plano de hoje</label></p>
+    <p class="meta">Horas/dia no cronograma:
+      <select id="horas-estudo-dia">${[1,2,3,4,5,6,7,8].map((h) => `<option value="${h}" ${h === horasDia ? "selected" : ""}>${h}h</option>`).join("")}</select>
+      · Banco elegível: ${resumoBanco().totalNoBanco} questões pra meta de ${crono.totais.questoes} — vai repetir; o banco de erros é o que transforma repetição em revisão.</p>
+    ${estado.simuladoEmAndamento ? `<div class="controles"><button class="primario" id="btn-retomar-simulado" type="button">Retomar simulado salvo (${estado.simuladoEmAndamento.respostas.filter((r) => r != null).length}/${estado.simuladoEmAndamento.sim.questoes.length} respondidas)</button>
+      <button class="secundario" id="btn-descartar-simulado" type="button">Descartar salvo</button></div>` : ""}
+    <details><summary>Cronograma até a prova</summary>
+      ${crono.semanas.map((sem) => `<p class="meta"><b>${escapar(sem.rotulo)}</b> · ${sem.metas.questoes} questões · ${sem.metas.simulados} simulado(s) · ${sem.metas.discursivas} discursiva(s) · ${Math.round(sem.metas.minutos / 60 * 10) / 10}h · foco: ${escapar(sem.focoEspecificos.join(", "))}${sem.marcos.length ? ` · marcos: ${escapar(sem.marcos.join(" · "))}` : ""}</p>`).join("")}
+    </details>
+    <div class="controles">
+      <button class="primario" id="btn-simulado" type="button">Iniciar simulado cronometrado</button>
+      <button class="secundario" id="btn-revisar-erros" type="button" ${filaErros.length ? "" : "disabled"}>Revisar erros (${filaErros.length})</button>
+      <button class="secundario" id="btn-discursiva" type="button">Treinar discursiva</button>
+    </div><div id="treino-resultado"></div></section>`;
+  $("cronograma-feito")?.addEventListener("change", (e) => {
+    estado.cronogramaFeitos ??= {}; estado.cronogramaFeitos[hoje.data] = e.target.checked; salvar();
+  });
+  $("horas-estudo-dia")?.addEventListener("change", (e) => {
+    configuracoes().horasEstudoDia = Number(e.target.value); salvar(); renderTreinoTce();
+  });
+  $("btn-retomar-simulado")?.addEventListener("click", () => {
+    const salvo = estado.simuladoEmAndamento;
+    iniciarSimulado(salvo.sim, salvo.revisao);
+    simuladoInicio = Date.now() - (salvo.decorridoSegundos ?? 0) * 1000;
+    salvo.respostas.forEach((r, i) => {
+      if (r != null) { const el = document.querySelector(`input[name="sim-${i}"][value="${r}"]`); if (el) el.checked = true; }
+    });
+  });
+  $("btn-descartar-simulado")?.addEventListener("click", () => {
+    estado.simuladoEmAndamento = null; salvar(); renderTreinoTce();
+  });
+  $("btn-simulado").addEventListener("click", () => iniciarSimulado(montarSimulado({ semente: Date.now() })));
+  $("btn-revisar-erros")?.addEventListener("click", () => iniciarSimulado(montarRevisaoErros(estado.bancoErros), true));
+  $("btn-discursiva").addEventListener("click", iniciarDiscursiva);
+}
+function iniciarSimulado(sim, revisao = false) {
+  simuladoAtual = sim; simuladoInicio = Date.now();
+  const caixa = $("treino-tce");
+  const duracao = sim.cronometro?.duracaoSegundos ?? sim.questoes.length * 180;
+  caixa.innerHTML = `<section class="treino-prova"><div class="simulado-cabeca">
+    <h3>${revisao ? "Revisão do banco de erros" : "Simulado TCE-GO"} · ${sim.questoes.length} questões</h3>
+    <span class="simulado-tempo" id="simulado-tempo" role="timer" aria-label="Tempo restante">${formatarTempo(duracao)}</span></div>
+    <p class="meta">Questões autorais padrão FCC (não são da banca). Responde tudo e corrige no fim; branco conta como erro no banco de erros.</p>
+    ${sim.questoes.map((q, i) => `<div class="questao questao-objetiva"><p><b>${i + 1}. ${escapar(q.area)} · peso ${q.peso}</b></p>
+      <p>${escapar(q.enunciado)}</p><fieldset class="alternativas"><legend class="sr-only">Alternativas da questão ${i + 1}</legend>${q.alternativas.map((alt, j) =>
+        `<label class="alternativa"><input type="radio" name="sim-${i}" value="${j}"><b>${"ABCDE"[j]})</b> ${escapar(alt)}</label>`).join("")}</fieldset></div>`).join("")}
+    <div class="controles"><button class="primario" id="btn-corrigir-simulado" type="button">Corrigir simulado</button>
+    <button class="secundario" id="btn-cancelar-simulado" type="button">Cancelar</button></div></section>`;
+  clearInterval(simuladoTimer);
+  simuladoTimer = setInterval(() => {
+    const resta = Math.max(0, duracao - Math.floor((Date.now() - simuladoInicio) / 1000));
+    const el = $("simulado-tempo"); if (el) el.textContent = formatarTempo(resta);
+    if (estado.simuladoEmAndamento && simuladoAtual === sim) {
+      estado.simuladoEmAndamento.decorridoSegundos =
+        Math.floor((Date.now() - simuladoInicio) / 1000);
+      salvar();
+    }
+    if (!resta) { clearInterval(simuladoTimer); $("btn-corrigir-simulado")?.click(); }
+  }, 1000);
+  $("btn-cancelar-simulado").addEventListener("click", () => {
+    clearInterval(simuladoTimer); simuladoAtual = null;
+    estado.simuladoEmAndamento = null; salvar(); renderTreinoTce();
+  });
+  caixa.addEventListener("change", (e) => {
+    if (simuladoAtual !== sim || !e.target.name?.startsWith("sim-")) return;
+    const respostas = sim.questoes.map((_, i) => {
+      const marcada = caixa.querySelector(`input[name="sim-${i}"]:checked`);
+      return marcada ? Number(marcada.value) : null;
+    });
+    estado.simuladoEmAndamento = { sim, respostas, revisao,
+      decorridoSegundos: Math.floor((Date.now() - simuladoInicio) / 1000),
+      salvoEm: new Date().toISOString() };
+    salvar();
+  });
+  $("btn-corrigir-simulado").addEventListener("click", () => {
+    clearInterval(simuladoTimer);
+    const respostas = sim.questoes.map((_, i) => {
+      const marcada = caixa.querySelector(`input[name="sim-${i}"]:checked`);
+      return marcada ? Number(marcada.value) : null;
+    });
+    const tempo = Math.floor((Date.now() - simuladoInicio) / 1000);
+    const resultado = corrigirSimulado(sim, respostas, { tempoSegundos: tempo });
+    if (!revisao) {
+      const { detalhe, ...resumo } = resultado;
+      estado.simulados = [...(estado.simulados ?? []),
+        { id: sim.id, criadaEm: new Date().toISOString(), ...resumo,
+          errosDetalhe: detalhe.filter((d) => !d.acertou)
+            .map(({ numero, area, topico, letraCorreta, correta }) =>
+              ({ numero, area, topico, letraCorreta, correta })) }].slice(-100);
+    }
+    estado.simuladoEmAndamento = null;
+    estado.bancoErros = atualizarBancoErros(estado.bancoErros ?? {}, resultado, { agora: Date.now() });
+    registrarAtividade(); salvar(); simuladoAtual = null;
+    renderTreinoTce();
+    $("treino-resultado").innerHTML = `<div class="avaliacao-caco"><div>
+      <b>${resultado.pontos}/${resultado.pontosMaximos} pontos (${resultado.percentual}%)</b>
+      <p>${escapar(resultado.leitura)} Tempo: ${formatarTempo(tempo)}.</p>
+      <p class="meta">Prioridades: ${resultado.areasPrioritarias.map((a) => escapar(a.area)).join(" · ") || "nenhuma"}</p>
+      <details><summary>Gabarito das que errou (${resultado.erros + resultado.emBranco})</summary>
+      ${resultado.detalhe.filter((d) => !d.acertou).map((d) => `<p class="meta"><b>${d.numero}. ${escapar(d.area)}</b> — correta ${d.letraCorreta}) ${escapar(d.correta)}. ${escapar(d.gabarito ?? "")}</p>`).join("")}
+      </details></div></div>`;
+    $("treino-resultado").scrollIntoView({ behavior: comportamentoRolagem() });
+  });
+  caixa.scrollIntoView({ behavior: comportamentoRolagem() });
+}
+function iniciarDiscursiva() {
+  discursivaAtual = montarTreinoDiscursivo(estado.discursivaEmAndamento?.temaId
+    ? { temaId: estado.discursivaEmAndamento.temaId } : { semente: Date.now() });
+  const t = discursivaAtual, caixa = $("treino-tce");
+  caixa.innerHTML = `<section class="treino-prova"><h3>Discursiva · ${escapar(t.tema.titulo)}</h3>
+    <p>${escapar(t.tema.cenario)}</p><p><b>Comando:</b> ${escapar(t.tema.comando)}</p>
+    ${(t.tema.restricoes ?? []).length ? `<p class="meta"><b>Restrições:</b> ${escapar(t.tema.restricoes.join(" · "))}</p>` : ""}
+    <p class="simulado-tempo"><span id="discursiva-tempo">60:00</span> · <span id="discursiva-palavras">0 palavras (mínimo 120)</span></p>
+    <p class="meta">Estrutura: ${t.estruturaSugerida.map((p) => `${escapar(p.parte)} ${p.minutos}min`).join(" · ")}</p>
+    <textarea id="discursiva-texto" rows="14" placeholder="Escreve o estudo de caso aqui…" aria-label="Texto da discursiva"></textarea>
+    <h4>Autoavaliação pela rubrica (0–4)</h4>
+    ${RUBRICA_DISCURSIVA.map((c) => `<label class="meta">${escapar(c.criterio)} (peso ${c.peso})
+      <select data-rubrica="${c.id}">${[0,1,2,3,4].map((n) => `<option value="${n}">${n}</option>`).join("")}</select></label>`).join("")}
+    <h4>Checklist</h4>${CHECKLIST_DISCURSIVA.map((item) =>
+      `<label class="meta"><input type="checkbox" data-check="${item.id}"> ${escapar(item.texto ?? item.rotulo ?? item.id)}</label>`).join("")}
+    <div class="controles"><button class="primario" id="btn-avaliar-discursiva" type="button">Avaliar treino</button>
+    <button class="secundario" id="btn-cancelar-discursiva" type="button">Cancelar</button></div></section>`;
+  const inicio = Date.now();
+  const timerDisc = setInterval(() => {
+    const el = $("discursiva-tempo");
+    if (!el) { clearInterval(timerDisc); return; }
+    const restante = Math.max(0, t.duracaoMinutos * 60 - Math.floor((Date.now() - inicio) / 1000));
+    el.textContent = formatarTempo(restante) + (restante === 0 ? " · tempo sugerido acabou, revisa e avalia" : "");
+  }, 1000);
+  const textoSalvo = estado.discursivaEmAndamento;
+  if (textoSalvo?.temaId === t.tema.id && textoSalvo.texto)
+    $("discursiva-texto").value = textoSalvo.texto;
+  const atualizarContador = () => {
+    const palavras = $("discursiva-texto").value.trim().split(/\s+/).filter(Boolean).length;
+    $("discursiva-palavras").textContent = `${palavras} palavras (mínimo 120)`;
+    estado.discursivaEmAndamento = { temaId: t.tema.id, texto: $("discursiva-texto").value };
+    salvar();
+  };
+  $("discursiva-texto").addEventListener("input", atualizarContador);
+  $("discursiva-palavras").textContent =
+    `${$("discursiva-texto").value.trim().split(/\s+/).filter(Boolean).length} palavras (mínimo 120)`;
+  $("btn-cancelar-discursiva").addEventListener("click", () => { discursivaAtual = null; renderTreinoTce(); });
+  $("btn-avaliar-discursiva").addEventListener("click", () => {
+    const palavras = $("discursiva-texto").value.trim().split(/\s+/).filter(Boolean).length;
+    if (palavras < 120) {
+      alert(`Texto com ${palavras} palavras: escreve pelo menos 120 antes de autoavaliar.`);
+      return;
+    }
+    const notas = {}, checklist = {};
+    caixa.querySelectorAll("[data-rubrica]").forEach((el) => notas[el.dataset.rubrica] = Number(el.value));
+    caixa.querySelectorAll("[data-check]").forEach((el) => checklist[el.dataset.check] = el.checked);
+    const registro = avaliarDiscursiva({ temaId: t.tema.id,
+      texto: $("discursiva-texto").value, notas, checklist,
+      tempoSegundos: Math.floor((Date.now() - inicio) / 1000), agora: Date.now() });
+    estado.discursivas = [...(estado.discursivas ?? []), registro].slice(-100);
+    estado.discursivaEmAndamento = null;
+    registrarAtividade(); salvar(); discursivaAtual = null; renderTreinoTce();
+    $("treino-resultado").innerHTML = `<div class="avaliacao-caco"><div>
+      <b>${registro.notaPercentual}% na autoavaliação de treino</b>
+      <p class="meta">Fortes: ${escapar(registro.pontosFortes.join(" · ") || "—")} · Fracos: ${escapar(registro.pontosFracos.join(" · ") || "—")}</p>
+      <p class="meta">Próximos passos: ${escapar(registro.proximosPassos.join(" "))}</p>
+      <p class="meta">${escapar(registro.avisos.join(" "))}</p><p class="meta"><b>Pontos esperados:</b> ${escapar((registro.pontosEsperados ?? []).join(" · "))}</p></div></div>`;
+  });
+  caixa.scrollIntoView({ behavior: comportamentoRolagem() });
+}
+
 function renderPratica() {
+  renderTreinoTce();
   const ling = $("filtro-linguagem").value;
   const dif = $("filtro-dificuldade").value;
   const lista = DESAFIOS.filter((d) =>
@@ -1203,7 +1499,7 @@ function renderPratica() {
   $("pratica-contador").textContent = `${resolvidos}/${DESAFIOS.length} resolvidos`;
   $("lista-desafios").innerHTML = lista.length ? lista.map((d) => `
     <button class="desafio" data-id="${d.id}">
-      <h3>${estado.pratica[d.id]?.resolvido ? "✓ " : ""}${escapar(d.titulo)}</h3>
+      <span class="desafio-titulo">${estado.pratica[d.id]?.resolvido ? "✓ " : ""}${escapar(d.titulo)}${estado.pratica[d.id]?.resolvido ? `<span class="sr-only"> (resolvido)</span>` : ""}</span>
       <span class="chip">${d.linguagem}</span><span class="chip">${d.dificuldade}</span>
       <span class="chip">${escapar(d.tema)}</span>
     </button>`).join("")
@@ -1239,12 +1535,12 @@ function abrirDesafio(id) {
     ${dicas}
     <div class="pratica-palco">
       <div class="editor-caixa">
-        <label class="terminal-rotulo">TERMINAL DO COVIL — ${d.linguagem}</label>
+        <label class="terminal-rotulo" for="editor">TERMINAL DO COVIL — ${d.linguagem}</label>
         <textarea class="codigo terminal-codigo" id="editor" spellcheck="false">${escapar(s.codigo)}</textarea>
       </div>
       <aside class="testes-caixa"><h4>Testes</h4>
         <div class="arena" id="arena" aria-live="polite"><p class="arena-vazia">▶ Arena pronta. Escreve o código e aperta EXECUTAR pra ver ele rodando.</p></div>
-        <div id="resultado"></div>
+        <div id="resultado" role="status"></div>
       </aside>
     </div>
     <div class="controles pratica-acoes">
@@ -1278,7 +1574,7 @@ function abrirDesafio(id) {
     // Testes como inimigos da fase: caem um a um; o que falha mostra onde quebrou.
     const arena = $("arena");
     arena.innerHTML = `<p class="arena-titulo">INIMIGOS DA FASE — ${resultados.length} testes</p><div class="inimigos">${resultados.map((r,i)=>`<span class="inimigo" data-inimigo="${i}"><img src="assets/caras/cansado.png?v=20261212ai" alt=""><small>${i+1}</small></span>`).join("")}</div><div id="arena-log"></div>`;
-    const reduzido = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduzido = movimentoReduzido();
     for (let i = 0; i < resultados.length; i++) {
       if (!reduzido) await new Promise((r) => setTimeout(r, 420));
       const el = arena.querySelector(`[data-inimigo="${i}"]`);
@@ -1305,7 +1601,7 @@ function abrirDesafio(id) {
       s.tentativas++; salvar(); renderPratica();
       $("resultado").innerHTML = `<p>Registrado: ${btn.dataset.auto}.</p>`;
     }));
-  $("desafio-aberto").scrollIntoView({ behavior: "smooth" });
+  $("desafio-aberto").scrollIntoView({ behavior: comportamentoRolagem() });
 }
 
 // Visualização passo a passo da execução (soma 1..N, fila, listas):
@@ -1313,7 +1609,7 @@ function abrirDesafio(id) {
 async function visualizarExecucao(d, codigo) {
   const arena = $("arena");
   if (!arena) return;
-  const reduzido = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduzido = movimentoReduzido();
   const espera = (ms) => reduzido ? Promise.resolve() : new Promise((r) => setTimeout(r, ms));
   let passos = null, titulo = "";
   if (/soma/.test(d.id)) {
@@ -1385,17 +1681,65 @@ const CONQUISTAS = [
   ["Constância", "20 dias ativos de estudo", (s) => s.diasAtivos >= 20],
 ];
 
+/* Cor do perfil = cor do SITE TODO: acentos (--vermelho/--claro/--vinho),
+   fundos tingidos, DEV do logo, seleção, foco e scrollbar seguem a cor
+   escolhida. "rgb" é o arco-íris: o matiz gira sem parar (parado se o
+   movimento reduzido estiver ligado, por acessibilidade). */
+function hexParaHsl(hex) {
+  const m = /^#([0-9a-f]{6})$/i.exec(String(hex ?? ""));
+  if (!m) return { h: 352, s: 72, l: 42 };
+  const n = parseInt(m[1], 16);
+  const r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2;
+  if (max === min) return { h: 0, s: 0, l: Math.round(l * 100) };
+  const d = max - min;
+  const sat = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  const h = max === r ? (g - b) / d + (g < b ? 6 : 0)
+    : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: Math.round(h * 60), s: Math.round(sat * 100), l: Math.round(l * 100) };
+}
+let rgbTimer = null;
+function aplicarCorCovil() {
+  const pf = perfil();
+  const raiz = document.documentElement;
+  const branco = raiz.dataset.tema === "branco";
+  const pintar = ({ h, s, l }) => {
+    const cor = `hsl(${h} ${Math.max(s, 35)}% ${Math.min(Math.max(l, 32), 45)}%)`;
+    const claro = `hsl(${h} ${Math.max(s, 45)}% ${branco ? 38 : 64}%)`;
+    const vinho = `hsl(${h} ${Math.max(s, 40)}% ${branco ? 30 : 20}%)`;
+    const linha = `hsl(${h} ${Math.max(Math.round(s * 0.6), 25)}% ${branco ? 78 : 16}%)`;
+    const vars = {
+      "--avatar-cor": cor, "--cor-covil": cor, "--vermelho": cor,
+      "--claro": claro, "--vinho": vinho, "--linha": linha,
+      "--selecao": claro,
+      "--fundo": branco ? `hsl(${h} 45% 96%)` : `hsl(${h} 45% 5%)`,
+      "--painel": branco ? `hsl(${h} 50% 99%)` : `hsl(${h} 42% 8%)`,
+      "--painel2": branco ? `hsl(${h} 45% 93%)` : `hsl(${h} 40% 11%)`,
+      "--superficie-hover": branco ? `hsl(${h} 45% 93%)` : `hsl(${h} 55% 16%)`,
+    };
+    for (const [nome, valor] of Object.entries(vars)) raiz.style.setProperty(nome, valor);
+    document.body?.style.setProperty("--avatar-cor", cor);
+  };
+  clearInterval(rgbTimer); rgbTimer = null;
+  if (pf.cor === "rgb") {
+    raiz.dataset.corCovil = "rgb";
+    let matiz = 0;
+    pintar({ h: matiz, s: 80, l: 45 });
+    if (!movimentoReduzido())
+      rgbTimer = setInterval(() => { matiz = (matiz + 2) % 360; pintar({ h: matiz, s: 80, l: 45 }); }, 50);
+  } else {
+    raiz.dataset.corCovil = "fixa";
+    pintar(hexParaHsl(pf.cor));
+  }
+}
 function aplicarAvatar() {
   const pf = perfil();
-  const cor = pf.cor ?? "#b81f2d";
-  document.documentElement.style.setProperty("--avatar-cor", cor);
-  document.documentElement.style.setProperty("--cor-covil", cor);
-  document.body?.style.setProperty("--avatar-cor", cor);
+  aplicarCorCovil();
   // HUD: foto/personagem + acessório + nickname (ou nível, sem nickname)
   const foto = $("hud-foto"), emoji = $("hud-personagem");
   const personagem = personagemAtual();
   if (foto) { foto.src = pf.foto || personagem.img; foto.hidden = false;
-    foto.style.filter = `drop-shadow(0 0 6px ${cor})`; }
+    foto.style.filter = "drop-shadow(0 0 6px #b81f2d)"; } // Caco sempre vermelho
   // so o agente/HUD seguem o perfil; topo e hero tem carinhas proprias
   for (const id of ["caco-agente-img","caco-cabeca-img"]) { const el=$(id); if(el && !pf.foto) el.src = personagem.img; }
   for (const id of ["agente-acessorio","cabeca-acessorio"]) { const el=$(id); if(el) el.innerHTML = pf.foto ? "" : acessorioHtml(); }
@@ -1543,10 +1887,25 @@ function ligarConfiguracoes() {
       configuracoes().tema = b.dataset.configTema;
       salvar(); aplicarConfiguracoes(); renderPerfil();
     }));
+  document.querySelectorAll("[data-config-fonte]").forEach((b) =>
+    b.addEventListener("click", () => {
+      configuracoes().tamanhoFonte = b.dataset.configFonte;
+      salvar(); aplicarConfiguracoes(); renderPerfil();
+    }));
+  document.querySelectorAll("[data-config-movimento]").forEach((b) =>
+    b.addEventListener("click", () => {
+      configuracoes().movimento = b.dataset.configMovimento;
+      salvar(); aplicarConfiguracoes(); renderPerfil();
+    }));
   document.querySelectorAll("[data-config-hud]").forEach((b) =>
     b.addEventListener("click", () => {
       configuracoes().doomHud = b.dataset.configHud;
       salvar(); aplicarConfiguracoes(); renderPerfil();
+    }));
+  document.querySelectorAll("[data-config-foco]").forEach((b) =>
+    b.addEventListener("click", () => {
+      configuracoes().modoFoco = b.dataset.configFoco === "1";
+      salvar(); aplicarConfiguracoes(); atualizarBotaoFoco(); renderPerfil();
     }));
   $("config-doom-brilho")?.addEventListener("input", (e) => {
     configuracoes().doomBrilho = Number(e.target.value);
@@ -1600,9 +1959,31 @@ function renderPerfil() {
         <h3>Aparência</h3>
         <p class="meta">Tema do site inteiro, aplicado na hora e salvo neste aparelho. Automático segue o tema do celular/computador.</p>
         <div class="controles" role="group" aria-label="Tema do site">
-          <button class="secundario ${cfg.tema === "auto" ? "selecionada" : ""}" type="button" data-config-tema="auto" aria-pressed="${cfg.tema === "auto"}">◐ Automático</button>
-          <button class="secundario ${cfg.tema === "preto" ? "selecionada" : ""}" type="button" data-config-tema="preto" aria-pressed="${cfg.tema === "preto"}">⬛ Escuro</button>
-          <button class="secundario ${cfg.tema === "branco" ? "selecionada" : ""}" type="button" data-config-tema="branco" aria-pressed="${cfg.tema === "branco"}">⬜ Claro</button>
+          <button class="secundario ${cfg.tema === "auto" ? "selecionada" : ""}" type="button" data-config-tema="auto" aria-pressed="${cfg.tema === "auto"}">Automático</button>
+          <button class="secundario ${cfg.tema === "preto" ? "selecionada" : ""}" type="button" data-config-tema="preto" aria-pressed="${cfg.tema === "preto"}">Escuro</button>
+          <button class="secundario ${cfg.tema === "branco" ? "selecionada" : ""}" type="button" data-config-tema="branco" aria-pressed="${cfg.tema === "branco"}">Claro</button>
+        </div>
+      </section>
+      <section class="config-bloco" aria-label="Leitura e movimento">
+        <h3>Leitura e movimento</h3>
+        <p class="meta">Tamanho da letra do site inteiro, aplicado na hora e salvo neste aparelho.</p>
+        <div class="controles" role="group" aria-label="Tamanho da fonte">
+          <button class="secundario ${cfg.tamanhoFonte === "normal" ? "selecionada" : ""}" type="button" data-config-fonte="normal" aria-pressed="${cfg.tamanhoFonte === "normal"}">Fonte normal</button>
+          <button class="secundario ${cfg.tamanhoFonte === "grande" ? "selecionada" : ""}" type="button" data-config-fonte="grande" aria-pressed="${cfg.tamanhoFonte === "grande"}">Fonte grande</button>
+          <button class="secundario ${cfg.tamanhoFonte === "extra" ? "selecionada" : ""}" type="button" data-config-fonte="extra" aria-pressed="${cfg.tamanhoFonte === "extra"}">Fonte bem grande</button>
+        </div>
+        <p class="meta">Movimento reduzido desliga animações e rolagem suave. Automático segue o aparelho.</p>
+        <div class="controles" role="group" aria-label="Movimento">
+          <button class="secundario ${cfg.movimento === "auto" ? "selecionada" : ""}" type="button" data-config-movimento="auto" aria-pressed="${cfg.movimento === "auto"}">Movimento automático</button>
+          <button class="secundario ${cfg.movimento === "reduzido" ? "selecionada" : ""}" type="button" data-config-movimento="reduzido" aria-pressed="${cfg.movimento === "reduzido"}">Movimento reduzido</button>
+        </div>
+      </section>
+      <section class="config-bloco" aria-label="Modo foco">
+        <h3>Modo foco</h3>
+        <p class="meta">Esconde Caco flutuante, chat, XP e recompensas pra estudar sem distração. O conteúdo continua igual.</p>
+        <div class="controles" role="group" aria-label="Modo foco">
+          <button class="secundario ${cfg.modoFoco ? "selecionada" : ""}" type="button" data-config-foco="1" aria-pressed="${cfg.modoFoco}">Foco ligado</button>
+          <button class="secundario ${!cfg.modoFoco ? "selecionada" : ""}" type="button" data-config-foco="0" aria-pressed="${!cfg.modoFoco}">Foco desligado</button>
         </div>
       </section>
       <section class="config-bloco" aria-label="Doom">
@@ -1625,8 +2006,8 @@ function renderPerfil() {
         <h3>Backup do progresso</h3>
         <p class="meta">Baixa um arquivo JSON com todo o seu progresso (aulas, flashcards, prática, perfil). Se limpar o navegador ou trocar de aparelho, importa aqui e volta tudo. O arquivo leva também sua foto e conversa com o Caco: guarda, não posta.</p>
         <div class="controles">
-          <button class="secundario" id="btn-exportar-progresso" type="button">⬇ Exportar progresso</button>
-          <label class="secundario btn-foto">⬆ Importar progresso<input id="importar-progresso" type="file" accept="application/json,.json" hidden></label>
+          <button class="secundario" id="btn-exportar-progresso" type="button">Exportar progresso</button>
+          <label class="secundario btn-foto">Importar progresso<input id="importar-progresso" type="file" accept="application/json,.json" hidden></label>
         </div>
         <p class="meta" id="backup-mensagem" role="status"></p>
       </section>
@@ -1652,7 +2033,7 @@ function renderPerfil() {
       <div class="conquistas">${CONQUISTAS.map(([nome, desc, teste], i) => `
       <div class="conquista ${teste(s) ? "desbloqueada" : ""}">
         <img src="assets/caras/${teste(s) ? ["comemorando","feliz","acessorios"][i % 3] : ["dormindo","cansado","pensando"][i % 3]}.png?v=20261212ai" alt="">
-        <b>${nome}</b><small>${desc}</small>
+        <b>${nome}</b><small>${desc}</small><small class="conquista-estado">${teste(s) ? "✓ Desbloqueada" : "Ainda não desbloqueada"}</small>
       </div>`).join("")}</div>
     </div>`;
     return;
@@ -1660,18 +2041,18 @@ function renderPerfil() {
   $("perfil").innerHTML = `
     <div class="mc-painel">
       <div class="mc-criacao">
-        <span class="perfil-retrato mc-retrato" style="--avatar-cor:${escapar(perfil().cor ?? "#b81f2d")}">${rostoHtml("avatar-rosto")}</span>
+        <span class="perfil-retrato mc-retrato">${rostoHtml("avatar-rosto")}</span>
         <div class="mc-opcoes">
           <label class="perfil-campo mc-nome">Nome
             <input id="perfil-nickname" type="text" maxlength="30" placeholder="DevCovil"
               value="${escapar(perfil().nickname ?? "")}" autocomplete="nickname"></label>
           <small class="mc-nivel">Nv ${s.nivel} · ${titulo} · ${s.xp.toLocaleString("pt-BR")} XP</small>
-          <div class="mc-linha"><span>Cara</span><div class="avatar-opcoes mc-caras">${Object.entries(PERSONAGENS).map(([id, pers]) =>
-            `<button type="button" class="mc-slot ${perfil().personagem === id && !perfil().foto ? "selecionada" : ""}" data-personagem="${id}" aria-pressed="${perfil().personagem === id && !perfil().foto}" title="${pers.nome}"><img src="${pers.img}" alt="${pers.nome}"></button>`).join("")}</div></div>
-          <div class="mc-linha"><span>Cor</span><div class="avatar-opcoes">${["#b81f2d","#7d8c3a","#c97a26","#8a5aa0","#3a7d8c","#e8dcc8"].map((c)=>
-            `<button type="button" class="avatar-cor ${(perfil().cor ?? "#b81f2d") === c ? "selecionada" : ""}" data-avatar-cor="${c}" style="background:${c}" aria-label="Cor ${c}" aria-pressed="${(perfil().cor ?? "#b81f2d") === c}"></button>`).join("")}</div></div>
-          <div class="mc-linha"><span>Acessório</span><div class="avatar-opcoes mc-acessorios">${Object.entries(ACESSORIOS).map(([id, ac]) =>
-            `<button type="button" class="mc-slot ${perfil().acessorio === id ? "selecionada" : ""}" data-avatar-acessorio="${id}" aria-pressed="${perfil().acessorio === id}" title="${ac.nome}">${ac.img ? `<img src="${ac.img}" alt="${ac.nome}">` : "—"}</button>`).join("")}</div></div>
+          <div class="mc-linha"><span>Cara</span><div class="avatar-opcoes mc-caras" role="group" aria-label="Cara do personagem">${Object.entries(PERSONAGENS).map(([id, pers]) =>
+            `<button type="button" class="mc-slot ${perfil().personagem === id && !perfil().foto ? "selecionada" : ""}" data-personagem="${id}" aria-label="Cara: ${pers.nome}" aria-pressed="${perfil().personagem === id && !perfil().foto}" title="${pers.nome}"><img src="${pers.img}" alt="${pers.nome}"></button>`).join("")}</div></div>
+          <div class="mc-linha"><span>Cor</span><div class="avatar-opcoes" role="group" aria-label="Cor do covil">${["#b81f2d","#7d8c3a","#c97a26","#8a5aa0","#3a7d8c","#e8dcc8"].map((c)=>
+            `<button type="button" class="avatar-cor ${(perfil().cor ?? "#b81f2d") === c ? "selecionada" : ""}" data-avatar-cor="${c}" style="background:${c}" aria-label="Cor ${c}" aria-pressed="${(perfil().cor ?? "#b81f2d") === c}"></button>`).join("")}<button type="button" class="avatar-cor avatar-cor-rgb ${perfil().cor === "rgb" ? "selecionada" : ""}" data-avatar-cor="rgb" aria-label="RGB arco-íris, mudando de cor" aria-pressed="${perfil().cor === "rgb"}" title="RGB arco-íris"></button></div></div>
+          <div class="mc-linha"><span>Acessório</span><div class="avatar-opcoes mc-acessorios" role="group" aria-label="Acessório">${Object.entries(ACESSORIOS).map(([id, ac]) =>
+            `<button type="button" class="mc-slot ${perfil().acessorio === id ? "selecionada" : ""}" data-avatar-acessorio="${id}" aria-label="Acessório: ${ac.nome}" aria-pressed="${perfil().acessorio === id}" title="${ac.nome}">${ac.img ? `<img src="${ac.img}" alt="${ac.nome}">` : "—"}</button>`).join("")}</div></div>
           <div class="controles mc-foto">
             <label class="secundario btn-foto">Foto<input id="perfil-foto" type="file" accept="image/png,image/jpeg,image/webp" hidden></label>
             ${perfil().foto ? `<button type="button" class="secundario" id="btn-remover-foto">Remover foto</button>` : ""}
@@ -1691,8 +2072,10 @@ $("btn-perfil").addEventListener("click", () =>
 let cacoAba = "chat";
 
 function renderCaco() {
-  document.querySelectorAll("[data-caco-aba]").forEach((b) =>
-    b.classList.toggle("ativa", b.dataset.cacoAba === cacoAba));
+  document.querySelectorAll("[data-caco-aba]").forEach((b) => {
+    b.classList.toggle("ativa", b.dataset.cacoAba === cacoAba);
+    b.setAttribute("aria-pressed", String(b.dataset.cacoAba === cacoAba));
+  });
   $("caco-chat-rodape").hidden = cacoAba !== "chat";
   if (cacoAba === "desempenho") { renderDesempenho(); return; }
   const mensagens = estado.cacoMensagens ?? [];
@@ -2071,6 +2454,7 @@ atualizarBotaoSom();
 // Botoes com som proprio (acerto/erro/concluir) ficam de fora pra nao duplicar.
 document.addEventListener("click", (e) => {
   const alvo = e.target.closest?.("button, a, summary");
+  if (configuracoes().modoFoco) return;
   if (!alvo || alvo.disabled || alvo.id === "btn-som" || alvo.id === "btn-caco") return;
   if (alvo.matches("#btn-concluir-aula, [data-corrigir], #btn-testar, [data-nota], [data-auto], #btn-aceitar-avaliacao, #caco-fechar, .doom-touch-btn")) return;
   const escolha = alvo.closest(".menu-item, .bloco, .cartao-area, .linha-topico, .desafio, .cartao-link, .hotbar, .abas, .caco-abas, .personagem-opcao, .avatar-cor, .trilha");
@@ -2083,12 +2467,19 @@ document.addEventListener("change", (e) => {
 /* ---------- navegação e início ---------- */
 function renderTudo() { renderProgresso(); renderLobby(); if (areaAberta && !topicoAberto) renderAreaAberta(); }
 
+function marcarMenuAtual(destino) {
+  document.querySelectorAll(".menu-item").forEach((b) => {
+    const atual = b.dataset.destino === destino;
+    b.classList.toggle("ativa", atual);
+    if (atual) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  });
+}
 function navegar(destino) {
   document.body.dataset.tela = destino;
   const cabecaEstudos = $("estudos-cabeca");
   if (cabecaEstudos) cabecaEstudos.hidden = destino !== "estudos";
-  document.querySelectorAll(".menu-item").forEach((b) =>
-    b.classList.toggle("ativa", b.dataset.destino === destino));
+  marcarMenuAtual(destino);
   // Perfil, Conquistas, Configurações e Sair: só essa aba, nada das outras embaixo.
   if (["perfil", "conquistas", "configuracoes", "sair"].includes(destino)) {
     perfilAba = destino;
@@ -2238,5 +2629,31 @@ async function iniciar() {
   mostrarBannerCookies();
   atualizarConta().catch(() => null);
 }
+window.addEventListener("covil:atualizacao-disponivel", () => {
+  if ($("aviso-atualizacao")) return;
+  const aviso = document.createElement("div");
+  aviso.id = "aviso-atualizacao"; aviso.className = "banner-cookies"; aviso.setAttribute("role", "status");
+  aviso.innerHTML = `<div><b>Nova versão do Covil Dev</b><p>Atualiza quando você mandar — nada recarrega no meio do estudo.</p></div>
+    <div class="banner-cookies-botoes"><button class="primario" id="btn-atualizar-app" type="button">Atualizar agora</button>
+    <button class="secundario" id="btn-atualizar-depois" type="button">Depois</button></div>`;
+  document.body.append(aviso);
+  $("btn-atualizar-app").addEventListener("click", () => {
+    if (!aplicarAtualizacao()) aviso.querySelector("p").textContent =
+      "A atualização ainda está instalando; tenta de novo em alguns segundos.";
+  });
+  $("btn-atualizar-depois").addEventListener("click", () => aviso.remove());
+});
+$("btn-foco")?.addEventListener("click", () => {
+  configuracoes().modoFoco = !configuracoes().modoFoco;
+  salvar(); aplicarConfiguracoes(); atualizarBotaoFoco();
+  if (!$("perfil").hidden) renderPerfil();
+});
+function atualizarBotaoFoco() {
+  const b = $("btn-foco"); if (!b) return;
+  const ligado = configuracoes().modoFoco;
+  b.textContent = ligado ? "◉ Foco ligado" : "◎ Foco";
+  b.setAttribute("aria-pressed", String(ligado));
+}
+atualizarBotaoFoco();
 setTimeout(esconderCarregando, 6000); // garantia
 iniciar();
