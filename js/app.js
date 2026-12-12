@@ -1885,7 +1885,7 @@ function ligarConfiguracoes() {
   document.querySelectorAll("[data-config-tema]").forEach((b) =>
     b.addEventListener("click", () => {
       configuracoes().tema = b.dataset.configTema;
-      salvar(); aplicarConfiguracoes(); renderPerfil();
+      salvar(); aplicarConfiguracoes(); aplicarAvatar(); renderPerfil();
     }));
   document.querySelectorAll("[data-config-fonte]").forEach((b) =>
     b.addEventListener("click", () => {
