@@ -477,3 +477,13 @@ input,select,textarea{border-radius:10px}
 #doom-player canvas{display:block;width:100%!important;height:100%!important;max-width:100%;max-height:100%;object-fit:contain}
 .doom-caixa{overflow:hidden}
 .jogo-overlay:fullscreen #doom-player{overflow:hidden;aspect-ratio:4/3}
+
+/* ===== Doom: sem proporcao forcada; altura do palco vem do canvas =====
+   renderAspect/imageRendering/kiosk removidos do Dos(): o player decide
+   a proporcao e o CSS nao estica o canvas (glitch/duplicacao do HUD). */
+#doom-player{position:relative;width:min(100%,calc((100dvh - 210px)*4/3));height:auto;aspect-ratio:auto;min-height:0;margin:0 auto;overflow:visible;background:#000}
+#doom-player>*{width:100%;height:auto;max-width:100%;max-height:none;overflow:visible;background:#000}
+#doom-player canvas{position:static!important;display:block;width:100%!important;height:auto!important;max-width:100%;max-height:none;object-fit:fill;image-rendering:auto;background:#000;outline:none}
+.doom-caixa{overflow:auto}
+.jogo-overlay:fullscreen #doom-player{flex:none;width:min(100vw,calc(100dvh*4/3));height:auto;aspect-ratio:auto;min-height:0;overflow:visible}
+@media (max-width:760px){#doom-player{width:100%;height:auto;min-height:0}}
