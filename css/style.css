@@ -1253,3 +1253,4 @@ html[data-movimento="reduzido"] *{transition:none!important}
 html[data-tema="branco"] ::-webkit-scrollbar-thumb{background:var(--cor-covil,#b81f2d)}
 html[data-tema="branco"] .doom-touch-dica{background:rgba(255,255,255,.82);color:#1c1114}
 html[data-tema="branco"] .chip,html[data-tema="branco"] .no{border:2px solid var(--linha)}
+html[data-tema="branco"] #caco-agente-img,html[data-tema="branco"] #caco-cabeca-img,html[data-tema="branco"] .perfil-retrato img,html[data-tema="branco"] .avatar-rosto{filter:var(--contorno-desenho-grande)!important}
