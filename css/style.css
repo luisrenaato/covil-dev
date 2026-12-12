@@ -503,3 +503,6 @@ input,select,textarea{border-radius:10px}
 #doom-player>*{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;overflow:hidden!important}
 #doom-player canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important;display:block!important}
 #doom-player .sidebar,#doom-player [class*="sidebar"],#doom-player [class*="Sidebar"]{display:none!important}
+
+/* Doom: recorta faixa do HUD duplicado abaixo do principal e preenche o palco */
+#doom-player canvas{clip-path:inset(0 0 14% 0);transform:scaleY(1.16);transform-origin:top}
