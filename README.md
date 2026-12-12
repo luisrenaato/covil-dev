@@ -28,7 +28,7 @@ A trilha é dividida em três blocos separados, cada um com seu progresso própr
 - Página da aula ao clicar numa aula: título em cima e conteúdo em coluna organizada, vídeo-aula, depois livro/material de consulta e documentação, depois a atividade respondida dentro do app (correção e feedback imediatos, código manual com testes quando o tópico pede, avaliação do Caco sugerindo a confiança com o porquê) e por fim confiança, status e notas. Dá pra ir pra próxima aula ou voltar pra área e pro lobby.
 - Interface do DOOM clássico, enxuta: lobby só com o essencial, ambientes pixelados por área, barra inferior discreta com Progresso, Confiança, Flashcards hoje e Desafios, e prática de código gamificada, com execução visualizada passo a passo e testes como inimigos da fase.
 - Concluir uma área desbloqueia uma mini-fase temática do assunto (fila FIFO, pilha LIFO, lógica, busca, ordenação, strings): mini raycasting em canvas, touch e teclado, tudo original, como treino. Perfil mostra fases já feitas e avatar customizável (cor e acessório).
-- **Doom direto no app:** botão "JOGAR DOOM" no lobby, no Perfil e na área concluída abre o episódio shareware original (1993, v1.9, redistribuível) rodando dentro do próprio app via js-dos/DOSBox, sem site intermediário. Segunda opção: **Freedoom completo**, jogo inteiro e gratuito estilo Doom clássico, embutido com opção de nova aba.
+- **Doom direto no app:** botão "JOGAR DOOM" no lobby, no Perfil e na área concluída abre o episódio shareware original (1993, v1.9, redistribuível) rodando dentro do próprio app via js-dos/DOSBox, sem site intermediário.
 - **Conta opcional por e-mail:** sem conta, tudo fica só no seu aparelho. Com conta no backend próprio, progresso e personagem sincronizam entre celular e computador, com senha protegida por scrypt, sessão em cookie HttpOnly e dados criptografados no servidor (AES-256-GCM). No GitHub Pages, que é só página estática, login não funciona — a interface avisa sem fingir.
 - **Seu personagem:** no Perfil você escolhe nickname, personagem de jogo (Caco, Slayer, Imp, Cacodemon, Esqueleto) ou foto de perfil, cor e acessório. Ele aparece no HUD e na recompensa do Doom, conectado ao seu progresso.
 - **Cookies sem pegadinha:** um único cookie, o essencial de sessão, só se você entrar na conta. Banner claro pra aceitar ou recusar; recusar mantém o uso local sem login. Sem rastreamento, sem anúncio.
@@ -153,8 +153,7 @@ Achou um recurso gratuito melhor, um link quebrado ou um tópico faltando? Abra 
 
 MIT. Use, copie, adapte e compartilhe.
 
-## 🎮 Doom shareware e Freedoom (créditos e licenças)
+## 🎮 Doom shareware (créditos e licença)
 
 O botão **JOGAR DOOM** roda, dentro do próprio app e sem site intermediário, o episódio shareware do Doom (v1.9, `DOOM.EXE` + `DOOM1.WAD`, obtido do arquivo idgames `doom19s.zip`), que a id Software liberou para redistribuição como shareware. O bundle fica em `assets/doom-shareware.jsdos` (cerca de 2,1 MB, com o `README.TXT` original) e é executado pelo [js-dos](https://js-dos.com/) v8 (DOSBox em WebAssembly, carregado do CDN oficial só ao clicar). Não é o Doom comercial completo, não contém WAD registrado e não tem afiliação com a id Software. Controles: setas anda e vira, Ctrl atira, Espaço usa/abre, Shift corre, vírgula/ponto desliza, 1–7 troca de arma, Esc menu, Tab mapa; no celular, controles na tela do player.
 
-A segunda opção é o [Freedoom](https://freedoom.github.io/): jogo completo e gratuito no motor Doom, com conteúdo livre criado pelo projeto Freedoom e distribuído sob licença BSD, via player [Spipu-Doom](https://doom.spipu.net/) embutido ou em nova aba.

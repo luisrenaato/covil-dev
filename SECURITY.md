@@ -76,9 +76,8 @@ protegido e o que falta para publicar com usuários de verdade.
   rever a escolha no rodapé ("Cookies e privacidade"). Recusar estando
   logado encerra a sessão.
 - **Opcionais: nenhum.** Sem rastreamento, sem analytics, sem anúncio,
-  sem cookie de terceiro nosso. (O player do Freedoom e os provedores
-  gratuitos de IA são serviços externos com políticas próprias; o app
-  não manda seu progresso pra eles.)
+  sem cookie de terceiro nosso. (Os provedores gratuitos de IA são serviços externos com
+  políticas próprias; o app não manda seu progresso pra eles.)
 - A escolha de consentimento fica no `localStorage` do aparelho
   (`covil-dev-cookies-v1`), não é enviada ao servidor.
 

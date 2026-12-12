@@ -1,14 +1,14 @@
 // Covil Dev — app principal: tópicos, flashcards e prática.
 // Sem framework, sem build: abre com qualquer servidor estático.
-import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212j";
-import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange, definirSessaoAtiva } from "./estado.js?v=20261212j";
-import { consentimentoCookies, definirConsentimentoCookies, verificarConta, cadastrar, entrar, sair } from "./conta.js?v=20261212j";
-import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212j";
-import { gerarCards, filaDoDia, avaliar } from "./flashcards.js?v=20261212j";
-import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212j";
-import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212j";
-import { gerarAtividade, corrigirResposta, avaliarNivel } from "./atividade.js?v=20261212j";
-import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212j";
+import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212k";
+import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange, definirSessaoAtiva } from "./estado.js?v=20261212k";
+import { consentimentoCookies, definirConsentimentoCookies, verificarConta, cadastrar, entrar, sair } from "./conta.js?v=20261212k";
+import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212k";
+import { gerarCards, filaDoDia, avaliar } from "./flashcards.js?v=20261212k";
+import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212k";
+import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212k";
+import { gerarAtividade, corrigirResposta, avaliarNivel } from "./atividade.js?v=20261212k";
+import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212k";
 
 let estado = carregarEstado();
 let mapaExercicios = {};
@@ -158,31 +158,21 @@ function mapaTrilhaHtml() {
 }
 
 
-/* ---------- Doom shareware direto + Freedoom completo ---------- */
-const FREEDOOM_URL = "https://doom.spipu.net/";
-function freedoomHtml() {
+/* ---------- Doom shareware direto (recompensa) ---------- */
+function recompensaHtml() {
   return `<section class="recompensa-jogos" aria-label="Recompensa: jogos">
     <h3>Recompensa</h3>
-    <p class="meta">Estudou, descansou: Doom de verdade e Freedoom completo ficam aqui no fim, sem poluir o começo.</p>
+    <p class="meta">Estudou, descansou: o Doom de verdade fica aqui no fim, sem poluir o começo.</p>
     <p class="jogando-como">Jogando como <span class="jogador-badge" data-jogador-badge>${jogadorBadgeHtml()}</span></p>
     <div class="jogos-linha">
       <button class="btn-jogo" data-doom>▶ Jogar Doom</button>
-      <button class="btn-jogo btn-jogo-sec" data-freedoom>Freedoom completo</button>
     </div>
   </section>`;
 }
-function ligarFreedoom(raiz = document) {
-  raiz.querySelectorAll("[data-freedoom]").forEach((b) =>
-    b.addEventListener("click", abrirFreedoom));
+function ligarRecompensa(raiz = document) {
   raiz.querySelectorAll("[data-doom]").forEach((b) =>
     b.addEventListener("click", abrirDoom));
 }
-function abrirFreedoom() {
-  const frame = $("freedoom-frame");
-  if (!frame.src) frame.src = FREEDOOM_URL;
-  $("freedoom-overlay").hidden = false;
-}
-$("freedoom-fechar")?.addEventListener("click", () => { sairTelaCheia(); $("freedoom-overlay").hidden = true; });
 
 let doomProps = null;
 let doomCarregando = null;
@@ -222,7 +212,7 @@ async function abrirDoom() {
       },
     });
   } catch {
-    status.textContent = "Não consegui carregar o emulador agora (rede?). Fecha e tenta de novo, ou joga o Freedoom completo.";
+    status.textContent = "Não consegui carregar o emulador agora (rede?). Fecha e tenta de novo.";
   }
 }
 $("doom-fechar")?.addEventListener("click", async () => {
@@ -290,11 +280,11 @@ function renderLobby() {
         <span class="barra"><i style="width:${p.pct}%"></i></span></span>
       <span aria-hidden="true">›</span>
     </button>`;
-  }).join("")}</div>` + freedoomHtml();
+  }).join("")}</div>` + recompensaHtml();
   document.querySelectorAll(".cartao-area").forEach((el) =>
     el.addEventListener("click", () => abrirArea(el.dataset.bloco, el.dataset.area)));
   $("btn-fase-bonus")?.addEventListener("click", () => abrirJogo(areasConcluidas()[0]?.area ?? ""));
-  ligarFreedoom($("lista-areas"));
+  ligarRecompensa($("lista-areas"));
 }
 
 let rolagemLobby = 0;
@@ -353,13 +343,13 @@ function renderAreaAberta() {
       </button>`;
     }).join("")}
     </div>
-    ${p.feitos === p.total ? freedoomHtml() : ""}
+    ${p.feitos === p.total ? recompensaHtml() : ""}
     <nav class="aula-nav aula-fim">
       <button class="secundario" id="btn-voltar-lobby-fim">← Voltar ao lobby</button>
     </nav>
   </article>`;
   $("btn-fase-bonus-area")?.addEventListener("click", () => abrirJogo(grupo.area));
-  ligarFreedoom($("area-aberta"));
+  ligarRecompensa($("area-aberta"));
   $("btn-voltar-lobby").addEventListener("click", voltarParaLobby);
   $("btn-voltar-lobby-fim").addEventListener("click", voltarParaLobby);
   document.querySelectorAll("#area-aberta .linha-topico").forEach((el) =>
@@ -896,7 +886,7 @@ function aplicarAvatar() {
     wrap.appendChild(badge);
   }
   if (badge) badge.textContent = pf.acessorio ?? "";
-  // Personagem conectado: badges do Doom/Freedoom/mini-fase e recompensa
+  // Personagem conectado: badges do Doom/mini-fase e recompensa
   document.querySelectorAll("[data-jogador-badge]").forEach((el) => {
     el.innerHTML = jogadorBadgeHtml();
   });
@@ -908,7 +898,7 @@ function aplicarAvatar() {
     : "Progresso salvo neste aparelho.";
 }
 function ligarPerfil() {
-  ligarFreedoom($("perfil"));
+  ligarRecompensa($("perfil"));
   $("btn-fase-bonus-perfil")?.addEventListener("click", () => abrirJogo(areasConcluidas()[0]?.area ?? ""));
   document.querySelectorAll("[data-jogar-area]").forEach((b)=>
     b.addEventListener("click", () => abrirJogo(b.dataset.jogarArea)));
@@ -1042,7 +1032,7 @@ function renderPerfil() {
     <div class="barra"><i style="width:${s.progressoNivel}%"></i></div>
     ${s.diasProva >= 0 ? `<p class="meta">Prova do TCE-GO em 17/01/2027: faltam ${s.diasProva} dias.</p>` : ""}
     ${contaHtml()}
-    ${areasConcluidas().length ? `<button class="fase-bonus" id="btn-fase-bonus-perfil">🎮 Treino temático desbloqueado (${areasConcluidas().length} área(s) concluída(s)) — jogar mini-fase</button>` : `<p class="meta">🎮 Conclui uma área inteira pra desbloquear a mini-fase temática dela. Doom e Freedoom ficam na recompensa, mais abaixo no Perfil.</p>`}
+    ${areasConcluidas().length ? `<button class="fase-bonus" id="btn-fase-bonus-perfil">🎮 Treino temático desbloqueado (${areasConcluidas().length} área(s) concluída(s)) — jogar mini-fase</button>` : `<p class="meta">🎮 Conclui uma área inteira pra desbloquear a mini-fase temática dela. O Doom fica na recompensa, mais abaixo no Perfil.</p>`}
     <h3>Meu personagem</h3>
     <div class="avatar-editor">
       <span class="avatar-preview" style="--avatar-cor:${escapar(perfil().cor ?? "#b81f2d")}">
@@ -1074,7 +1064,7 @@ function renderPerfil() {
       <small>${escapar(BLOCOS.find((b)=>b.id===g.bloco).nome)} · ${g.itens.length} aulas · fase bônus temática desbloqueada</small>
       <div class="controles"><button class="primario" data-jogar-area="${escapar(g.area)}">Jogar fase temática</button></div></div>`).join("")
       : `<p class="meta">Nenhuma área concluída ainda. Fecha uma área pra desbloquear a fase temática dela.</p>`}
-    ${freedoomHtml()}
+    ${recompensaHtml()}
     <h3>Mapa da trilha</h3>
     ${mapaTrilhaHtml()}
     <h3>Dias de estudo</h3>

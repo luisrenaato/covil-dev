@@ -509,27 +509,10 @@ footer{padding-bottom:24px}
 .hud-face{position:relative}
 .hud-acessorio{position:absolute;top:-6px;right:2px;font-size:1rem;font-style:normal}
 
-/* Freedoom completo: recompensa grande */
-.freedoom-cartao{margin:0 0 14px;padding:14px;background:#1c0d08;border:4px solid #7a1220;box-shadow:5px 5px 0 rgba(0,0,0,.65)}
-.freedoom-cartao p{margin:10px 0 0;color:var(--texto,#e8dcc8);line-height:1.45}
-.btn-freedoom{display:block;width:100%;padding:20px 14px;background:#b81f2d;color:#fff;border:4px solid #000;
-  font-family:var(--pixel);font-size:.92rem;line-height:1.6;letter-spacing:.02em;cursor:pointer;
-  box-shadow:5px 5px 0 rgba(0,0,0,.7);text-shadow:2px 2px 0 #000}
-.btn-freedoom:hover,.btn-freedoom:focus-visible{background:#d92b3a}
-.btn-freedoom:active{transform:translate(3px,3px);box-shadow:2px 2px 0 rgba(0,0,0,.7)}
-.freedoom-overlay{z-index:70}
-.freedoom-caixa{width:min(960px,100%);max-height:94vh;overflow:auto}
-#freedoom-frame{width:100%;height:min(68vh,620px);border:3px solid #000;background:#000;display:block}
-@media (max-width:560px){.btn-freedoom{font-size:.74rem;padding:17px 10px}#freedoom-frame{height:58vh}}
-
 /* Doom shareware direto no app */
-.btn-freedoom-secundario{display:block;width:100%;margin-top:10px;padding:14px;background:#241811;color:#ffcf3f;
-  border:3px solid #7a1220;font-family:var(--pixel);font-size:.72rem;line-height:1.6;cursor:pointer}
-.btn-freedoom-secundario:hover,.btn-freedoom-secundario:focus-visible{background:#3a2415}
 .doom-overlay{z-index:80;padding:0}
 .doom-caixa{width:100%;height:100%;max-height:none;display:flex;flex-direction:column;background:#000;border:none}
 #doom-player{flex:1;min-height:0;width:100%;background:#000}
-@media (max-width:560px){.btn-freedoom-secundario{font-size:.62rem}}
 
 /* ===== Lobby enxuto + HUD claro (correção Luis) ===== */
 body{font-size:1.08rem;padding-bottom:76px}
@@ -553,8 +536,6 @@ main{padding:10px 16px}
 .btn-jogo{flex:1;padding:11px 8px;background:#b81f2d;color:#fff;border:3px solid #000;
   font-family:var(--pixel);font-size:.68rem;cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,.6)}
 .btn-jogo:hover{background:#d92b3a}
-.btn-jogo-sec{background:#241811;color:#ffcf3f;border-color:#7a1220}
-.btn-jogo-sec:hover{background:#3a2415}
 .lista-areas{gap:7px}
 .cartao-area{padding:9px 12px;border-left-width:7px}
 .cartao-area .no{width:30px;height:30px}
@@ -583,7 +564,6 @@ footer{padding:14px 16px 8px;font-size:.95rem}
 .jogo-overlay:fullscreen{padding:0;background:#000}
 .jogo-overlay:fullscreen .jogo-caixa{width:100%;height:100%;max-height:none;border:none;
   display:flex;flex-direction:column}
-.jogo-overlay:fullscreen #freedoom-frame{flex:1;height:auto;min-height:0}
 .jogo-overlay:fullscreen #doom-player{flex:1;min-height:0}
 .jogo-overlay:fullscreen #jogo-canvas{flex:1;min-height:0;object-fit:contain}
 .hud{align-items:stretch}
@@ -688,7 +668,7 @@ main{padding-top:14px}
 .abas button:hover{border-color:var(--sangue);transform:translateY(-1px)}
 .abas button.ativa{box-shadow:0 0 0 2px #000,inset 0 1px 0 rgba(255,255,255,.18),var(--brilho-sangue)}
 /* botões com resposta física */
-.primario,.btn-jogo,.btn-freedoom,.fase-bonus{
+.primario,.btn-jogo,.fase-bonus{
   transition:transform .16s var(--curva),background .18s ease,box-shadow .18s ease}
 .primario:hover{box-shadow:var(--brilho-sangue)}
 .primario:active,.btn-jogo:active{transform:translateY(2px) scale(.99)}
