@@ -6,17 +6,17 @@
 <title>Covil Dev — estudos de programação</title>
 <meta name="description" content="Trilha gratuita de estudos de programação: base, faculdade e concurso, com exercícios, flashcards, prática de código e o Caco acompanhando seu desempenho.">
 <meta name="theme-color" content="#000000">
-<link rel="icon" href="assets/caco.png" type="image/png">
+<link rel="icon" href="assets/caco.png?v=20261212v" type="image/png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icone-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261212t">
+<link rel="stylesheet" href="css/style.css?v=20261212v">
 </head>
 <body>
 <div id="carregando" role="status" aria-live="polite">
-  <img src="assets/caco.png" alt="">
+  <img src="assets/caco.png?v=20261212v" alt="">
   <div class="wm-carga">Covil <span>Dev</span></div>
   <div class="barra-carga"><i></i></div>
   <p class="mono">descendo pro covil<b>_</b></p>
@@ -24,7 +24,7 @@
 <div class="app">
 <aside class="menu-lateral">
   <a class="home" id="home" href="./" aria-label="Voltar ao início">
-    <span class="logo"><img src="assets/caco.png" alt="Caco, mascote do Covil Dev"></span>
+    <span class="logo"><img src="assets/caco.png?v=20261212v" alt="Caco, mascote do Covil Dev"></span>
     <span class="marca">COVIL<em>DEV</em></span>
   </a>
   <nav class="menu-itens" aria-label="Seções do app">
@@ -62,12 +62,21 @@
   <!-- ===== Lobby: opções de área compactas, por bloco ===== -->
   <section id="secao-topicos">
     <div class="hero">
-      <img class="hero-caco" src="assets/caco.png" alt="Caco, desenho do Luis">
+      <div class="hero-caco-wrap">
+        <p class="balao-caco">Bora estudar um tópico?</p>
+        <img class="hero-caco" src="assets/caco.png?v=20261212v" alt="Caco, desenho do Luis">
+      </div>
       <div class="hero-texto">
         <p class="hero-ola">Bem-vindo ao</p>
         <h2>COVIL <span>DEV</span></h2>
         <p class="hero-lema">Estude. Pratique. Evolua.</p>
         <div class="continuar" id="continuar"></div>
+        <nav class="hotbar" aria-label="Atalhos rápidos">
+          <button type="button" data-atalho="estudos">▤ Estudos</button>
+          <button type="button" data-atalho="pratica">&lt;/&gt; Prática</button>
+          <button type="button" data-atalho="flashcards">▦ Flashcards</button>
+          <button type="button" data-atalho="perfil">♟ Perfil</button>
+        </nav>
       </div>
     </div>
     <div class="estudos-cabeca" id="estudos-cabeca" hidden>
@@ -150,12 +159,12 @@
 
 <!-- ===== Caco, agente do covil ===== -->
 <button class="btn-caco" id="btn-caco" aria-label="Abrir o Caco (arraste para mover)" title="Arraste para mover" aria-expanded="false">
-  <img src="assets/caco.png" alt="" draggable="false">
+  <img id="caco-agente-img" src="assets/caco.png?v=20261212v" alt="" draggable="false">
 </button>
 <section class="painel-caco" id="painel-caco" hidden aria-label="Caco, agente de estudos">
   <div class="caco-cabeca">
-    <img src="assets/caco.png" alt="">
-    <div><b>Caco</b><small>acompanha seu desempenho e tira dúvidas</small></div>
+    <img id="caco-cabeca-img" src="assets/caco.png?v=20261212v" alt="">
+    <div><b>Caco</b><small id="caco-estado">acompanha seu desempenho e tira dúvidas</small></div>
     <button class="caco-fechar" id="caco-fechar" type="button" aria-label="Fechar o chat">✕</button>
   </div>
   <div class="caco-abas">
@@ -181,7 +190,7 @@
 <!-- ===== HUD estilo Doom clássico ===== -->
 <div class="hud" id="hud" aria-label="Seu progresso">
   <div class="hud-cel"><small>Progresso</small><b id="hud-health">0%</b></div>
-  <div class="hud-cel hud-face"><span class="hud-face-wrap"><img id="hud-foto" src="assets/caco.png" alt="Seu personagem"><i class="hud-personagem" id="hud-personagem" hidden></i></span><small id="hud-nivel">Nível 1</small></div>
+  <div class="hud-cel hud-face"><span class="hud-face-wrap"><img id="hud-foto" src="assets/caco.png?v=20261212v" alt="Seu personagem"><i class="hud-personagem" id="hud-personagem" hidden></i></span><small id="hud-nivel">Nível 1</small></div>
   <div class="hud-cel"><small>Confiança</small><b id="hud-armor">0%</b></div>
   <div class="hud-cel"><small>Flashcards hoje</small><b id="hud-ammo">0</b></div>
   <div class="hud-cel hud-arms"><small>Desafios</small><b id="hud-arms">0/0</b></div>
@@ -212,6 +221,6 @@
     <p class="meta">Teclado: WASD/setas anda e vira · espaço atira · toque nos botões no celular</p>
   </div>
 </section>
-<script type="module" src="js/app.js?v=20261212t"></script>
+<script type="module" src="js/app.js?v=20261212v"></script>
 </body>
 </html>
