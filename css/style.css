@@ -505,4 +505,4 @@ input,select,textarea{border-radius:10px}
 #doom-player .sidebar,#doom-player [class*="sidebar"],#doom-player [class*="Sidebar"]{display:none!important}
 
 /* Doom: recorta faixa do HUD duplicado abaixo do principal e preenche o palco */
-#doom-player canvas{clip-path:inset(0 0 15.2% 0);transform:scaleY(1.179);transform-origin:top}
+#doom-player canvas{clip-path:inset(0 0 16% 0);transform:scaleY(1.19);transform-origin:top}
