@@ -618,3 +618,141 @@ span.jogador-foto{display:grid;place-items:center;font-size:1.25rem}
 .jogando-como{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .hud-personagem{font-size:1.55rem;line-height:34px;font-style:normal;display:block;text-align:center}
 .hud-personagem[hidden],.hud-face-wrap img[hidden]{display:none}
+
+/* ===== Polimento visual: bonito sem encher (pedido Luis) =====
+   Doom clássico limpo: profundidade sutil, brilho contido, entrada em
+   cascata leve, hover/press com resposta e o Caco com vida. Só visual:
+   fluxo e conteúdo intactos. Mobile-first, leve (só transform/opacity). */
+:root{
+  --muted:#c4b096;
+  --sombra-card:0 0 0 2px #000, inset 0 1px 0 rgba(232,220,200,.10),
+    inset 0 0 0 2px rgba(232,220,200,.05), 0 6px 14px rgba(0,0,0,.45), 4px 4px 0 rgba(0,0,0,.5);
+  --sombra-hover:0 0 0 2px #000, inset 0 1px 0 rgba(232,220,200,.14),
+    inset 0 0 0 2px rgba(232,220,200,.07), 0 12px 24px rgba(0,0,0,.55), 6px 7px 0 rgba(0,0,0,.5);
+  --brilho-sangue:0 0 14px rgba(184,31,45,.45);
+  --curva:cubic-bezier(.22,.9,.28,1);
+}
+::selection{background:var(--vinho);color:#fff}
+html{scrollbar-color:#5a4028 #120b07}
+body{letter-spacing:.01em}
+/* brasa ambiente bem contida no topo, sem degradê de app moderno */
+body::before{opacity:.7}
+/* cabeçalho grudado, translúcido, com fio de luz embaixo */
+.topo{position:sticky;top:0;z-index:25;
+  background:rgba(23,16,11,.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  border-bottom:2px solid rgba(90,64,40,.65);
+  box-shadow:0 8px 18px rgba(0,0,0,.35)}
+.topo h1{text-shadow:2px 2px 0 #000,0 0 16px rgba(184,31,45,.35)}
+/* Caco com vida: flutua de leve e respira no brilho */
+@keyframes caco-flutua{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-2deg)}}
+.logo img{animation:caco-flutua 3.6s ease-in-out infinite;
+  filter:drop-shadow(0 4px 0 rgba(0,0,0,.7)) drop-shadow(0 0 9px rgba(184,31,45,.35))}
+.home:hover .logo img{animation:none}
+.btn-caco img{animation:balanco 2.8s ease-in-out infinite;
+  filter:drop-shadow(0 5px 0 rgba(0,0,0,.8)) drop-shadow(0 0 10px rgba(184,31,45,.4));
+  transition:transform .25s var(--curva)}
+.btn-caco:hover img,.btn-caco:focus-visible img{transform:scale(1.1) rotate(-5deg)}
+.btn-caco:active img{transform:scale(.94)}
+.hud-face-wrap img{animation:caco-flutua 4.2s ease-in-out infinite}
+.vazio img,.carregando-caco img{filter:drop-shadow(0 0 12px rgba(184,31,45,.4))}
+/* hierarquia e respiro */
+main{padding-top:14px}
+.area-titulo{margin:18px 2px 9px}
+.area-titulo::after{border-top-color:rgba(90,64,40,.8)}
+.meta{line-height:1.4}
+.pagina-area h2,.tela-topico h2{text-shadow:3px 3px 0 rgba(0,0,0,.85),0 0 20px rgba(184,31,45,.25)}
+.secao-aula{border-top-color:rgba(90,64,40,.75)}
+/* profundidade sutil nos cartões */
+.bloco,.cartao-area,.linha-topico,.topico,.desafio,.card-flash,.perfil,
+.continuar-linha,.questao,.stat,.conquista,.cartao-link,.avaliacao-caco{
+  box-shadow:var(--sombra-card)}
+.cartao-area,.linha-topico,.bloco,.desafio,.cartao-link,.continuar-linha{
+  transition:transform .22s var(--curva),border-color .22s ease,
+    background .22s ease,box-shadow .22s ease}
+.cartao-area:hover,.linha-topico:hover,.bloco:hover,.desafio:hover,
+.cartao-link:hover,.continuar-linha:hover{
+  transform:translateY(-3px);box-shadow:var(--sombra-hover)}
+.cartao-area:active,.linha-topico:active,.bloco:active,.desafio:active{
+  transform:translateY(0) scale(.99);box-shadow:var(--sombra-card)}
+/* bloco ativo com anel de brilho na cor dele */
+.bloco.ativo{box-shadow:var(--sombra-card),0 0 0 2px currentColor,0 0 16px -2px currentColor}
+/* continuar: fio de sangue pulsando de leve pra chamar o olho */
+.continuar-linha{border-left-color:var(--sangue);
+  animation:continuar-brilho 2.8s ease-in-out infinite}
+@keyframes continuar-brilho{
+  0%,100%{box-shadow:var(--sombra-card)}
+  50%{box-shadow:var(--sombra-card),inset 4px 0 12px -4px rgba(184,31,45,.8)}}
+/* abas: ativa com brilho contido, resposta no toque */
+.abas button{transition:transform .18s var(--curva),border-color .18s ease,
+  background .18s ease,box-shadow .18s ease}
+.abas button:hover{border-color:var(--sangue);transform:translateY(-1px)}
+.abas button.ativa{box-shadow:0 0 0 2px #000,inset 0 1px 0 rgba(255,255,255,.18),var(--brilho-sangue)}
+/* botões com resposta física */
+.primario,.btn-jogo,.btn-freedoom,.fase-bonus{
+  transition:transform .16s var(--curva),background .18s ease,box-shadow .18s ease}
+.primario:hover{box-shadow:var(--brilho-sangue)}
+.primario:active,.btn-jogo:active{transform:translateY(2px) scale(.99)}
+.secundario,.btn-perfil{transition:transform .16s var(--curva),border-color .18s ease,background .18s ease}
+.secundario:active,.btn-perfil:active{transform:scale(.97)}
+button:focus-visible,a:focus-visible,input:focus-visible,
+select:focus-visible,textarea:focus-visible{
+  outline:2px solid #e0a458;outline-offset:2px}
+/* barras de progresso animadas: enchem ao entrar, listras andando */
+.barra{box-shadow:inset 0 2px 4px rgba(0,0,0,.7)}
+.barra>i{transform-origin:left center;
+  animation:barra-encher .8s var(--curva) both,barra-listras 1.4s linear infinite;
+  box-shadow:0 0 10px rgba(184,31,45,.5)}
+@keyframes barra-encher{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes barra-listras{from{background-position:0 0}to{background-position:12px 0}}
+/* transição entre telas mais macia */
+@keyframes entrar-tela{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+main>section:not([hidden]){animation:entrar-tela .34s var(--curva) both}
+/* cascata leve nos itens (atraso limitado pra não arrastar) */
+.cartao-area,.linha-topico{animation-duration:.42s;animation-timing-function:var(--curva);
+  animation-delay:calc(min(var(--i,0),10)*40ms)}
+.blocos .bloco,.conquistas .conquista{animation:entrar-tela .42s var(--curva) both}
+.blocos .bloco:nth-child(2),.conquistas .conquista:nth-child(2){animation-delay:50ms}
+.blocos .bloco:nth-child(3),.conquistas .conquista:nth-child(3){animation-delay:100ms}
+.conquistas .conquista:nth-child(4){animation-delay:150ms}
+.conquistas .conquista:nth-child(n+5){animation-delay:190ms}
+#lista-desafios .desafio{animation:entrar-tela .4s var(--curva) both}
+#lista-desafios .desafio:nth-child(2){animation-delay:45ms}
+#lista-desafios .desafio:nth-child(3){animation-delay:90ms}
+#lista-desafios .desafio:nth-child(4){animation-delay:135ms}
+#lista-desafios .desafio:nth-child(n+5){animation-delay:170ms}
+.conquista.desbloqueada{box-shadow:var(--sombra-card),var(--brilho-sangue)}
+/* flashcard vira com um giro curto */
+.card-flash{animation:entrar-tela .34s var(--curva) both}
+.card-flash .verso{animation:entrar-tela .3s var(--curva) both}
+/* painel do Caco e banner sobem suaves; mensagens entram */
+@keyframes subir-suave{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+.painel-caco:not([hidden]){animation:subir-suave .3s var(--curva) both;
+  box-shadow:0 22px 48px rgba(0,0,0,.85),var(--brilho-sangue)}
+.banner-cookies:not([hidden]){animation:subir-suave .34s var(--curva) both}
+.msg{animation:entrar-tela .26s var(--curva) both}
+.caco-cabeca img{animation:caco-flutua 3.4s ease-in-out infinite}
+/* overlays de jogo abrem com fade + escala curta */
+.jogo-overlay:not([hidden]){animation:overlay-entra .26s ease both}
+.jogo-overlay:not([hidden]) .jogo-caixa{animation:subir-suave .32s var(--curva) both}
+@keyframes overlay-entra{from{opacity:0}to{opacity:1}}
+/* HUD com fio de luz e números que respiram no destaque */
+.hud{box-shadow:0 -4px 0 rgba(232,220,200,.12),0 -12px 26px rgba(0,0,0,.5)}
+.hud-cel{box-shadow:inset 0 1px 0 rgba(232,220,200,.08)}
+/* links de recurso com setinha que anda no hover */
+.links-coluna a,.cartao-link{position:relative}
+.links-coluna a:hover{transform:translateX(4px);box-shadow:var(--sombra-hover)}
+/* nós da trilha com resposta */
+.no{transition:transform .18s var(--curva),background .18s ease}
+.no:hover{transform:scale(1.12)}
+.no.proximo{box-shadow:var(--brilho-sangue)}
+/* inputs com foco quente */
+input,select,textarea{transition:border-color .18s ease,box-shadow .18s ease}
+input:focus,select:focus,textarea:focus{border-color:var(--sangue);
+  box-shadow:0 0 0 2px #000,0 0 12px rgba(184,31,45,.35);outline:none}
+@media (max-width:560px){
+  .topo{padding-top:8px}
+  .cartao-area:hover,.linha-topico:hover,.bloco:hover,.desafio:hover{transform:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
