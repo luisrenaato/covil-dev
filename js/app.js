@@ -1,15 +1,15 @@
 // Covil Dev — app principal: tópicos, flashcards e prática.
 // Sem framework, sem build: abre com qualquer servidor estático.
-import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212q";
-import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange, definirSessaoAtiva } from "./estado.js?v=20261212q";
-import { consentimentoCookies, definirConsentimentoCookies, verificarConta, cadastrar, entrar, sair } from "./conta.js?v=20261212q";
-import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212q";
-import { gerarCards, filaDoDia, avaliar } from "./flashcards.js?v=20261212q";
-import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212q";
-import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212q";
-import { gerarAtividade, corrigirResposta, avaliarNivel } from "./atividade.js?v=20261212q";
-import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212q";
-import { limitarBolinha, grudarBorda, posicaoPainel } from "./caco-posicao.js?v=20261212q";
+import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212r";
+import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange, definirSessaoAtiva } from "./estado.js?v=20261212r";
+import { consentimentoCookies, definirConsentimentoCookies, verificarConta, cadastrar, entrar, sair } from "./conta.js?v=20261212r";
+import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212r";
+import { gerarCards, filaDoDia, avaliar } from "./flashcards.js?v=20261212r";
+import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212r";
+import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212r";
+import { gerarAtividade, corrigirResposta, avaliarNivel } from "./atividade.js?v=20261212r";
+import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212r";
+import { limitarBolinha, grudarBorda, posicaoPainel } from "./caco-posicao.js?v=20261212r";
 
 let estado = carregarEstado();
 let mapaExercicios = {};
