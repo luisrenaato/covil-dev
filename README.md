@@ -42,23 +42,23 @@ O Caco é desenho original do Luis, no traço e na hachura dele — nada de emoj
 **Sem acessório** — feliz, dormindo, pensando, comemorando, cansado, apaixonado, surpreso e lendo:
 
 <p align="center">
-  <img src="assets/caras/feliz.png" alt="Caco feliz" width="110">
-  <img src="assets/caras/dormindo.png" alt="Caco dormindo" width="110">
-  <img src="assets/caras/pensando.png" alt="Caco pensando" width="110">
-  <img src="assets/caras/comemorando.png" alt="Caco comemorando" width="110">
-  <img src="assets/caras/cansado.png" alt="Caco cansado" width="110">
-  <img src="assets/caras/apaixonado.png" alt="Caco apaixonado" width="110">
-  <img src="assets/caras/surpreso.png" alt="Caco surpreso" width="110">
-  <img src="assets/caras/lendo.png" alt="Caco lendo" width="110">
+<span style="display:inline-block;text-align:center;margin:6px"><img src="assets/caras/feliz.png" alt="Caco feliz" width="110"><br><sub>Feliz</sub></span>
+<span style="display:inline-block;text-align:center;margin:6px"><img src="assets/caras/dormindo.png" alt="Caco dormindo" width="110"><br><sub>Dormindo</sub></span>
+<span style="display:inline-block;text-align:center;margin:6px"><img src="assets/caras/pensando.png" alt="Caco pensando" width="110"><br><sub>Pensando</sub></span>
+<span style="display:inline-block;text-align:center;margin:6px"><img src="assets/caras/comemorando.png" alt="Caco comemorando" width="110"><br><sub>Comemorando</sub></span>
+<span style="display:inline-block;text-align:center;margin:6px"><img src="assets/caras/cansado.png" alt="Caco cansado" width="110"><br><sub>Cansado</sub></span>
+<span style="display:inline-block;text-align:center;margin:6px"><img src="assets/caras/apaixonado.png" alt="Caco apaixonado" width="110"><br><sub>Apaixonado</sub></span>
+<span style="display:inline-block;text-align:center;margin:6px"><img src="assets/caras/surpreso.png" alt="Caco surpreso" width="110"><br><sub>Surpreso</sub></span>
+<span style="display:inline-block;text-align:center;margin:6px"><img src="assets/caras/lendo.png" alt="Caco lendo" width="110"><br><sub>Lendo</sub></span>
 </p>
 
 **Com acessório** — boné/óculos/fone, coroa, chapéu de mago e capacete de cavaleiro, desenhados no mesmo traço:
 
 <p align="center">
-  <img src="assets/caras/acessorios.png" alt="Caco de boné, óculos e fone" width="110">
-  <img src="assets/caras/coroa.png" alt="Caco de coroa" width="110">
-  <img src="assets/caras/mago.png" alt="Caco de chapéu de mago" width="110">
-  <img src="assets/caras/cavaleiro.png" alt="Caco de capacete de cavaleiro" width="110">
+<span style="display:inline-block;text-align:center;margin:6px"><img src="assets/caras/acessorios.png" alt="Caco com boné, óculos e fone" width="110"><br><sub>Boné, óculos e fone</sub></span>
+<span style="display:inline-block;text-align:center;margin:6px"><img src="assets/caras/coroa.png" alt="Caco com coroa" width="110"><br><sub>Coroa</sub></span>
+<span style="display:inline-block;text-align:center;margin:6px"><img src="assets/caras/mago.png" alt="Caco com chapéu de mago" width="110"><br><sub>Chapéu de mago</sub></span>
+<span style="display:inline-block;text-align:center;margin:6px"><img src="assets/caras/cavaleiro.png" alt="Caco com capacete de cavaleiro" width="110"><br><sub>Capacete de cavaleiro</sub></span>
 </p>
 
 No Perfil dá pra escolher a sua carinha e o acessório; o agente troca de expressão sozinho conforme a pergunta e o seu desempenho. Todas as carinhas separadas, em alta qualidade e fundo transparente, junto com os itens de interface, ficam organizadas na pasta do Drive: **[Covil Dev no Google Drive](https://drive.google.com/drive/folders/1IwT_Gl3EGTefM3CVl3JkdYbgoH0Vpgln)**.
@@ -79,7 +79,7 @@ Prática gamificada: executar mostra o código rodando passo a passo, com o acum
 
 Doom shareware original abrindo direto dentro do app, sem site intermediário.
 
-![Doom direto no app](assets/tela-doom.png)
+![Gameplay do Doom, recompensa no app](assets/doom-recompensa.gif)
 
 > As imagens são mockups fiéis gerados a partir do visual atual do app (mesmas cores, layout e Caco original).
 

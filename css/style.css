@@ -420,3 +420,18 @@ input,select,textarea{border-radius:10px}
 .hero-lema{margin:0 0 8px}
 .acessorio-previa{width:84px;height:84px;background:transparent}
 .acessorio-previa img{width:84px;height:84px;object-fit:contain}
+
+.doom-gif{width:100%;max-width:640px;aspect-ratio:3/2;object-fit:cover;display:block;margin:14px auto;border:3px solid #000;image-rendering:pixelated}
+/* cookies: mensagenzinha no topo, bem menor */
+.banner-cookies{top:calc(10px + env(safe-area-inset-top));bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:min(420px,calc(100vw - 24px));max-width:420px;padding:10px 14px;border-radius:14px;border:1px solid var(--linha);box-shadow:0 10px 30px rgba(0,0,0,.55);display:flex;align-items:center;gap:12px;font-size:.82rem;line-height:1.35}
+.banner-cookies[hidden]{display:none}
+.banner-cookies p{margin:2px 0 0;font-size:.8rem}
+.banner-cookies-botoes{margin:0;flex:0 0 auto}
+.banner-cookies-botoes button{padding:7px 12px;font-size:.82rem;border-radius:999px}
+/* chat Copilot: textos menores, flexivel; redimensiona pelo cantinho */
+.painel-caco{font-size:.88rem}
+.painel-caco .msg{font-size:.88rem;line-height:1.45;padding:9px 12px}
+.caco-cabeca small{font-size:.75rem}
+.caco-atalhos button,.caco-abas button{font-size:.8rem}
+.caco-enviar input{font-size:.88rem;padding:9px 14px}
+.caco-redimensionar{width:28px;height:28px}

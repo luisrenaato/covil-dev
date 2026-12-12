@@ -46,9 +46,11 @@ const PERSONAGENS = {
   comemorando: { nome: "Comemorando", img: "assets/caras/comemorando.png?v=20261212ab" },
   cansado: { nome: "Cansado", img: "assets/caras/cansado.png?v=20261212ab" },
   dormindo: { nome: "Dormindo", img: "assets/caras/dormindo.png?v=20261212ab" },
-  acessorios: { nome: "Boné, óculos e fone", img: "assets/caras/acessorios.png?v=20261212ab" },
+  apaixonado: { nome: "Apaixonado", img: "assets/caras/apaixonado.png?v=20261212ab" },
+  surpreso: { nome: "Surpreso", img: "assets/caras/surpreso.png?v=20261212ab" },
+  lendo: { nome: "Lendo", img: "assets/caras/lendo.png?v=20261212ab" },
 };
-// Acessorios desenhados (traco/hachura, sem emoji), sobrepostos a carinha.
+// Acessorios desenhados (imagens inteiras no traco do Caco, sem emoji por cima).
 const ACESSORIOS = {
   "": { nome: "Nenhum", img: "" },
   bone: { nome: "Boné, óculos e fone", img: "assets/caras/acessorios.png?v=20261212ab" },
@@ -190,6 +192,7 @@ function recompensaHtml() {
   return `<section class="recompensa-jogos" aria-label="Recompensa: jogos">
     <h3>Recompensa</h3>
     <p class="meta">Estudou, descansou: o Doom de verdade fica aqui no fim, sem poluir o começo.</p>
+    <img class="doom-gif" src="assets/doom-recompensa.gif" alt="Gameplay do Doom" loading="lazy">
     <p class="jogando-como">Jogando como <span class="jogador-badge" data-jogador-badge>${jogadorBadgeHtml()}</span></p>
     <div class="jogos-linha">
       <button class="btn-jogo" data-doom>▶ Jogar Doom</button>
@@ -1135,7 +1138,7 @@ function renderPerfil() {
         <p class="meta">Cor do covil</p>
         <div class="avatar-opcoes">${["#b81f2d","#7d8c3a","#c97a26","#8a5aa0","#3a7d8c","#e8dcc8"].map((c)=>
           `<button type="button" class="avatar-cor ${(perfil().cor ?? "#b81f2d") === c ? "selecionada" : ""}" data-avatar-cor="${c}" style="background:${c}" aria-label="Cor ${c}" aria-pressed="${(perfil().cor ?? "#b81f2d") === c}"></button>`).join("")}</div>
-        <p class="meta">Acessório desenhado por cima da carinha</p>
+        <p class="meta">Acessório desenhado (escolha a face e o acessório específico)</p>
         <div class="avatar-opcoes">${Object.entries(ACESSORIOS).map(([id, ac]) =>
           `<button type="button" class="secundario acessorio-opcao ${(perfil().acessorio ?? "") === id ? "selecionada" : ""}" data-avatar-acessorio="${id}" aria-pressed="${(perfil().acessorio ?? "") === id}"><span class="acessorio-previa">${ac.img ? `<img src="${ac.img}" alt="">` : "—"}</span> ${ac.nome}</button>`).join("")}</div>
         <p class="meta">Sua carinha e acessório aparecem no HUD, no agente e na recompensa do Doom, conectados ao seu progresso.</p>
