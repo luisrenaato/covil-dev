@@ -23,6 +23,7 @@ const padrao = {
   pratica: {},      // id -> {codigo, resolvido, tentativas, autoavaliacao}
   historico: {},    // "2026-12-11" -> nº de ações de estudo no dia (ofensiva/evolução)
   cacoMensagens: [],// conversa com o Caco: {autor: "eu"|"caco", texto}
+  avatar: { cor: "#b81f2d", acessorio: "" }, // cor do covil + acessório do Caco
 };
 
 /* ---------- sinal de sincronização para a UI ---------- */
@@ -158,6 +159,8 @@ function mesclar(local, servidor) {
     if (card?.id) cards.set(card.id, card);
   }
   mesclado.cardsProprios = [...cards.values()];
+  // Avatar: o local vence (foi a última escolha neste aparelho).
+  mesclado.avatar = { ...(servidor?.avatar ?? {}), ...(local?.avatar ?? {}) };
   // Conversa com o Caco: fica a mais longa dos dois lados.
   mesclado.cacoMensagens =
     (servidor?.cacoMensagens?.length ?? 0) > (local?.cacoMensagens?.length ?? 0)

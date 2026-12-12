@@ -1,6 +1,8 @@
-# 🕳️ Covil Dev
+# 👹 Covil Dev
 
-Desce pro covil, constrói a base em silêncio e sobe pronto. Uma trilha gratuita e organizada para construir uma base de programação de verdade, do primeiro algoritmo até a entrevista técnica, sem pagar nada e sem se perder no meio de mil abas abertas.
+<p align="center"><img src="assets/caco.png" alt="Caco, mascote do Covil Dev" width="180"></p>
+
+Desce pro covil e sobe pronto. Uma trilha gratuita e organizada para construir uma base de programação de verdade, do primeiro algoritmo até a entrevista técnica, sem pagar nada e sem se perder no meio de mil abas abertas.
 
 **▶️ Acesse o app: https://luisrenaato.github.io/covil-dev/**
 
@@ -24,11 +26,31 @@ A trilha é dividida em três blocos separados, cada um com seu progresso própr
 - Acompanhamento de progresso, status, confiança de 0 a 10 e notas livres por tópico.
 - Lobby limpo: continuar estudando discreto, blocos e as opções de área compactas, com o progresso de cada área. Clicar numa área redireciona para a página só daquela área, com o título em cima e as aulas embaixo em lista organizada. Mapa em trilha, fase, dias de estudo, XP, ofensiva e conquistas ficam dentro do Perfil.
 - Página da aula ao clicar numa aula: título em cima e conteúdo em coluna organizada, vídeo-aula, depois livro/material de consulta e documentação, depois a atividade respondida dentro do app (correção e feedback imediatos, código manual com testes quando o tópico pede, avaliação do Caco sugerindo a confiança com o porquê) e por fim confiança, status e notas. Dá pra ir pra próxima aula ou voltar pra área e pro lobby.
-- Interface do DOOM clássico: HUD inferior (HEALTH progresso, ARMOR confiança, AMMO flashcards do dia, ARMS desafios), ambientes pixelados por área e prática de código gamificada, com execução visualizada passo a passo e testes como inimigos da fase.
+- Interface do DOOM clássico, enxuta: lobby só com o essencial, ambientes pixelados por área, barra inferior discreta com Progresso, Confiança, Flashcards hoje e Desafios, e prática de código gamificada, com execução visualizada passo a passo e testes como inimigos da fase.
 - Concluir uma área desbloqueia uma mini-fase temática do assunto (fila FIFO, pilha LIFO, lógica, busca, ordenação, strings): mini raycasting em canvas, touch e teclado, tudo original, como treino. Perfil mostra fases já feitas e avatar customizável (cor e acessório).
 - **Doom direto no app:** botão "JOGAR DOOM" no lobby, no Perfil e na área concluída abre o episódio shareware original (1993, v1.9, redistribuível) rodando dentro do próprio app via js-dos/DOSBox, sem site intermediário. Segunda opção: **Freedoom completo**, jogo inteiro e gratuito estilo Doom clássico, embutido com opção de nova aba.
 - Segurança levada a sério sem promessa mágica: veja [SECURITY.md](SECURITY.md).
 - O Caco, mascote e agente do covil: chat que acompanha seu desempenho real, recomenda o próximo passo, monta o plano do dia, aponta onde você está travado, te testa com exercício e tira dúvidas da trilha, mais a aba Desempenho com estatísticas por bloco e área, evolução e pontos fracos.
+
+## 🖼️ Como o app é por dentro
+
+Lobby enxuto: blocos, continuar de onde parou, Doom direto e as áreas, sem excesso de informação.
+
+![Lobby do Covil Dev](assets/tela-lobby.png)
+
+Página da aula: recursos gratuitos reconhecidos e atividade respondida dentro do app.
+
+![Página da aula](assets/tela-aula.png)
+
+Prática gamificada: executar mostra o código rodando passo a passo, com o acumulador se formando.
+
+![Prática de código gamificada](assets/tela-pratica.png)
+
+Doom shareware original abrindo direto dentro do app, sem site intermediário.
+
+![Doom direto no app](assets/tela-doom.png)
+
+> As imagens são mockups fiéis gerados a partir do visual atual do app (mesmas cores, layout e Caco original).
 
 ## 🆓 Tudo gratuito e reconhecido
 
@@ -97,12 +119,22 @@ O app declara `manifest.webmanifest` e os ícones do Caco (`assets/icone-180.png
 - `js/caco.js` — estatísticas de desempenho e o agente Caco, local ou via IA do backend.
 - `assets/caco.png` — o Caco, Cacodemon cartunesco desenhado à mão, só a carinha com fundo transparente, arte original do projeto.
 - `assets/icone-*.png` — ícones do app gerados do Caco sobre preto.
+- `assets/tela-*.png` — mockups fiéis da interface usados neste README.
+- `assets/doom-shareware.jsdos` — bundle do Doom shareware jogável direto no app.
 - `data/` — conteúdos completos em JSON, um arquivo por bloco, com links preservados, mais os exercícios por tópico.
 - `server/` — backend opcional em Node puro: sincronização de estado e IA do Caco.
 - `scripts/` — geração dos exercícios por tópico.
 - `docs/` — arquitetura e especificação completa do app.
 
 ## 🛠️ Tecnologias
+
+<p>
+  <a href="https://developer.mozilla.org/pt-BR/docs/Web/HTML"><img src="https://cdn.simpleicons.org/html5" alt="HTML5" width="30"></a>
+  <a href="https://developer.mozilla.org/pt-BR/docs/Web/CSS"><img src="https://cdn.simpleicons.org/css" alt="CSS" width="30"></a>
+  <a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript"><img src="https://cdn.simpleicons.org/javascript" alt="JavaScript" width="30"></a>
+  <a href="https://www.python.org/"><img src="https://cdn.simpleicons.org/python" alt="Python" width="30"></a>
+  <a href="https://nodejs.org/"><img src="https://cdn.simpleicons.org/nodedotjs" alt="Node.js" width="30"></a>
+</p>
 
 HTML, CSS e JavaScript puro, sem build e sem dependências. Python na prática roda no navegador via Pyodide, carregado sob demanda. O backend opcional é Node puro, também sem dependências.
 

@@ -530,3 +530,47 @@ footer{padding-bottom:24px}
 .doom-caixa{width:100%;height:100%;max-height:none;display:flex;flex-direction:column;background:#000;border:none}
 #doom-player{flex:1;min-height:0;width:100%;background:#000}
 @media (max-width:560px){.btn-freedoom-secundario{font-size:.62rem}}
+
+/* ===== Lobby enxuto + HUD claro (correção Luis) ===== */
+body{font-size:1.08rem;padding-bottom:76px}
+.topo{padding:8px 16px 0;gap:10px}
+.logo img{width:38px;height:38px}
+.home:hover .logo img{transform:translateY(-7px) rotate(-9deg) scale(1.14)}
+.topo h1{font-size:1.05rem}
+.progresso-geral{display:none}
+.btn-perfil{padding:7px 14px}
+.abas{margin-top:6px;gap:6px}
+.abas button{padding:8px 6px}
+main{padding:10px 16px}
+.blocos{grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.bloco{padding:7px 10px}
+.bloco b{font-size:.6rem}
+.bloco small{font-size:.92rem}
+.bloco .barra{display:none}
+.continuar{margin-bottom:8px}
+.continuar-linha{padding:8px 12px}
+.jogos-linha{display:flex;gap:8px;margin:0 0 10px}
+.btn-jogo{flex:1;padding:11px 8px;background:#b81f2d;color:#fff;border:3px solid #000;
+  font-family:var(--pixel);font-size:.68rem;cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,.6)}
+.btn-jogo:hover{background:#d92b3a}
+.btn-jogo-sec{background:#241811;color:#ffcf3f;border-color:#7a1220}
+.btn-jogo-sec:hover{background:#3a2415}
+.lista-areas{gap:7px}
+.cartao-area{padding:9px 12px;border-left-width:7px}
+.cartao-area .no{width:30px;height:30px}
+.cartao-area .linha-texto b{font-size:1.08rem}
+.cartao-area .barra{height:4px;margin-top:5px}
+.fase-bonus{padding:10px;font-size:.62rem;margin-bottom:8px}
+.hud{padding:4px 6px calc(4px + env(safe-area-inset-bottom));border-top-width:3px}
+.hud-cel{padding:2px}
+.hud-cel small{font-family:inherit;font-size:.82rem;color:#e0a458}
+.hud-cel b{font-size:.78rem;color:#f2e9e4}
+.hud-face{flex:0 0 54px}
+.hud-face img{width:30px;height:30px}
+.btn-caco{width:50px;height:50px;right:12px;bottom:84px}
+.painel-caco{bottom:144px}
+footer{padding:14px 16px 8px;font-size:.95rem}
+.avatar-cor.selecionada,.avatar-opcoes .selecionada{outline:3px solid #ffcf3f;outline-offset:2px}
+.avatar-cor{width:40px;height:40px}
+.avatar-opcoes button{min-height:40px}
+@media (max-width:560px){.hud-arms{display:none}.bloco b{font-size:.52rem}}

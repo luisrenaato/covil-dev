@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Covil Dev — constrói a base em silêncio</title>
+<title>Covil Dev — estudos de programação</title>
 <meta name="description" content="Trilha gratuita de estudos de programação: base, faculdade e concurso, com exercícios, flashcards, prática de código e o Caco acompanhando seu desempenho.">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="assets/caco.png" type="image/png">
@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Press+Start+2P&family=Teko:wght@500;600;700&family=VT323&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261212f">
+<link rel="stylesheet" href="css/style.css?v=20261212g">
 </head>
 <body>
 <div id="carregando" role="status" aria-live="polite">
@@ -26,7 +26,7 @@
     <div class="logo"><img src="assets/caco.png" alt="Caco, mascote do Covil Dev"></div>
     <div>
       <h1>Covil <span>Dev</span></h1>
-      <p class="terminal mono">~/covil-dev <b>$_</b> constrói a base em silêncio</p>
+      
     </div>
   </a>
   <div class="progresso-geral" id="progresso-geral"></div>
@@ -99,7 +99,7 @@
 </main>
 
 <footer>
-  <p>100% gratuito e reconhecido · progresso salvo no navegador e, com o backend opcional, sincronizado entre aparelhos</p>
+  <p>Progresso salvo neste aparelho.</p>
 </footer>
 
 <!-- ===== Caco, agente do covil ===== -->
@@ -132,12 +132,12 @@
 
 
 <!-- ===== HUD estilo Doom clássico ===== -->
-<div class="hud" id="hud" aria-label="Status do jogador">
-  <div class="hud-cel"><small>HEALTH</small><b id="hud-health">0%</b></div>
-  <div class="hud-cel hud-face"><img src="assets/caco.png" alt="Caco"><small id="hud-nivel">LV 1</small></div>
-  <div class="hud-cel"><small>ARMOR</small><b id="hud-armor">0%</b></div>
-  <div class="hud-cel"><small>AMMO</small><b id="hud-ammo">0</b></div>
-  <div class="hud-cel hud-arms"><small>ARMS</small><b id="hud-arms">- - -</b></div>
+<div class="hud" id="hud" aria-label="Seu progresso">
+  <div class="hud-cel"><small>Progresso</small><b id="hud-health">0%</b></div>
+  <div class="hud-cel hud-face"><img src="assets/caco.png" alt="Caco"><small id="hud-nivel">Nível 1</small></div>
+  <div class="hud-cel"><small>Confiança</small><b id="hud-armor">0%</b></div>
+  <div class="hud-cel"><small>Flashcards hoje</small><b id="hud-ammo">0</b></div>
+  <div class="hud-cel hud-arms"><small>Desafios</small><b id="hud-arms">0/0</b></div>
 </div>
 <section class="jogo-overlay doom-overlay" id="doom-overlay" hidden aria-label="Doom shareware jogável">
   <div class="jogo-caixa doom-caixa">
@@ -165,7 +165,7 @@
     <div class="jogo-topo"><b>FASE BÔNUS</b><span id="jogo-status">Derrote os alvos do covil</span>
       <button class="secundario" id="jogo-fechar">Sair ✕</button></div>
     <canvas id="jogo-canvas" width="480" height="300"></canvas>
-    <div class="jogo-hud"><span id="jogo-vida">HEALTH 100%</span><span id="jogo-alvos">ALVOS 0/5</span><span id="jogo-municao">AMMO ∞</span></div>
+    <div class="jogo-hud"><span id="jogo-vida">Vida 100%</span><span id="jogo-alvos">ALVOS 0/5</span><span id="jogo-municao">Tiros ∞</span></div>
     <div class="jogo-controles">
       <button data-jogo="esquerda" aria-label="Virar à esquerda">◀</button>
       <button data-jogo="frente" aria-label="Andar para frente">▲</button>
@@ -176,6 +176,6 @@
     <p class="meta">Teclado: WASD/setas anda e vira · espaço atira · toque nos botões no celular</p>
   </div>
 </section>
-<script type="module" src="js/app.js?v=20261212f"></script>
+<script type="module" src="js/app.js?v=20261212g"></script>
 </body>
 </html>

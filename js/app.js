@@ -1,13 +1,13 @@
 // Covil Dev — app principal: tópicos, flashcards e prática.
 // Sem framework, sem build: abre com qualquer servidor estático.
-import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212f";
-import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange } from "./estado.js?v=20261212f";
-import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212f";
-import { gerarCards, filaDoDia, avaliar } from "./flashcards.js?v=20261212f";
-import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212f";
-import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212f";
-import { gerarAtividade, corrigirResposta, avaliarNivel } from "./atividade.js?v=20261212f";
-import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212f";
+import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212g";
+import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange } from "./estado.js?v=20261212g";
+import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212g";
+import { gerarCards, filaDoDia, avaliar } from "./flashcards.js?v=20261212g";
+import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212g";
+import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212g";
+import { gerarAtividade, corrigirResposta, avaliarNivel } from "./atividade.js?v=20261212g";
+import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212g";
 
 let estado = carregarEstado();
 let mapaExercicios = {};
@@ -64,7 +64,7 @@ function renderHud() {
   $("hud-armor").textContent = armor + "%";
   $("hud-ammo").textContent = ammo;
   $("hud-arms").textContent = resolvidos + "/" + DESAFIOS.length;
-  $("hud-nivel").textContent = "LV " + (1 + Math.floor(g.feitos / 15));
+  $("hud-nivel").textContent = "Nível " + (1 + Math.floor(g.feitos / 15));
 }
 function renderProgresso() {
   const g = progresso(topicos);
@@ -126,12 +126,9 @@ function mapaTrilhaHtml() {
 /* ---------- Doom shareware direto + Freedoom completo ---------- */
 const FREEDOOM_URL = "https://doom.spipu.net/";
 function freedoomHtml() {
-  return `<section class="freedoom-cartao" aria-label="Doom jogável">
-    <button class="btn-freedoom" data-doom>▶ JOGAR DOOM</button>
-    <p><b>Direto no app, sem site intermediário:</b> o episódio shareware original do Doom (1993, v1.9), que a id Software liberou pra redistribuir, rodando aqui dentro via DOSBox no navegador. Clicou, bootou, jogou.</p>
-    <button class="btn-freedoom-secundario" data-freedoom>▶ FREEDOOM COMPLETO (jogo inteiro gratuito)</button>
-    <p class="meta">O Freedoom é a segunda opção: jogo completo e gratuito estilo Doom clássico (conteúdo livre, licença BSD), abre embutido. As mini-fases temáticas continuam como treino do assunto.</p>
-    <p class="meta">Controles: setas anda e vira · Ctrl atira · Espaço abre porta · Shift corre. No celular, controles na tela.</p>
+  return `<section class="jogos-linha" aria-label="Jogos">
+    <button class="btn-jogo" data-doom>▶ Jogar Doom</button>
+    <button class="btn-jogo btn-jogo-sec" data-freedoom>Freedoom completo</button>
   </section>`;
 }
 function ligarFreedoom(raiz = document) {
@@ -227,7 +224,7 @@ function renderLobby() {
     return `<button class="cartao-area ${temaArea(grupo.area)}" style="--i:${i}" data-area="${escapar(grupo.area)}" data-bloco="${grupo.bloco}">
       <span class="no ${p.feitos === p.total ? "feito" : ""}">${p.feitos === p.total ? "✓" : i + 1}</span>
       <span class="linha-texto"><b>${escapar(grupo.area)}</b>
-        <small>${p.feitos}/${p.total} aulas · ${p.pct}%${proxima ? "" : " · concluída"}</small>
+        <small>${p.feitos}/${p.total} aulas${proxima ? "" : " · concluída ✓"}</small>
         <span class="barra"><i style="width:${p.pct}%"></i></span></span>
       <span aria-hidden="true">›</span>
     </button>`;
@@ -777,7 +774,7 @@ function abrirJogo(area = "") {
   $("jogo-overlay").hidden = false;
   jogo?.parar();
   jogo = criarJogo($("jogo-canvas"), ({ vida, restantes, total, mensagem }) => {
-    $("jogo-vida").textContent = `HEALTH ${vida}%`;
+    $("jogo-vida").textContent = `Vida ${vida}%`;
     $("jogo-alvos").textContent = `ALVOS ${total - restantes}/${total}`;
     if (mensagem) $("jogo-status").textContent = mensagem;
   }, temaDoJogo(area));
@@ -829,9 +826,9 @@ function ligarPerfil() {
   document.querySelectorAll("[data-jogar-area]").forEach((b)=>
     b.addEventListener("click", () => abrirJogo(b.dataset.jogarArea)));
   document.querySelectorAll("[data-avatar-cor]").forEach((b)=>
-    b.addEventListener("click", () => { estado.avatar = {...(estado.avatar??{}), cor:b.dataset.avatarCor}; salvar(); aplicarAvatar(); renderPerfil(); ligarPerfil(); }));
+    b.addEventListener("click", () => { estado.avatar = {...(estado.avatar??{}), cor:b.dataset.avatarCor}; salvar(); aplicarAvatar(); renderPerfil(); }));
   document.querySelectorAll("[data-avatar-acessorio]").forEach((b)=>
-    b.addEventListener("click", () => { estado.avatar = {...(estado.avatar??{}), acessorio:b.dataset.avatarAcessorio}; salvar(); aplicarAvatar(); renderPerfil(); ligarPerfil(); }));
+    b.addEventListener("click", () => { estado.avatar = {...(estado.avatar??{}), acessorio:b.dataset.avatarAcessorio}; salvar(); aplicarAvatar(); renderPerfil(); }));
   document.querySelectorAll("#perfil [data-no]").forEach((el) =>
     el.addEventListener("click", () => { $("perfil").hidden = true; abrirTopico(el.dataset.no); }));
 }
@@ -854,10 +851,10 @@ function renderPerfil() {
       <div>
         <p class="meta">Cor do covil</p>
         <div class="avatar-opcoes">${["#b81f2d","#7d8c3a","#c97a26","#8a5aa0","#3a7d8c","#e8dcc8"].map((c)=>
-          `<button class="avatar-cor" data-avatar-cor="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`).join("")}</div>
+          `<button type="button" class="avatar-cor ${(estado.avatar?.cor ?? "#b81f2d") === c ? "selecionada" : ""}" data-avatar-cor="${c}" style="background:${c}" aria-label="Cor ${c}" aria-pressed="${(estado.avatar?.cor ?? "#b81f2d") === c}"></button>`).join("")}</div>
         <p class="meta">Acessório</p>
         <div class="avatar-opcoes">${["","🎧","🕶️","👑","🎩","⚔️"].map((a)=>
-          `<button class="secundario" data-avatar-acessorio="${a}">${a || "nenhum"}</button>`).join("")}</div>
+          `<button type="button" class="secundario ${(estado.avatar?.acessorio ?? "") === a ? "selecionada" : ""}" data-avatar-acessorio="${a}" aria-pressed="${(estado.avatar?.acessorio ?? "") === a}">${a || "nenhum"}</button>`).join("")}</div>
       </div>
     </div>
     <h3>Fases já feitas</h3>
@@ -874,6 +871,7 @@ function renderPerfil() {
       <div class="conquista ${teste(s) ? "desbloqueada" : ""}">
         <b>${nome}</b><small>${desc}</small>
       </div>`).join("")}</div>`;
+  ligarPerfil();
 }
 
 $("btn-perfil").addEventListener("click", () => {
@@ -882,7 +880,7 @@ $("btn-perfil").addEventListener("click", () => {
   $("btn-perfil").setAttribute("aria-expanded", String(abrir));
   if (abrir) {
     garantirExercicios().then(() => { if (!$("perfil").hidden) renderPerfil(); });
-    renderPerfil(); ligarPerfil();
+    renderPerfil();
     $("perfil").scrollIntoView({ behavior: "smooth" });
   }
 });
@@ -1033,7 +1031,7 @@ async function iniciar() {
   aplicarHash();
   esconderCarregando();
   sincronizarEstado(estado).then((sincronizado) => {
-    if (sincronizado) { estado = sincronizado; renderTudo(); }
+    if (sincronizado) { estado = sincronizado; renderTudo(); aplicarAvatar(); if (!$("perfil").hidden) renderPerfil(); }
   }).catch(() => null);
 }
 setTimeout(esconderCarregando, 6000); // garantia
