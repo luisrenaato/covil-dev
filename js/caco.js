@@ -1,12 +1,13 @@
 // Caco, o agente do covil: acompanha o desempenho real e tira dúvidas.
 //
 // Ele responde localmente a partir dos seus dados: próximo passo, plano do
-// dia, onde está travado, teste com exercício e resumo de desempenho. Com o
-// backend opcional (server/), as perguntas livres tentam, nesta ordem, a IA
-// com chave própria (COVIL_IA_CHAVE no servidor), um provedor gratuito sem
-// chave e, se tudo falhar, estas respostas locais — sempre levando um
-// resumo das suas estatísticas como contexto. A chave nunca passa pelo
-// navegador.
+// dia, onde está travado, teste com exercício e resumo de desempenho. As
+// perguntas livres tentam, nesta ordem: 1) o backend opcional (server/),
+// onde mora a IA com chave própria (COVIL_IA_CHAVE) e o provedor gratuito;
+// 2) o provedor gratuito sem chave DIRETO do navegador — é o que faz o
+// Caco conversar no GitHub Pages, sem backend nenhum; 3) estas respostas
+// locais. Sempre levando um resumo das suas estatísticas como contexto.
+// Nenhum segredo passa pelo navegador: a chave, se existir, fica no servidor.
 import { BLOCOS } from "./dados.js";
 import { filaDoDia, gerarCards } from "./flashcards.js";
 
@@ -189,30 +190,93 @@ export function respostaLocal(pergunta, topicos, estado, desafios, mapaExercicio
     t.titulo.toLowerCase().split(/\s+/).some((palavra) => palavra.length > 4 && p.includes(palavra)));
   if (achado)
     return `Sobre ${achado.titulo} (${achado.area}): o que estudar é ${achado.estudar}.\nNo tópico da trilha tem vídeo, material gratuito e exercícios com gabarito. Quer que eu te teste nele? É só pedir "me testa".`;
-  return "Essa eu respondo melhor com o backend rodando (node server/server.js): lá eu tento a IA gratuita sem chave, ou a sua chave própria se você configurar. Sem backend, eu te ajudo com seus números: pergunta o que estudar hoje, onde você está travado, seu desempenho, ou pede um teste com exercício.";
+  return "A IA gratuita não respondeu agora (ela tem limite diário e oscila), então segura comigo nos seus números: pergunta o que estudar hoje, onde você está travado, seu desempenho, ou pede um teste com exercício. Daqui a pouco tenta a pergunta de novo.";
+}
+
+const PROMPT_SISTEMA_CACO = [
+  "Você é o Caco, parceiro de estudos dev do Covil Dev.",
+  "Responda em português direto, sem enrolação, um passo de cada vez:",
+  "nada de despejar um plano inteiro de uma vez — proponha o próximo passo",
+  "concreto e pare para a pessoa fazer ou responder.",
+  "Junto da mensagem vem um resumo das estatísticas de estudo da pessoa;",
+  "use esses números para recomendar o próximo passo (o que revisar, o que",
+  "avançar, onde ela está travando) em vez de dar conselho genérico.",
+  "Tire dúvidas sobre a trilha do Covil Dev — base (fundamentos de",
+  "programação), faculdade e concurso — e sobre o conteúdo que ela estiver",
+  "estudando. Se não souber algo, diga que não sabe em vez de inventar.",
+].join(" ");
+
+// Provedor gratuito sem chave, chamado direto do navegador. É o que faz o
+// Caco conversar no GitHub Pages, onde não existe backend. Instável e com
+// limite diário por IP: se cair ou limitar, a resposta local assume.
+const IA_GRATIS_URL = "https://text.pollinations.ai/openai";
+const IA_GRATIS_MODELO = "openai-fast";
+
+async function fetchComLimite(url, opcoes, tempoLimiteMs) {
+  const controle = new AbortController();
+  const limite = setTimeout(() => controle.abort(), tempoLimiteMs);
+  try {
+    return await fetch(url, { ...opcoes, signal: controle.signal });
+  } finally {
+    clearTimeout(limite);
+  }
+}
+
+/** 1) Backend opcional: chave própria e/ou gratuito, resolvidos no servidor. */
+async function perguntarBackend(pergunta, contexto) {
+  const resposta = await fetchComLimite("/api/caco", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mensagem: pergunta, contexto }),
+  }, 35000);
+  if (!resposta.ok) throw new Error(`backend-${resposta.status}`);
+  const dados = await resposta.json();
+  if (!dados.resposta) throw new Error("backend-sem-resposta");
+  return dados.resposta;
+}
+
+/** 2) Gratuito sem chave, direto do navegador (GitHub Pages incluso). */
+async function perguntarGratisNoNavegador(pergunta, contexto) {
+  const resposta = await fetchComLimite(IA_GRATIS_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: IA_GRATIS_MODELO,
+      messages: [
+        { role: "system", content: PROMPT_SISTEMA_CACO },
+        {
+          role: "user",
+          content:
+            `Estatísticas atuais de quem está estudando:\n${contexto}` +
+            `\n\nMensagem:\n${pergunta}`,
+        },
+      ],
+    }),
+  }, 25000);
+  if (!resposta.ok) throw new Error(`gratis-${resposta.status}`);
+  const dados = await resposta.json();
+  const conteudo = dados?.choices?.[0]?.message?.content;
+  const texto = Array.isArray(conteudo)
+    ? conteudo.map((parte) => (typeof parte?.text === "string" ? parte.text : "")).join("")
+    : conteudo;
+  if (typeof texto !== "string" || !texto.trim()) throw new Error("gratis-vazia");
+  return texto.trim();
 }
 
 /**
- * Pergunta ao Caco: tenta a IA do backend (chave própria, depois gratuito
- * sem chave); sem backend ou com tudo fora do ar, responde local.
+ * Pergunta ao Caco: 1) backend se existir; 2) IA gratuita sem chave direto
+ * do navegador; 3) respostas locais pelos seus dados.
  * Retorna {resposta, viaIa}.
  */
 export async function perguntarAoCaco(pergunta, topicos, estado, desafios, mapaExercicios) {
   const stats = estatisticas(topicos, estado, desafios, mapaExercicios);
+  const contexto = contextoTexto(stats);
   try {
-    const controle = new AbortController();
-    const limite = setTimeout(() => controle.abort(), 35000);
-    const resposta = await fetch("/api/caco", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mensagem: pergunta, contexto: contextoTexto(stats) }),
-      signal: controle.signal,
-    }).finally(() => clearTimeout(limite));
-    if (resposta.ok) {
-      const dados = await resposta.json();
-      if (dados.resposta) return { resposta: dados.resposta, viaIa: true };
-    }
-  } catch { /* sem backend: cai para a resposta local */ }
+    return { resposta: await perguntarBackend(pergunta, contexto), viaIa: true };
+  } catch { /* sem backend (ex.: GitHub Pages): tenta o gratuito no navegador */ }
+  try {
+    return { resposta: await perguntarGratisNoNavegador(pergunta, contexto), viaIa: true };
+  } catch { /* gratuito fora do ar ou no limite: resposta local */ }
   return {
     resposta: respostaLocal(pergunta, topicos, estado, desafios, mapaExercicios),
     viaIa: false,
