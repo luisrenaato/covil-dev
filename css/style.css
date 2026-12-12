@@ -1028,3 +1028,187 @@ main>section:not([hidden]){animation:subir-cartao .42s var(--curva) both}
   .painel-caco:not([hidden]){animation:none}
   .btn-caco.grudando{transition:none}
 }
+
+/* ===== Redesign inspiração do Luis (2026-12-12): castelo pixel,
+   menu lateral, serifada nos títulos, humanizado sem cara de IA.
+   Camada final: manda no visual, funções intactas. ===== */
+:root{
+  --fundo:#0b0507; --superficie:#170b0e; --superficie2:#211014;
+  --texto:#f3e9dc; --muted:#c2a894; --borda:#4a2320;
+  --vinho:#7f0d20; --sangue:#c81e3a; --brasa:#e8483f; --ouro:#e0a458;
+  --serifada:"Fraunces",Georgia,serif; --marca2:"Cinzel",Georgia,serif;
+  --corpo:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+body{font-family:var(--corpo);background:
+  radial-gradient(900px 480px at 85% -10%,rgba(200,30,58,.16),transparent 60%),
+  radial-gradient(700px 420px at -10% 110%,rgba(224,164,88,.07),transparent 60%),
+  var(--fundo)}
+body::before{display:none}
+.app{display:grid;grid-template-columns:196px minmax(0,1fr);min-height:100dvh;position:relative;z-index:1}
+.conteudo{min-width:0;padding-bottom:92px}
+.menu-lateral{position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;gap:6px;
+  padding:22px 14px;border-right:1px solid var(--borda);
+  background:linear-gradient(180deg,#150709,#0d0507 70%)}
+.menu-lateral .home{flex-direction:column;gap:6px;text-align:center;margin-bottom:20px}
+.menu-lateral .logo img{width:76px;height:76px;transition:transform .35s cubic-bezier(.3,1.7,.5,1)}
+.menu-lateral .home:hover .logo img{transform:translateY(-7px) rotate(-7deg) scale(1.08)}
+.marca{font-family:var(--marca2);font-weight:900;font-size:1.45rem;letter-spacing:.14em;color:var(--texto);line-height:1.05}
+.marca em{display:block;font-style:normal;color:var(--brasa)}
+.menu-itens{display:flex;flex-direction:column;gap:4px}
+.menu-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  padding:12px 14px;border:1px solid transparent;border-radius:10px;background:transparent;
+  color:var(--muted);font-weight:600;font-size:.98rem;transition:background .2s,color .2s,transform .2s}
+.menu-item span{width:22px;text-align:center;color:var(--ouro);font-size:.9rem}
+.menu-item:hover{background:#221014;color:var(--texto);transform:translateX(3px)}
+.menu-item.ativa{background:linear-gradient(90deg,var(--vinho),#5c0a18);color:#fff;border-color:#8f1226}
+.menu-item.ativa span{color:#ffd9a0}
+.menu-lema{margin:auto 6px 4px;color:#8a6f63;font-family:var(--serifada);font-size:.92rem;line-height:1.7}
+.topo{max-width:1180px;padding:14px 28px 4px;align-items:center}
+.progresso-geral{margin-left:0;text-align:left;font-size:.88rem}
+.topo-stats{margin-left:auto;display:flex;align-items:center;gap:18px;color:var(--muted);font-size:.92rem}
+.topo-stats b{color:var(--texto)}
+.btn-perfil{clip-path:none;border-radius:999px;background:#221014;padding:9px 18px;font-family:var(--corpo)}
+.sync-status{max-width:1180px;padding:0 28px}
+main{max-width:1180px;padding:14px 28px 28px}
+footer{padding-bottom:24px}
+/* Hero com castelo */
+.hero{position:relative;overflow:hidden;border:1px solid var(--borda);border-radius:16px;
+  min-height:300px;display:flex;align-items:center;margin-bottom:26px;
+  box-shadow:0 24px 50px rgba(0,0,0,.55)}
+.hero-arte{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 62%;image-rendering:pixelated}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,3,5,.88) 0%,rgba(8,3,5,.55) 42%,transparent 72%)}
+.hero-texto{position:relative;z-index:2;padding:36px 40px;max-width:560px;animation:entrar-tela .5s ease both}
+.hero-ola{margin:0;font-family:var(--serifada);font-size:1.35rem;color:var(--texto)}
+.hero-texto h2{margin:2px 0 6px;font-family:var(--marca2);font-weight:900;
+  font-size:clamp(2.6rem,6vw,4.2rem);line-height:1;color:var(--brasa);
+  text-shadow:0 3px 0 rgba(0,0,0,.65)}
+.hero-texto h2 span{color:var(--texto)}
+.hero-lema{margin:0 0 20px;font-family:var(--serifada);font-size:1.15rem;color:#e8d8c4}
+.hero .continuar{border:0;background:transparent;padding:0;margin:0;display:block}
+.btn-hero{clip-path:none;border-radius:10px;padding:13px 24px;font-family:var(--corpo);
+  text-transform:none;letter-spacing:0;font-size:1rem;
+  background:linear-gradient(180deg,#d8263f,#8f1226);box-shadow:0 10px 24px rgba(200,30,58,.35)}
+.hero-proxima{margin:12px 2px 0;color:#d8c2ae;font-size:.92rem}
+.hero-caco{position:absolute;z-index:2;right:6%;bottom:-26px;width:150px;height:150px;
+  image-rendering:pixelated;filter:drop-shadow(0 10px 14px rgba(0,0,0,.7));
+  animation:espiar 4.5s ease-in-out infinite}
+@keyframes espiar{0%,100%{transform:translateY(10px)}50%{transform:translateY(0)}}
+.titulo-secao,.titulo-tela{font-family:var(--serifada);font-weight:700;color:var(--texto)}
+.titulo-secao{font-size:1.45rem;margin:24px 0 14px}
+.titulo-tela{font-size:2rem;margin:8px 0 4px}
+.subtitulo-tela{color:var(--muted);margin:0 0 18px}
+/* Jornadas */
+.blocos{grid-template-columns:repeat(3,1fr);gap:16px}
+.jornada{clip-path:none;border-radius:14px;padding:0;overflow:hidden;text-align:left;
+  background:var(--superficie);transition:transform .25s,border-color .25s,box-shadow .25s}
+.jornada:hover{transform:translateY(-4px);border-color:var(--sangue);box-shadow:0 18px 36px rgba(0,0,0,.5)}
+.jornada.ativo{outline:2px solid var(--sangue);outline-offset:-2px}
+.jornada-arte{display:block;height:128px;overflow:hidden}
+.jornada-arte img{width:100%;height:100%;object-fit:cover;object-position:center 60%;image-rendering:pixelated;transition:transform .4s}
+.jornada:hover .jornada-arte img{transform:scale(1.05)}
+.jornada[data-bloco="faculdade"] .jornada-arte img{filter:hue-rotate(38deg) saturate(.75)}
+.jornada[data-bloco="tce"] .jornada-arte img{filter:hue-rotate(72deg) saturate(.6) brightness(.92)}
+.jornada b{display:block;padding:14px 16px 2px;font-family:var(--serifada);font-size:1.2rem;
+  text-transform:none;letter-spacing:0;color:var(--texto)}
+.jornada small{display:block;padding:0 16px;color:var(--muted);font-size:.9rem}
+.jornada-rodape{display:flex;align-items:center;gap:10px;padding:14px 16px 4px}
+.jornada-rodape .barra{flex:1;min-width:0;height:7px;border:0;border-radius:99px;background:#33161a}
+.jornada-rodape em{font-style:normal;font-weight:700;color:var(--texto)}
+.jornada-contagem{padding-bottom:14px!important}
+/* Áreas / aulas: trilha com linha */
+.lista-areas{gap:10px}
+.cartao-area,.linha-topico{clip-path:none;border-radius:12px;background:var(--superficie);
+  border:1px solid var(--borda);padding:14px 16px}
+.cartao-area .no,.linha-topico .no{clip-path:none;border-radius:50%;background:#2b1418;color:var(--ouro);
+  border:1px solid var(--borda)}
+.cartao-area .no.feito,.linha-topico .no.feito{background:var(--vinho);color:#fff}
+.migalhas{color:var(--muted);font-size:.88rem;margin:10px 0}
+.banner-area{height:170px;border-radius:14px;overflow:hidden;border:1px solid var(--borda);margin-bottom:18px}
+.banner-area img{width:100%;height:100%;object-fit:cover;object-position:center 58%;image-rendering:pixelated}
+.pagina-area{border-top:0;padding-top:0}
+.pagina-area h2,.tela-topico h2{font-family:var(--serifada);font-weight:700;text-transform:none;
+  letter-spacing:0;font-size:clamp(1.9rem,5vw,2.7rem);line-height:1.12;color:var(--texto);text-shadow:none}
+.lista-aulas{position:relative;gap:8px;padding-left:22px}
+.lista-aulas::before{content:"";position:absolute;left:38px;top:14px;bottom:14px;width:2px;background:linear-gradient(var(--vinho),#3a171c)}
+.lista-aulas .linha-topico{position:relative}
+.secao-aula h3,.perfil h3{font-family:var(--serifada);text-transform:none;letter-spacing:0;
+  font-size:1.25rem;color:var(--texto)}
+.topico,.perfil,.card-flash,.desafio,.criar-card{clip-path:none;border-radius:14px}
+.primario,.secundario,.chip,.cartao-link,.questao,.stat,.conquista,.teste{clip-path:none;border-radius:10px}
+.primario{font-family:var(--corpo);text-transform:none;letter-spacing:0}
+.secundario{font-family:var(--corpo);text-transform:none;letter-spacing:0}
+.card-flash{padding:44px 22px;background:linear-gradient(180deg,#1d0d10,#14080b)}
+.card-flash .frente{font-family:var(--serifada);font-size:1.5rem}
+.card-flash .frente::before{content:"📖";display:block;font-size:2rem;margin-bottom:14px}
+.desafio h3{font-family:var(--serifada)}
+/* Perfil */
+.perfil-cabeca{display:flex;gap:22px;align-items:center;flex-wrap:wrap;
+  border:1px solid var(--borda);border-radius:14px;padding:20px;margin:14px 0 20px;
+  background:linear-gradient(120deg,#1d0d10,#120709)}
+.perfil-retrato{position:relative;width:118px;height:118px;flex:none;border:2px solid var(--borda);
+  border-radius:14px;display:grid;place-items:center;background:#0d0507;overflow:hidden}
+.perfil-retrato img{width:104px;height:104px;image-rendering:pixelated}
+.perfil-retrato i{position:absolute;top:4px;right:8px;font-style:normal;font-size:1.5rem}
+.perfil-identidade{flex:1;min-width:210px}
+.perfil-identidade b{font-family:var(--serifada);font-size:1.7rem;display:block}
+.perfil-identidade small{color:var(--muted);display:block;margin:3px 0}
+.perfil-identidade .barra{border:0;border-radius:99px;height:9px;background:#33161a;margin:10px 0 6px}
+.perfil-stats{display:flex;gap:14px}
+.perfil-stats span{text-align:center;border:1px solid var(--borda);border-radius:12px;padding:12px 16px;background:#160a0d}
+.perfil-stats b{display:block;font-size:1.25rem}
+.perfil-stats small{color:var(--muted)}
+.conquista{border-radius:12px}
+.conquista.desbloqueada{box-shadow:0 10px 24px rgba(200,30,58,.18)}
+/* HUD discreto acima da barra inferior */
+.hud{left:196px;border-top:1px solid var(--borda);background:rgba(13,5,7,.92);backdrop-filter:blur(8px)}
+.hud-cel{background:transparent;border:0}
+.hud-cel small{font-family:var(--corpo);font-size:.68rem;letter-spacing:.04em;color:var(--muted)}
+.hud-cel b{font-family:var(--corpo);font-size:1rem;color:var(--texto)}
+/* Caco flexível: sempre por cima, toque confortável */
+.btn-caco{z-index:80;width:60px;height:60px;touch-action:none}
+.painel-caco{z-index:81;border-radius:18px;clip-path:none}
+.banner-cookies{z-index:82}
+/* ===== Celular: menu vira barra inferior, tudo flexível ===== */
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  .menu-lateral{position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;z-index:60;
+    flex-direction:row;padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+    border-right:0;border-top:1px solid var(--borda);
+    background:rgba(15,6,8,.96);backdrop-filter:blur(10px)}
+  .menu-lateral .home,.menu-lema{display:none}
+  .menu-itens{flex-direction:row;width:100%;gap:2px}
+  .menu-item{flex:1;flex-direction:column;gap:2px;padding:8px 2px;font-size:.68rem;
+    text-align:center;min-height:52px;justify-content:center}
+  .menu-item span{width:auto;font-size:1.05rem}
+  .menu-item:hover{transform:none}
+  .conteudo{padding-bottom:158px}
+  .hud{left:0;bottom:calc(64px + env(safe-area-inset-bottom))}
+  .topo{padding:12px 16px 2px}
+  .progresso-geral{display:none}
+  .topo-stats{gap:12px;font-size:.86rem}
+  main{padding:10px 16px 24px}
+  .hero{min-height:252px}
+  .hero-texto{padding:26px 22px}
+  .hero-caco{width:104px;height:104px;right:2%}
+  .blocos{grid-template-columns:1fr}
+  .jornada-arte{height:104px}
+  .perfil-cabeca{gap:16px;padding:16px}
+  .perfil-stats{width:100%}
+  .perfil-stats span{flex:1;padding:10px 6px}
+  .banner-area{height:120px}
+  .lista-aulas{padding-left:0}
+  .lista-aulas::before{left:32px}
+  button,.menu-item,.cartao-area,.linha-topico{min-height:44px}
+}
+/* Paisagem no celular: hero baixo, jornadas lado a lado */
+@media (max-height:500px) and (orientation:landscape){
+  .hero{min-height:190px}
+  .hero-texto{padding:20px 26px}
+  .hero-caco{width:92px;height:92px}
+  .blocos{grid-template-columns:repeat(3,1fr)}
+  .jornada-arte{height:76px}
+  .menu-item{min-height:46px;padding:5px 2px}
+}
+@media (prefers-reduced-motion:reduce){
+  .hero-caco,.jornada-arte img{animation:none;transition:none}
+}

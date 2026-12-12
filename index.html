@@ -11,8 +11,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Press+Start+2P&family=Teko:wght@500;600;700&family=VT323&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261212m">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=Press+Start+2P&display=swap">
+<link rel="stylesheet" href="css/style.css?v=20261212n">
 </head>
 <body>
 <div id="carregando" role="status" aria-live="polite">
@@ -21,20 +21,33 @@
   <div class="barra-carga"><i></i></div>
   <p class="mono">descendo pro covil<b>_</b></p>
 </div>
-<header class="topo">
+<div class="app">
+<aside class="menu-lateral">
   <a class="home" id="home" href="./" aria-label="Voltar ao início">
-    <div class="logo"><img src="assets/caco.png" alt="Caco, mascote do Covil Dev"></div>
-    <div>
-      <h1>Covil <span>Dev</span></h1>
-      
-    </div>
+    <span class="logo"><img src="assets/caco.png" alt="Caco, mascote do Covil Dev"></span>
+    <span class="marca">COVIL<em>DEV</em></span>
   </a>
+  <nav class="menu-itens" aria-label="Seções do app">
+    <button class="menu-item ativa" data-destino="inicio"><span aria-hidden="true">⌂</span>Início</button>
+    <button class="menu-item" data-destino="estudos"><span aria-hidden="true">▤</span>Estudos</button>
+    <button class="menu-item" data-destino="flashcards"><span aria-hidden="true">▦</span>Flashcards</button>
+    <button class="menu-item" data-destino="pratica"><span aria-hidden="true">&lt;/&gt;</span>Prática</button>
+    <button class="menu-item" data-destino="conquistas"><span aria-hidden="true">★</span>Conquistas</button>
+    <button class="menu-item" data-destino="perfil"><span aria-hidden="true">●</span>Perfil</button>
+  </nav>
+  <p class="menu-lema">Estude.<br>Pratique.<br>Evolua.<br>Domine.</p>
+</aside>
+<div class="conteudo">
+<header class="topo">
   <div class="progresso-geral" id="progresso-geral"></div>
-  <button class="btn-perfil" id="btn-perfil" aria-expanded="false">Perfil</button>
+  <div class="topo-stats" aria-label="Seu ritmo">
+    <span title="Dias seguidos de estudo">🔥 <b id="topo-dias">0 dias</b></span>
+    <span title="Experiência acumulada">★ <b id="topo-xp">0 XP</b></span>
+    <button class="btn-perfil" id="btn-perfil" aria-expanded="false">Perfil</button>
+  </div>
 </header>
 <p class="sync-status" id="sync-status"></p>
-
-<nav class="abas" id="abas" aria-label="Seções do app">
+<nav class="abas" id="abas" aria-label="Seções do app" hidden>
   <button data-aba="topicos" class="ativa">Tópicos</button>
   <button data-aba="flashcards">Flashcards</button>
   <button data-aba="pratica">Prática</button>
@@ -45,8 +58,19 @@
 
   <!-- ===== Lobby: opções de área compactas, por bloco ===== -->
   <section id="secao-topicos">
-    <div class="continuar" id="continuar"></div>
+    <div class="hero">
+      <img class="hero-arte" src="assets/castelo.svg" alt="" aria-hidden="true">
+      <div class="hero-texto">
+        <p class="hero-ola">Bem-vindo ao</p>
+        <h2>Covil <span>Dev</span></h2>
+        <p class="hero-lema">Estude. Pratique. Evolua.</p>
+        <div class="continuar" id="continuar"></div>
+      </div>
+      <img class="hero-caco" src="assets/caco.png" alt="" aria-hidden="true">
+    </div>
+    <h3 class="titulo-secao" id="jornadas">Suas Jornadas</h3>
     <div class="blocos" id="blocos"></div>
+    <h3 class="titulo-secao">Fases da jornada</h3>
     <div id="lista-areas"></div>
   </section>
 
@@ -62,6 +86,7 @@
 
   <!-- ===== Flashcards ===== -->
   <section id="secao-flashcards" hidden>
+    <h2 class="titulo-tela">Flashcards</h2><p class="subtitulo-tela">Revise os conceitos de forma rápida e eficiente.</p>
     <div class="blocos" id="baralhos"></div>
     <div id="revisao"></div>
     <details class="criar-card">
@@ -82,6 +107,7 @@
 
   <!-- ===== Prática ===== -->
   <section id="secao-pratica" hidden>
+    <h2 class="titulo-tela">Prática</h2><p class="subtitulo-tela">Desafios de código executando aqui dentro, fase por fase.</p>
     <div class="filtros">
       <select id="filtro-linguagem" aria-label="Filtrar por linguagem">
         <option value="">Todas as linguagens</option>
@@ -102,6 +128,8 @@
   <p id="rodape-salvo">Progresso salvo neste aparelho.</p>
   <p><button class="link-botao" id="btn-cookies" type="button">Cookies e privacidade</button></p>
 </footer>
+</div>
+</div>
 
 <!-- Consentimento de cookies: só o cookie essencial de sessão, sem rastreio -->
 <section class="banner-cookies" id="banner-cookies" hidden aria-label="Consentimento de cookies">
@@ -179,6 +207,6 @@
     <p class="meta">Teclado: WASD/setas anda e vira · espaço atira · toque nos botões no celular</p>
   </div>
 </section>
-<script type="module" src="js/app.js?v=20261212m"></script>
+<script type="module" src="js/app.js?v=20261212n"></script>
 </body>
 </html>
