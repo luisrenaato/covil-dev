@@ -1270,3 +1270,4 @@ html[data-tema="branco"] img[src*="assets/caras/"],html[data-tema="branco"] .per
 html:not([data-tema="branco"]) img[src*="assets/caras/"],html:not([data-tema="branco"]) .perfil-retrato img,html:not([data-tema="branco"]) .avatar-rosto{filter:drop-shadow(.8px 0 0 #120608) drop-shadow(-.8px 0 0 #120608) drop-shadow(0 .8px 0 #120608) drop-shadow(0 -.8px 0 #120608)!important}
 .cartao-area .no,.linha-topico .no{flex:0 0 44px!important;width:44px!important;height:44px!important}
 .btn-caco,#caco-agente-img{filter:none!important}
+.cartao-area .no,.linha-topico .no{border-radius:4px!important;background:var(--painel2)!important}
