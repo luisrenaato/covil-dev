@@ -2,6 +2,8 @@
 
 Desce pro covil, constrói a base em silêncio e sobe pronto. Uma trilha gratuita e organizada para construir uma base de programação de verdade, do primeiro algoritmo até a entrevista técnica, sem pagar nada e sem se perder no meio de mil abas abertas.
 
+**▶️ Acesse o app: https://luisrenaato.github.io/covil-dev/**
+
 A ideia é simples: conteúdos em ordem de aprendizado, cada um com o que estudar, vídeo, material gratuito reconhecido, exercícios para conferir se entendeu, flashcards de revisão e desafios para codar na mão. Você marca o que fez, avalia sua confiança e anota o que aprendeu.
 
 ## 🧭 Como a trilha é organizada
