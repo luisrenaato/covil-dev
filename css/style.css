@@ -705,8 +705,7 @@ body{padding-bottom:24px}
   .menu-lateral{bottom:0}
   .conteudo{padding-bottom:18px}
   .painel-caco{
-    left:8px!important;right:8px!important;
-    width:auto!important;max-width:calc(100vw - 16px);
+    max-width:calc(100vw - 16px);
     max-height:calc(100dvh - 16px);
     overflow:hidden;border-radius:18px;
   }
@@ -778,3 +777,58 @@ body[data-tela="inicio"] #jornadas,body[data-tela="inicio"] #blocos,
 body[data-tela="inicio"] #fases-titulo,body[data-tela="inicio"] #lista-areas{display:none!important}
 body[data-tela="estudos"] .hero{display:none!important}
 body[data-tela]:not([data-tela="inicio"]) footer{display:none!important}
+
+/* ===== acessorios desenhados + chat mobile livre + sem borda listrada + hover Caco ===== */
+/* acessorio = so o elemento desenhado sobre a cara, posicao por peca */
+.acessorio-elemento{image-rendering:auto}
+.acessorio-coroa{width:46%!important;top:-3%}
+.acessorio-chapeu{width:58%!important;top:-5%}
+.acessorio-cavaleiro{width:52%!important;top:-3%}
+.mc-acessorios .mc-slot img{width:42px;height:42px;object-fit:contain;image-rendering:auto}
+/* sem bordas listradas/coloridas: moldura lisa escura, sem tijolo listrado,
+   sem ameia listrada, sem faixa colorida lateral, sem listra no canto do chat */
+.menu-lateral,.hero,.bloco,.cartao-area,.linha-topico,.desafio,.cartao-link,.questao,
+.card-flash,.perfil-cabeca,.conquista,.topo,.recompensa-jogos,.pagina-area .area-titulo{
+ border-image:none!important;border:3px solid #000;box-shadow:3px 3px 0 rgba(0,0,0,.8)}
+.bloco::before,.cartao-area::before{display:none!important}
+.cartao-area,.cartao-area:hover{box-shadow:3px 3px 0 rgba(0,0,0,.8)}
+.blocos .bloco{border-top:3px solid #000}
+.caco-redimensionar::after{background:none;border-right:3px solid var(--muted);border-bottom:3px solid var(--muted)}
+.caco-redim-nw::after{border-right:0;border-bottom:0;border-left:3px solid var(--muted);border-top:3px solid var(--muted);transform:none}
+.caco-redim-ne::after{border-bottom:0;border-left:0;border-right:3px solid var(--muted);border-top:3px solid var(--muted);transform:none}
+.caco-redim-sw::after{border-right:0;border-top:0;border-left:3px solid var(--muted);border-bottom:3px solid var(--muted);transform:none}
+/* Caco do menu: anima TODA vez que passa o mouse (e no foco pelo teclado) */
+.home .logo img{transform-origin:50% 90%;will-change:transform}
+.home:hover .logo img,.home:focus-visible .logo img{animation:caco-pula .45s steps(3) infinite!important}
+.home.logo-animando .logo img{animation:caco-pula .45s steps(3) 2}
+/* pesquisa no menu lateral esquerdo */
+.pesquisa-icone{width:44px;height:44px;flex:0 0 44px}
+.pesquisa-campo{display:block;margin:14px 0}
+.pesquisa-campo input{width:100%;padding:12px 14px;font-size:1rem}
+.pesquisa-item{display:flex;width:100%;text-align:left;align-items:center;gap:12px;margin:0 0 8px;padding:12px 14px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* chat no celular: mover livre pra qualquer lado e diminuir pelo canto,
+   igual ao desktop (sem largura forcada de ponta a ponta) */
+@media (max-width:760px){
+  .painel-caco{left:auto;right:auto;width:min(360px,calc(100vw - 16px));
+    max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);
+    overflow:visible;border-radius:0}
+  .painel-caco .caco-cabeca{touch-action:none;cursor:grab}
+  .painel-caco .caco-redimensionar{width:44px;height:44px;touch-action:none}
+  .painel-caco .caco-redim-se{right:0;bottom:0}
+  .painel-caco .caco-redim-sw{left:0;bottom:0}
+  .painel-caco .caco-redim-ne{right:0;top:0}
+  .painel-caco .caco-redim-nw{left:0;top:0}
+  .menu-item{font-size:.66rem}
+}
+
+/* ===== COVIL DEV embaixo do Caco do menu lateral: inteiro, sem corte =====
+   .home tinha overflow:hidden e a fonte pixel no limite da largura do menu,
+   entao as pontas (e o topo/base das letras) cortavam. Agora: sem overflow
+   escondido, fonte um pouco menor, sem letter-spacing e respiro vertical. */
+.home{overflow:visible;min-width:0}
+.home .marca{display:block;width:100%;max-width:100%;padding:3px 0 1px;
+ font-size:.56rem;letter-spacing:0;line-height:1.7;white-space:nowrap;
+ text-align:center;overflow:visible}
+.home .marca .wm-covil{color:#f2e7e4}
+.home .marca .wm-dev{color:var(--claro)}

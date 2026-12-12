@@ -50,20 +50,20 @@ const PERSONAGENS = {
   surpreso: { nome: "Surpreso", img: "assets/caras/surpreso.png?v=20261212ai" },
   lendo: { nome: "Lendo", img: "assets/caras/lendo.png?v=20261212ai" },
 };
-// Acessorios desenhados (imagens inteiras no traco do Caco, sem emoji por cima).
+// Acessorios: SO o elemento desenhado (coroa, chapeu, elmo) extraido das
+// carinhas do Drive, no traco do Luis. Sem icone pixel/emoji por cima.
+// Oculos/bone/fone nao extraem limpos do desenho, entao sairam (pedido dele).
 const ACESSORIOS = {
   "": { nome: "Nenhum", img: "" },
-  oculos: { nome: "Óculos", img: "assets/icones/acessorio-oculos.svg" },
-  coroa: { nome: "Coroa", img: "assets/icones/acessorio-coroa.svg" },
-  chapeu: { nome: "Mago", img: "assets/icones/acessorio-mago.svg" },
-  cavaleiro: { nome: "Capacete", img: "assets/icones/acessorio-capacete.svg" },
-  bone: { nome: "Boné", img: "assets/icones/acessorio-bone.svg" },
-  fone: { nome: "Fone", img: "assets/icones/acessorio-fone.svg" },
+  coroa: { nome: "Coroa", img: "assets/acessorios/coroa.png?v=20261212bc" },
+  chapeu: { nome: "Chapéu de mago", img: "assets/acessorios/mago.png?v=20261212bc" },
+  cavaleiro: { nome: "Elmo", img: "assets/acessorios/capacete.png?v=20261212bc" },
 };
 const acessorioImg = (id) => ACESSORIOS[id]?.img ?? "";
 function acessorioHtml() {
-  const img = acessorioImg(perfil().acessorio);
-  return img ? `<img class="acessorio-elemento" src="${img}" alt="">` : "";
+  const id = perfil().acessorio;
+  const img = acessorioImg(id);
+  return img ? `<img class="acessorio-elemento acessorio-${id}" src="${img}" alt="">` : "";
 }
 function personagemAtual() {
   const pf = perfil();
@@ -73,6 +73,7 @@ function perfil() {
   estado.perfil ??= { nickname: "", personagem: "feliz",
     cor: estado.avatar?.cor ?? "#b81f2d",
     acessorio: ACESSORIOS[estado.avatar?.acessorio] ? estado.avatar.acessorio : "", foto: "" };
+  if (!ACESSORIOS[estado.perfil.acessorio]) estado.perfil.acessorio = "";
   return estado.perfil;
 }
 const nickname = () => (perfil().nickname || "").trim();
@@ -383,12 +384,12 @@ let rolagemLobby = 0;
 let rolagemArea = 0;
 
 // Cada aba mostra SÓ ela: mostrar uma seção esconde todas as outras.
-const SECOES = ["perfil", "secao-topicos", "secao-area", "secao-topico", "secao-flashcards", "secao-pratica"];
+const SECOES = ["perfil", "secao-topicos", "secao-area", "secao-topico", "secao-flashcards", "secao-pratica", "secao-pesquisa"];
 function mostrarSecao(id) {
   for (const secao of SECOES) $(secao).hidden = secao !== id;
   if (id !== "perfil") $("btn-perfil")?.setAttribute("aria-expanded", "false");
   const tela = { "secao-area": "estudos", "secao-topico": "estudos",
-    "secao-flashcards": "flashcards", "secao-pratica": "pratica" }[id];
+    "secao-flashcards": "flashcards", "secao-pratica": "pratica", "secao-pesquisa": "pesquisa" }[id];
   if (tela) document.body.dataset.tela = tela;
 }
 
@@ -1338,8 +1339,8 @@ function viewportVisivel() {
 }
 function limitarPainel(x, y, largura, altura) {
   const vp = viewportVisivel(), vw = vp.largura, vh = vp.altura;
-  largura = Math.min(Math.max(largura, Math.min(260, vw - 16)), vw - 16);
-  altura = Math.min(Math.max(altura, Math.min(240, vh - 16)), vh - 16);
+  largura = Math.min(Math.max(largura, Math.min(220, vw - 16)), vw - 16);
+  altura = Math.min(Math.max(altura, Math.min(220, vh - 16)), vh - 16);
   return { largura, altura,
     x: Math.min(Math.max(x, vp.esquerda + 8), Math.max(vp.esquerda + 8, vp.esquerda + vw - largura - 8)),
     y: Math.min(Math.max(y, vp.topo + 8), Math.max(vp.topo + 8, vp.topo + vh - altura - 8)) };
@@ -1352,8 +1353,9 @@ function posicionarPainelCaco() {
     // nao grava o tamanho clampado (teclado aberto encolhe so na tela)
   } else if (document.documentElement.clientWidth <= 760) {
     const vp = viewportVisivel();
-    caixa = limitarPainel(vp.esquerda + 8, vp.topo + vp.altura,
-      vp.largura - 16, Math.min(520, vp.altura - 16));
+    const largura = Math.min(360, vp.largura - 16);
+    caixa = limitarPainel(vp.esquerda + vp.largura - largura - 8, vp.topo + vp.altura,
+      largura, Math.min(520, vp.altura - 16));
   } else {
     const p = posicaoPainel(
       { x: posCaco.x, y: posCaco.y, tam: tamanhoBolinha() },
@@ -1363,8 +1365,8 @@ function posicionarPainelCaco() {
     painelCaco.dataset.lado = p.lado;
     painelCaco.dataset.vertical = p.vertical;
   }
-  if (document.documentElement.clientWidth <= 760)
-    caixa = limitarPainel(caixa.x, caixa.y, viewportVisivel().largura - 16, caixa.altura);
+  // Mobile igual ao desktop: posicao/tamanho livres (arrasta pra qualquer
+  // lado, diminui pelo canto); so o clamp da tela visivel segura dentro.
   painelCaco.style.left = `${caixa.x}px`;
   painelCaco.style.top = `${caixa.y}px`;
   painelCaco.style.right = "auto";
@@ -1531,8 +1533,8 @@ document.querySelectorAll("[data-redim]").forEach((alca) => {
     if (redimPainel.dir.includes("n")) { altura -= dy; y += dy; }
     // limites: minimo legivel, maximo a tela; ancoragem do canto oposto
     const vw = viewportVisivel().largura, vh = viewportVisivel().altura;
-    largura = Math.min(Math.max(largura, Math.min(260, vw - 16)), vw - 16);
-    altura = Math.min(Math.max(altura, 300), vh - 16);
+    largura = Math.min(Math.max(largura, Math.min(220, vw - 16)), vw - 16);
+    altura = Math.min(Math.max(altura, Math.min(220, vh - 16)), vh - 16);
     if (redimPainel.dir.includes("w")) x = redimPainel.x + redimPainel.largura - largura;
     if (redimPainel.dir.includes("n")) y = redimPainel.y + redimPainel.altura - altura;
     painelLivre = { ...(painelLivre ?? {}), minimizado: false,
@@ -1601,6 +1603,29 @@ document.addEventListener("change", (e) => {
   if (e.target.matches?.("select, input[type=radio]")) tocarSom("selecionar");
 });
 
+/* ---------- pesquisa de aulas ---------- */
+const semAcento = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function renderPesquisa(termoBruto) {
+  const caixa = $("pesquisa-resultados");
+  if (!caixa) return;
+  const termo = semAcento(termoBruto).trim();
+  if (!termo) {
+    caixa.innerHTML = `<p class="meta">Digite o nome da aula, da área ou do bloco. Ex.: “recursão”, “TCE”, “estatística”.</p>`;
+    return;
+  }
+  const achados = topicos.filter((t) =>
+    semAcento(`${t.titulo} ${t.area} ${BLOCOS.find((b) => b.id === t.bloco)?.nome ?? ""}`).includes(termo)).slice(0, 30);
+  caixa.innerHTML = achados.length
+    ? achados.map((t) => `<button type="button" class="linha-topico pesquisa-item" data-pesquisa-id="${t.id}">
+        <span class="linha-texto"><b>${escapar(t.titulo)}</b>
+        <small>${escapar(BLOCOS.find((b) => b.id === t.bloco)?.nome ?? "")} › ${escapar(t.area)}</small></span>
+        <span aria-hidden="true">›</span></button>`).join("")
+    : `<p class="meta">Nada com “${escapar(termoBruto)}”. Tenta outra palavra.</p>`;
+  caixa.querySelectorAll("[data-pesquisa-id]").forEach((el) =>
+    el.addEventListener("click", () => abrirTopico(el.dataset.pesquisaId)));
+}
+$("pesquisa-entrada")?.addEventListener("input", (e) => renderPesquisa(e.target.value));
+
 /* ---------- navegação e início ---------- */
 function renderTudo() { renderProgresso(); renderLobby(); if (areaAberta && !topicoAberto) renderAreaAberta(); }
 
@@ -1620,6 +1645,13 @@ function navegar(destino) {
     });
     renderPerfil();
     window.scrollTo({ top: 0 });
+    return;
+  }
+  if (destino === "pesquisa") {
+    mostrarSecao("secao-pesquisa");
+    renderPesquisa($("pesquisa-entrada")?.value ?? "");
+    window.scrollTo({ top: 0 });
+    setTimeout(() => $("pesquisa-entrada")?.focus(), 60);
     return;
   }
   // Início, Estudos, Prática e Flashcards: esconde o perfil e mostra só a seção dela.
@@ -1642,6 +1674,7 @@ document.querySelectorAll("#abas button").forEach((btn) =>
     $("btn-perfil")?.setAttribute("aria-expanded", "false");
     $("secao-topico").hidden = true;
     $("secao-area").hidden = true;
+    $("secao-pesquisa").hidden = true;
     for (const aba of ["topicos", "flashcards", "pratica"])
       $(`secao-${aba}`).hidden = aba !== btn.dataset.aba;
     if (btn.dataset.aba === "flashcards") renderFlashcards();
@@ -1651,7 +1684,10 @@ document.querySelectorAll("#abas button").forEach((btn) =>
 // Clicar no logo (ou no Caco do topo) volta pro início: aba Tópicos, lobby, topo da página.
 $("home").addEventListener("click", (e) => {
   e.preventDefault();
-  $("home").classList.remove("logo-animando"); void $("home").offsetWidth; $("home").classList.add("logo-animando");
+  const home = $("home");
+  home.classList.remove("logo-animando"); void home.offsetWidth; home.classList.add("logo-animando");
+  home.querySelector(".logo img")?.addEventListener("animationend",
+    () => home.classList.remove("logo-animando"), { once: true });
   navegar("inicio");
   document.querySelector('#abas button[data-aba="topicos"]').click();
   voltarParaLobby();
