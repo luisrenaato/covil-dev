@@ -22,8 +22,8 @@ A trilha é dividida em três blocos separados, cada um com seu progresso própr
 - Flashcards estilo Anki, com repetição espaçada e fila de revisão do dia.
 - Desafios de prática para codar na mão no editor, com exigências de linguagem e restrições, testes automáticos quando a linguagem roda no navegador e gabarito para autocorreção honesta quando não roda.
 - Acompanhamento de progresso, status, confiança de 0 a 10 e notas livres por tópico.
-- Home limpa, só tópicos: continuar estudando discreto, blocos, filtros simples de status/área e os tópicos reduzidos agrupados por área, em ordem de aprendizado. Clicar num tópico abre a página só daquela aula (vídeo, material, atividade no app), com voltar, concluir e próxima aula. Mapa em trilha, fase, dias de estudo, XP, ofensiva e conquistas ficam dentro do Perfil.
-- Tela do tópico ao clicar: o que estudar, vídeo da aula, livro/material de apoio, documentação, status, confiança, notas e a atividade respondida dentro do app, com correção e feedback imediatos, questão de código manual com testes quando o tópico pede, e avaliação do Caco sugerindo a confiança a partir do desempenho, com o porquê.
+- Lobby limpo: continuar estudando discreto, blocos e as opções de área compactas, com o progresso de cada área. Clicar numa área redireciona para a página só daquela área, com o título em cima e as aulas embaixo em lista organizada. Mapa em trilha, fase, dias de estudo, XP, ofensiva e conquistas ficam dentro do Perfil.
+- Página da aula ao clicar numa aula: título em cima e conteúdo em coluna organizada, vídeo-aula, depois livro/material de consulta e documentação, depois a atividade respondida dentro do app (correção e feedback imediatos, código manual com testes quando o tópico pede, avaliação do Caco sugerindo a confiança com o porquê) e por fim confiança, status e notas. Dá pra ir pra próxima aula ou voltar pra área e pro lobby.
 - O Caco, mascote e agente do covil: chat que acompanha seu desempenho real, recomenda o próximo passo, monta o plano do dia, aponta onde você está travado, te testa com exercício e tira dúvidas da trilha, mais a aba Desempenho com estatísticas por bloco e área, evolução e pontos fracos.
 
 ## 🆓 Tudo gratuito e reconhecido
@@ -32,7 +32,7 @@ Nenhum recurso pago entra na trilha. As fontes são as referências consagradas 
 
 ## 🚀 Como usar
 
-1. Escolha um bloco e siga os tópicos na ordem.
+1. Escolha um bloco, entre numa área e siga as aulas na ordem.
 2. Assista ou leia o material indicado e faça os exercícios do tópico.
 3. Só marque como concluído quando conseguir explicar o assunto sem olhar.
 4. Revise os flashcards todo dia, nem que sejam cinco minutos.
@@ -72,10 +72,10 @@ O app declara `manifest.webmanifest` e os ícones do Caco (`assets/icone-180.png
 
 ## 🗂️ Estrutura de pastas
 
-- `index.html` — página única do app: home de organização, abas Tópicos, Flashcards e Prática, Perfil e o painel do Caco.
+- `index.html` — página única do app: lobby de áreas, página da área, página da aula, abas Flashcards e Prática, Perfil e o painel do Caco.
 - `manifest.webmanifest` — nome, cores e ícones para instalar como aplicativo.
 - `css/style.css` — estética Doom com intuito dev: preto, vinho sangue, chanfros estilo HUD, nós octogonais e grade de circuito, mobile-first.
-- `js/app.js` — interface: home só de tópicos, tela do tópico, perfil com mapa/dias e painel do Caco.
+- `js/app.js` — interface: lobby de áreas, página da área, página da aula em coluna, perfil com mapa/dias e painel do Caco.
 - `js/atividade.js` — atividade dentro do app: correção imediata e avaliação de nível/confiança pelo Caco.
 - `js/dados.js` — carrega os 151 tópicos de `data/*.json`.
 - `js/estado.js` — persistência em `localStorage` e sincronização opcional com o backend.

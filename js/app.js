@@ -18,6 +18,7 @@ let cardAtual = null;
 let mostrarVerso = false;
 let desafioAberto = null;
 let topicoAberto = null;
+let areaAberta = null; // { bloco, area } da página de área aberta
 
 const $ = (id) => document.getElementById(id);
 const escapar = (s) => String(s ?? "").replace(/[&<>"']/g,
@@ -58,7 +59,6 @@ function renderProgresso() {
   document.querySelectorAll("#blocos .bloco").forEach((el) =>
     el.addEventListener("click", () => {
       blocoAtivo = el.dataset.bloco;
-      $("filtro-area").value = ""; // área do bloco anterior esconderia tudo
       renderTudo();
     }));
   renderContinuar();
@@ -101,52 +101,111 @@ function mapaTrilhaHtml() {
   }).join("");
 }
 
-/* ---------- tópicos ---------- */
+/* ---------- lobby de áreas -> página da área -> página da aula ---------- */
 function linkHtml(rotulo, celula) {
   if (!celula?.link) return "";
   return `<a href="${escapar(celula.link)}" target="_blank" rel="noopener">${rotulo}: ${escapar(celula.texto)}</a>`;
 }
 
-function renderTopicos() {
-  const status = $("filtro-status").value;
-  const area = $("filtro-area").value;
-  const ordemBloco = Object.fromEntries(BLOCOS.map((b, i) => [b.id, i]));
-  // Ordem de aprendizado: bloco, depois a ordem da trilha (que já agrupa
-  // as áreas na sequência certa: Lógica, Estruturas, POO, Python, Java...).
-  // Sem filtro escolhido, aparecem TODOS os tópicos do bloco de imediato.
-  const lista = topicos.filter((t) =>
-    t.bloco === blocoAtivo &&
-    (!status || (estado.topicos[t.id]?.status ?? "Não iniciado") === status) &&
-    (!area || t.area === area))
-    .sort((a, b) => ordemBloco[a.bloco] - ordemBloco[b.bloco] || a.ordem - b.ordem);
-  if (!lista.length) { $("lista-topicos").innerHTML = vazio("Nada por aqui. Ajusta o filtro e volta pro covil."); return; }
-  // Agrupa por área mantendo a ordem em que cada área aparece na trilha.
+// Áreas do bloco na ordem em que aparecem na trilha (ordem de aprendizado).
+function areasDoBloco(bloco) {
   const grupos = [];
-  for (const t of lista) {
-    const chave = `${t.bloco}|${t.area}`;
-    let grupo = grupos.find((g) => g.chave === chave);
-    if (!grupo) { grupo = { chave, bloco: t.bloco, area: t.area, itens: [] }; grupos.push(grupo); }
+  for (const t of topicos.filter((x) => x.bloco === bloco)
+      .sort((a, b) => a.ordem - b.ordem)) {
+    let grupo = grupos.find((g) => g.area === t.area);
+    if (!grupo) { grupo = { bloco, area: t.area, itens: [] }; grupos.push(grupo); }
     grupo.itens.push(t);
   }
-  $("lista-topicos").innerHTML = grupos.map((grupo) => {
-    const feitos = grupo.itens.filter((t) => estado.topicos[t.id]?.feito).length;
-    return `<section class="grupo-area" data-bloco="${grupo.bloco}">
-      <h2 class="area-titulo"><span>${escapar(grupo.area)}</span>
-        <small>${feitos}/${grupo.itens.length}</small></h2>
-      ${grupo.itens.map((t) => {
-        const s = estadoTopico(t.id);
-        const exercicios = exerciciosDoTopico(t, mapaExercicios);
-        const feitosEx = exercicios.filter((_, i) => s.exercicios[i]).length;
-        return `<button class="linha-topico ${s.feito ? "feito" : ""}" data-id="${t.id}">
-          <span class="no ${s.feito ? "feito" : ""}">${s.feito ? "✓" : t.ordem}</span>
-          <span class="linha-texto"><b>${escapar(t.titulo)}</b>
-            <small>${escapar(s.status)}${s.confianca ? ` · confiança ${s.confianca}/10` : ""}${feitosEx ? ` · atividade ${feitosEx}/${exercicios.length}` : ""}</small></span>
-          <span aria-hidden="true">›</span>
-        </button>`;
-      }).join("")}
-    </section>`;
-  }).join("");
-  document.querySelectorAll(".linha-topico").forEach((el) =>
+  return grupos;
+}
+
+// Lobby: só as opções de área, compactas, com o progresso de cada uma.
+function renderLobby() {
+  const grupos = areasDoBloco(blocoAtivo);
+  if (!grupos.length) {
+    $("lista-areas").innerHTML = vazio("Nada por aqui ainda. Volta pro covil daqui a pouco.");
+    return;
+  }
+  $("lista-areas").innerHTML = `<div class="lista-areas">${grupos.map((grupo, i) => {
+    const p = progresso(grupo.itens);
+    const proxima = grupo.itens.find((t) => !estado.topicos[t.id]?.feito);
+    return `<button class="cartao-area" data-area="${escapar(grupo.area)}" data-bloco="${grupo.bloco}">
+      <span class="no ${p.feitos === p.total ? "feito" : ""}">${p.feitos === p.total ? "✓" : i + 1}</span>
+      <span class="linha-texto"><b>${escapar(grupo.area)}</b>
+        <small>${p.feitos}/${p.total} aulas · ${p.pct}%${proxima ? ` · próxima: ${escapar(proxima.titulo)}` : " · área concluída"}</small>
+        <span class="barra"><i style="width:${p.pct}%"></i></span></span>
+      <span aria-hidden="true">›</span>
+    </button>`;
+  }).join("")}</div>`;
+  document.querySelectorAll(".cartao-area").forEach((el) =>
+    el.addEventListener("click", () => abrirArea(el.dataset.bloco, el.dataset.area)));
+}
+
+let rolagemLobby = 0;
+let rolagemArea = 0;
+
+function mostrarSecao(id) {
+  for (const secao of ["secao-topicos", "secao-area", "secao-topico", "secao-flashcards", "secao-pratica"])
+    $(secao).hidden = secao !== id;
+}
+
+// Clicar numa área redireciona para a página só daquela área.
+function abrirArea(bloco, area) {
+  if (!areaAberta && !topicoAberto) rolagemLobby = window.scrollY;
+  areaAberta = { bloco, area };
+  topicoAberto = null;
+  blocoAtivo = bloco;
+  mostrarSecao("secao-area");
+  const hash = `#area/${bloco}/${encodeURIComponent(area)}`;
+  if (location.hash !== hash) history.pushState(null, "", hash);
+  renderAreaAberta();
+  window.scrollTo({ top: 0 });
+}
+
+function voltarParaLobby() {
+  areaAberta = null;
+  topicoAberto = null;
+  mostrarSecao("secao-topicos");
+  if (location.hash) history.pushState(null, "", location.pathname + location.search);
+  renderTudo();
+  window.scrollTo({ top: rolagemLobby });
+}
+
+function renderAreaAberta() {
+  if (!areaAberta) return;
+  const grupo = areasDoBloco(areaAberta.bloco)
+    .find((g) => g.area === areaAberta.area);
+  if (!grupo) { voltarParaLobby(); return; }
+  const p = progresso(grupo.itens);
+  const proxima = grupo.itens.find((t) => !estado.topicos[t.id]?.feito);
+  $("area-aberta").innerHTML = `<article class="pagina-area" data-bloco="${grupo.bloco}">
+    <nav class="aula-nav">
+      <button class="secundario" id="btn-voltar-lobby">← Voltar ao lobby</button>
+    </nav>
+    <p class="meta">${escapar(BLOCOS.find((b) => b.id === grupo.bloco).nome)}</p>
+    <h2>${escapar(grupo.area)}</h2>
+    <p class="meta">${p.feitos} de ${p.total} aulas concluídas · ${p.pct}%${proxima ? ` · próxima aula: <b>${escapar(proxima.titulo)}</b>` : " · área concluída, o Caco aprova"}</p>
+    <div class="barra barra-area"><i style="width:${p.pct}%"></i></div>
+    <div class="lista-aulas">
+    ${grupo.itens.map((t) => {
+      const s = estadoTopico(t.id);
+      const exercicios = exerciciosDoTopico(t, mapaExercicios);
+      const feitosEx = exercicios.filter((_, i) => s.exercicios[i]).length;
+      return `<button class="linha-topico ${s.feito ? "feito" : ""}" data-id="${t.id}">
+        <span class="no ${s.feito ? "feito" : ""}">${s.feito ? "✓" : t.ordem}</span>
+        <span class="linha-texto"><b>${escapar(t.titulo)}</b>
+          <small>${escapar(s.status)}${s.confianca ? ` · confiança ${s.confianca}/10` : ""}${feitosEx ? ` · atividade ${feitosEx}/${exercicios.length}` : ""}</small></span>
+        <span aria-hidden="true">›</span>
+      </button>`;
+    }).join("")}
+    </div>
+    <nav class="aula-nav aula-fim">
+      <button class="secundario" id="btn-voltar-lobby-fim">← Voltar ao lobby</button>
+    </nav>
+  </article>`;
+  $("btn-voltar-lobby").addEventListener("click", voltarParaLobby);
+  $("btn-voltar-lobby-fim").addEventListener("click", voltarParaLobby);
+  document.querySelectorAll("#area-aberta .linha-topico").forEach((el) =>
     el.addEventListener("click", () => abrirTopico(el.dataset.id)));
 }
 
@@ -156,35 +215,37 @@ function garantirExercicios() {
   exerciciosPromise ??= carregarExercicios().then((mapa) => {
     mapaExercicios = mapa;
     if (topicoAberto) renderTopicoAberto();
+    else if (areaAberta) renderAreaAberta();
     return mapa;
   });
   return exerciciosPromise;
 }
 
-let rolagemHome = 0;
 function abrirTopico(id) {
   const destino = topicos.find((t) => t.id === id) ?? null;
   if (!destino) return;
-  if (!topicoAberto) rolagemHome = window.scrollY;
+  if (!topicoAberto && areaAberta) rolagemArea = window.scrollY;
+  if (!topicoAberto && !areaAberta) rolagemLobby = window.scrollY;
   topicoAberto = destino;
-  blocoAtivo = topicoAberto.bloco;
-  $("secao-topicos").hidden = true;
-  $("secao-flashcards").hidden = true;
-  $("secao-pratica").hidden = true;
-  $("secao-topico").hidden = false;
+  areaAberta = { bloco: destino.bloco, area: destino.area };
+  blocoAtivo = destino.bloco;
+  mostrarSecao("secao-topico");
   if (location.hash !== `#aula/${id}`) history.pushState(null, "", `#aula/${id}`);
   renderTopicoAberto();
   garantirExercicios();
   window.scrollTo({ top: 0 });
 }
 
-function voltarParaTopicos() {
+// Da aula volta pra página da área (ou pro lobby, pelo outro botão).
+function voltarParaArea() {
+  if (!areaAberta) { voltarParaLobby(); return; }
+  const { bloco, area } = areaAberta;
   topicoAberto = null;
-  $("secao-topico").hidden = true;
-  $("secao-topicos").hidden = false;
-  if (location.hash) history.pushState(null, "", location.pathname + location.search);
-  renderTudo();
-  window.scrollTo({ top: rolagemHome });
+  mostrarSecao("secao-area");
+  const hash = `#area/${bloco}/${encodeURIComponent(area)}`;
+  if (location.hash !== hash) history.pushState(null, "", hash);
+  renderAreaAberta();
+  window.scrollTo({ top: rolagemArea });
 }
 
 // Próxima aula na ordem da trilha (mesmo bloco; se acabou, primeiro do próximo).
@@ -204,33 +265,51 @@ function renderTopicoAberto() {
   const notas = questoes.map((q) => s.atividade[q.indice]?.nota);
   const avaliacao = avaliarNivel(notas, s.confianca);
   const proxima = proximaAula(t);
+  // Página da aula: título em cima, conteúdo em coluna organizada —
+  // vídeo-aula, livro/material, atividade, confiança/notas.
   $("topico-aberto").innerHTML = `<article class="topico tela-topico">
     <nav class="aula-nav">
-      <button class="secundario" id="btn-voltar-topicos">← Voltar aos tópicos</button>
+      <button class="secundario" id="btn-voltar-area">← ${escapar(t.area)}</button>
+      <button class="secundario" id="btn-voltar-lobby-aula">Lobby</button>
       ${proxima ? `<button class="secundario" id="btn-proxima-aula-topo">Próxima aula →</button>` : ""}
     </nav>
-    <p class="meta">${escapar(BLOCOS.find((b) => b.id === t.bloco).nome)} · ${escapar(t.area)} · ordem ${t.ordem}</p>
+    <p class="meta">${escapar(BLOCOS.find((b) => b.id === t.bloco).nome)} · ${escapar(t.area)} · aula ${t.ordem}</p>
     <h2>${escapar(t.titulo)}</h2>
     <span class="chip">${escapar(t.nivel)}</span><span class="chip">prioridade ${escapar(t.prioridade)}</span>
-    <h3>O que estudar</h3>
     <p>${escapar(t.estudar)}</p>${t.porque ? `<p class="meta">Por que esse recurso: ${escapar(t.porque)}</p>` : ""}
-    <div class="links">${linkHtml("Vídeo da aula", t.video)}${linkHtml("Livro / material de apoio", t.material)}${linkHtml("Documentação", t.doc)}</div>
-    <div class="controles">
-      <label><input type="checkbox" class="feito" ${s.feito ? "checked" : ""}> Feito</label>
-      <label>Status <select class="status">${["Não iniciado", "Estudando", "Concluído", "Revisar"]
-        .map((op) => `<option ${op === s.status ? "selected" : ""}>${op}</option>`).join("")}</select></label>
-      <label>Minha confiança <input type="range" class="confianca" min="0" max="10" value="${s.confianca}">
-        <b class="conf-valor">${s.confianca}</b>/10</label>
-    </div>
-    <textarea class="notas" placeholder="Suas notas sobre este tópico…">${escapar(s.notas)}</textarea>
 
-    <h3>Atividade</h3>
-    <p class="meta">Responde aqui dentro do app, uma questão de cada vez. O Caco corrige na hora e, no fim, avalia seu nível neste tópico.</p>
-    ${questoes.map((q) => questaoHtml(q, s)).join("")}
-    <div id="avaliacao-caco">${avaliacao ? avaliacaoHtml(avaliacao, s) : ""}</div>
+    <section class="secao-aula">
+      <h3>Vídeo-aula</h3>
+      <div class="links-coluna">${linkHtml("Assistir", t.video) || `<p class="meta">Sem vídeo indicado nesta aula, vai direto pro material.</p>`}</div>
+    </section>
+
+    <section class="secao-aula">
+      <h3>Livro / material de consulta</h3>
+      <div class="links-coluna">${linkHtml("Material", t.material)}${linkHtml("Documentação", t.doc) || (t.material?.link ? "" : `<p class="meta">Sem material indicado nesta aula.</p>`)}</div>
+    </section>
+
+    <section class="secao-aula">
+      <h3>Atividade</h3>
+      <p class="meta">Responde aqui dentro do app, uma questão de cada vez. O Caco corrige na hora e, no fim, avalia seu nível neste tópico.</p>
+      ${questoes.length ? questoes.map((q) => questaoHtml(q, s)).join("")
+        : `<div class="carregando-caco"><img src="assets/caco.png" alt="Caco"><p>Carregando a atividade<span class="pontinhos"></span></p></div>`}
+      <div id="avaliacao-caco">${avaliacao ? avaliacaoHtml(avaliacao, s) : ""}</div>
+    </section>
+
+    <section class="secao-aula">
+      <h3>Confiança e notas</h3>
+      <div class="controles">
+        <label><input type="checkbox" class="feito" ${s.feito ? "checked" : ""}> Feito</label>
+        <label>Status <select class="status">${["Não iniciado", "Estudando", "Concluído", "Revisar"]
+          .map((op) => `<option ${op === s.status ? "selected" : ""}>${op}</option>`).join("")}</select></label>
+        <label>Minha confiança <input type="range" class="confianca" min="0" max="10" value="${s.confianca}">
+          <b class="conf-valor">${s.confianca}</b>/10</label>
+      </div>
+      <textarea class="notas" placeholder="Suas notas sobre este tópico…">${escapar(s.notas)}</textarea>
+    </section>
 
     <nav class="aula-nav aula-fim">
-      <button class="secundario" id="btn-voltar-fim">← Voltar aos tópicos</button>
+      <button class="secundario" id="btn-voltar-fim">← Voltar para ${escapar(t.area)}</button>
       <button class="primario" id="btn-concluir-aula">${s.feito ? "Aula concluída ✓" : "Concluir aula"}</button>
       ${proxima ? `<button class="secundario" id="btn-proxima-aula">Próxima aula: ${escapar(proxima.titulo)} →</button>` : ""}
     </nav>
@@ -238,8 +317,9 @@ function renderTopicoAberto() {
   </article>`;
 
   const el = $("topico-aberto");
-  el.querySelector("#btn-voltar-topicos").addEventListener("click", voltarParaTopicos);
-  el.querySelector("#btn-voltar-fim").addEventListener("click", voltarParaTopicos);
+  el.querySelector("#btn-voltar-area").addEventListener("click", voltarParaArea);
+  el.querySelector("#btn-voltar-lobby-aula").addEventListener("click", voltarParaLobby);
+  el.querySelector("#btn-voltar-fim").addEventListener("click", voltarParaArea);
   el.querySelector("#btn-proxima-aula-topo")?.addEventListener("click", () => abrirTopico(proxima.id));
   el.querySelector("#btn-proxima-aula")?.addEventListener("click", () => abrirTopico(proxima.id));
   el.querySelector("#btn-concluir-aula").addEventListener("click", () => {
@@ -253,10 +333,12 @@ function renderTopicoAberto() {
       <div><b>Aula concluída.</b>
       <p>${proxima ? `Próxima da trilha: <b>${escapar(proxima.titulo)}</b> (${escapar(proxima.area)}).` : "Era a última da trilha. Agora é revisar e praticar."}</p>
       <div class="controles">
-        <button class="secundario" id="btn-voltar-concluida">← Voltar aos tópicos</button>
+        <button class="secundario" id="btn-voltar-concluida">← Voltar para ${escapar(t.area)}</button>
+        <button class="secundario" id="btn-lobby-concluida">Lobby</button>
         ${proxima ? `<button class="primario" id="btn-proxima-concluida">Ir pra próxima aula →</button>` : ""}
       </div></div></div>`;
-    caixa.querySelector("#btn-voltar-concluida").addEventListener("click", voltarParaTopicos);
+    caixa.querySelector("#btn-voltar-concluida").addEventListener("click", voltarParaArea);
+    caixa.querySelector("#btn-lobby-concluida").addEventListener("click", voltarParaLobby);
     caixa.querySelector("#btn-proxima-concluida")?.addEventListener("click", () => abrirTopico(proxima.id));
     caixa.scrollIntoView({ behavior: "smooth", block: "center" });
   });
@@ -371,14 +453,6 @@ function ligarAvaliacao(av, s) {
     $("avaliacao-caco").innerHTML =
       `<p class="meta">Beleza, confiança mantida em ${s.confianca}/10. O Caco só sugere, quem decide é você.</p>`;
   });
-}
-
-function renderAreas() {
-  const areas = [...new Set(topicos.filter((t) => t.bloco === blocoAtivo).map((t) => t.area))];
-  const atual = $("filtro-area").value;
-  $("filtro-area").innerHTML = `<option value="">Todas as áreas</option>` +
-    areas.map((a) => `<option>${escapar(a)}</option>`).join("");
-  if (areas.includes(atual)) $("filtro-area").value = atual;
 }
 
 /* ---------- flashcards ---------- */
@@ -671,21 +745,21 @@ $("caco-form").addEventListener("submit", (e) => {
 });
 
 /* ---------- navegação e início ---------- */
-function renderTudo() { renderProgresso(); renderAreas(); renderTopicos(); }
+function renderTudo() { renderProgresso(); renderLobby(); if (areaAberta && !topicoAberto) renderAreaAberta(); }
 
 document.querySelectorAll("#abas button").forEach((btn) =>
   btn.addEventListener("click", () => {
     document.querySelectorAll("#abas button").forEach((b) => b.classList.toggle("ativa", b === btn));
     topicoAberto = null;
+    areaAberta = null;
     $("secao-topico").hidden = true;
+    $("secao-area").hidden = true;
     for (const aba of ["topicos", "flashcards", "pratica"])
       $(`secao-${aba}`).hidden = aba !== btn.dataset.aba;
     if (btn.dataset.aba === "flashcards") renderFlashcards();
     if (btn.dataset.aba === "pratica") renderPratica();
   }));
 
-$("filtro-status").addEventListener("change", renderTopicos);
-$("filtro-area").addEventListener("change", renderTopicos);
 $("filtro-linguagem").addEventListener("change", renderPratica);
 $("filtro-dificuldade").addEventListener("change", renderPratica);
 $("btn-criar-card").addEventListener("click", () => {
@@ -700,35 +774,32 @@ $("btn-criar-card").addEventListener("click", () => {
   cardAtual = null; renderFlashcards();
 });
 
-window.addEventListener("popstate", () => {
+function aplicarHash() {
   const aulaHash = location.hash.match(/^#aula\/(.+)$/)?.[1];
+  const areaHash = location.hash.match(/^#area\/([^/]+)\/(.+)$/);
   if (aulaHash) abrirTopico(aulaHash);
-  else if (topicoAberto) voltarParaTopicos();
-});
+  else if (areaHash) abrirArea(areaHash[1], decodeURIComponent(areaHash[2]));
+  else if (topicoAberto || areaAberta) voltarParaLobby();
+}
+window.addEventListener("popstate", aplicarHash);
 onSyncChange?.((ativo) => {
   $("sync-status").textContent = ativo ? "Sincronizado com o backend do covil." : "";
 });
 async function iniciar() {
-  // Estado inicial limpo: o navegador pode restaurar valores antigos dos
-  // selects ao atualizar a página e esconder todos os tópicos. Sem filtro
-  // escolhido pela pessoa, a home mostra o bloco inteiro de imediato.
+  // Lobby limpo: ao abrir, aparecem de imediato as áreas do bloco Base.
   blocoAtivo = "base";
-  $("filtro-status").value = "";
-  $("filtro-area").innerHTML = `<option value="">Todas as áreas</option>`;
-  $("filtro-area").value = "";
-  $("lista-topicos").innerHTML = `<p class="meta carregando">Carregando tópicos…</p>`;
+  $("lista-areas").innerHTML = `<div class="carregando-caco"><img src="assets/caco.png" alt="Caco"><p>Carregando o covil<span class="pontinhos"></span></p></div>`;
   try {
     topicos = await carregarTopicos();
   } catch (erro) {
-    $("lista-topicos").innerHTML = `<div class="vazio"><img src="assets/caco.png" alt="Caco">
+    $("lista-areas").innerHTML = `<div class="vazio"><img src="assets/caco.png" alt="Caco">
       <p>Não consegui carregar os tópicos (${escapar(erro.message)}). Confere a conexão e tenta de novo.</p>
       <button class="primario" id="btn-retry-topicos">Tentar de novo</button></div>`;
     $("btn-retry-topicos").addEventListener("click", iniciar);
     return;
   }
   renderTudo();
-  const aulaHash = location.hash.match(/^#aula\/(.+)$/)?.[1];
-  if (aulaHash) abrirTopico(aulaHash);
+  aplicarHash();
   sincronizarEstado(estado).then((sincronizado) => {
     if (sincronizado) { estado = sincronizado; renderTudo(); }
   }).catch(() => null);

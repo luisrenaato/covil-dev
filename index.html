@@ -32,22 +32,19 @@
 <main>
   <section class="perfil" id="perfil" hidden></section>
 
-  <!-- ===== Tópicos (home limpa de organização) ===== -->
+  <!-- ===== Lobby: opções de área compactas, por bloco ===== -->
   <section id="secao-topicos">
     <div class="continuar" id="continuar"></div>
     <div class="blocos" id="blocos"></div>
-    <div class="filtros">
-      <select id="filtro-status" aria-label="Filtrar por status" autocomplete="off">
-        <option value="">Todos os status</option>
-        <option>Não iniciado</option><option>Estudando</option>
-        <option>Concluído</option><option>Revisar</option>
-      </select>
-      <select id="filtro-area" aria-label="Filtrar por área" autocomplete="off"></select>
-    </div>
-    <div id="lista-topicos"></div>
+    <div id="lista-areas"></div>
   </section>
 
-  <!-- ===== Tela do tópico: material + atividade dentro do app ===== -->
+  <!-- ===== Página da área: título em cima, aulas embaixo ===== -->
+  <section id="secao-area" hidden>
+    <div id="area-aberta"></div>
+  </section>
+
+  <!-- ===== Página da aula: conteúdo em coluna ===== -->
   <section id="secao-topico" hidden>
     <div id="topico-aberto"></div>
   </section>
