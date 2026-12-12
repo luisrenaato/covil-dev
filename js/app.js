@@ -1,12 +1,13 @@
 // Covil Dev — app principal: tópicos, flashcards e prática.
 // Sem framework, sem build: abre com qualquer servidor estático.
-import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212c";
-import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange } from "./estado.js?v=20261212c";
-import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212c";
-import { gerarCards, filaDoDia, avaliar } from "./flashcards.js?v=20261212c";
-import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212c";
-import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212c";
-import { gerarAtividade, corrigirResposta, avaliarNivel } from "./atividade.js?v=20261212c";
+import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212e";
+import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange } from "./estado.js?v=20261212e";
+import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212e";
+import { gerarCards, filaDoDia, avaliar } from "./flashcards.js?v=20261212e";
+import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212e";
+import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212e";
+import { gerarAtividade, corrigirResposta, avaliarNivel } from "./atividade.js?v=20261212e";
+import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212e";
 
 let estado = carregarEstado();
 let mapaExercicios = {};
@@ -46,6 +47,25 @@ function progresso(lista) {
     pct: lista.length ? Math.round((feitos / lista.length) * 100) : 0 };
 }
 
+// Cada área é uma fase com clima próprio (paleta de ambiente do Doom clássico).
+const temaArea = (area) => "tema-" + ([...String(area)].reduce((a,c)=>a+c.charCodeAt(0),0) % 6);
+function areasConcluidas() {
+  return BLOCOS.flatMap((b) => areasDoBloco(b.id))
+    .filter((g) => g.itens.length && g.itens.every((t) => estado.topicos[t.id]?.feito));
+}
+function renderHud() {
+  if (!topicos.length || !$("hud-health")) return;
+  const g = progresso(topicos);
+  const confs = topicos.map((t)=>estado.topicos[t.id]?.confianca??0).filter((c)=>c>0);
+  const armor = confs.length ? Math.round(confs.reduce((a,c)=>a+c,0)/confs.length*10) : 0;
+  const ammo = filaDoDia([...gerarCards(topicos), ...estado.cardsProprios], estado).length;
+  const resolvidos = DESAFIOS.filter((d)=>estado.pratica[d.id]?.resolvido).length;
+  $("hud-health").textContent = g.pct + "%";
+  $("hud-armor").textContent = armor + "%";
+  $("hud-ammo").textContent = ammo;
+  $("hud-arms").textContent = resolvidos + "/" + DESAFIOS.length;
+  $("hud-nivel").textContent = "LV " + (1 + Math.floor(g.feitos / 15));
+}
 function renderProgresso() {
   const g = progresso(topicos);
   $("progresso-geral").innerHTML =
@@ -62,6 +82,7 @@ function renderProgresso() {
       renderTudo();
     }));
   renderContinuar();
+  renderHud();
 }
 
 /* ---------- continuar estudando + mapa em trilha ---------- */
@@ -103,7 +124,7 @@ function mapaTrilhaHtml() {
 
 /* ---------- lobby de áreas -> página da área -> página da aula ---------- */
 function cartaoLink(rotulo, celula) {
-  if (!celula?.link) return "";
+  if (!celula?.link || !/^https:\/\//i.test(celula.link)) return "";
   return `<a class="cartao-link" href="${escapar(celula.link)}" target="_blank" rel="noopener noreferrer"><small>${rotulo}</small><span>${escapar(celula.texto)}</span></a>`;
 }
 
@@ -126,10 +147,12 @@ function renderLobby() {
     $("lista-areas").innerHTML = vazio("Nada por aqui ainda. Volta pro covil daqui a pouco.");
     return;
   }
-  $("lista-areas").innerHTML = `<div class="lista-areas">${grupos.map((grupo, i) => {
+  const bonus = areasConcluidas().length;
+  $("lista-areas").innerHTML = (bonus ? `<button class="fase-bonus" id="btn-fase-bonus">🎮 FASE BÔNUS DESBLOQUEADA — ${bonus} área(s) concluída(s). Jogar mini Doom do covil</button>` : "")
+    + `<div class="lista-areas">${grupos.map((grupo, i) => {
     const p = progresso(grupo.itens);
     const proxima = grupo.itens.find((t) => !estado.topicos[t.id]?.feito);
-    return `<button class="cartao-area" style="--i:${i}" data-area="${escapar(grupo.area)}" data-bloco="${grupo.bloco}">
+    return `<button class="cartao-area ${temaArea(grupo.area)}" style="--i:${i}" data-area="${escapar(grupo.area)}" data-bloco="${grupo.bloco}">
       <span class="no ${p.feitos === p.total ? "feito" : ""}">${p.feitos === p.total ? "✓" : i + 1}</span>
       <span class="linha-texto"><b>${escapar(grupo.area)}</b>
         <small>${p.feitos}/${p.total} aulas · ${p.pct}%${proxima ? "" : " · concluída"}</small>
@@ -139,6 +162,7 @@ function renderLobby() {
   }).join("")}</div>`;
   document.querySelectorAll(".cartao-area").forEach((el) =>
     el.addEventListener("click", () => abrirArea(el.dataset.bloco, el.dataset.area)));
+  $("btn-fase-bonus")?.addEventListener("click", () => abrirJogo(areasConcluidas()[0]?.area ?? ""));
 }
 
 let rolagemLobby = 0;
@@ -177,7 +201,7 @@ function renderAreaAberta() {
     .find((g) => g.area === areaAberta.area);
   if (!grupo) { voltarParaLobby(); return; }
   const p = progresso(grupo.itens);
-  $("area-aberta").innerHTML = `<article class="pagina-area" data-bloco="${grupo.bloco}">
+  $("area-aberta").innerHTML = `<article class="pagina-area ${temaArea(grupo.area)}" data-bloco="${grupo.bloco}">
     <nav class="aula-nav">
       <button class="secundario" id="btn-voltar-lobby">← Voltar ao lobby</button>
     </nav>
@@ -185,6 +209,7 @@ function renderAreaAberta() {
     <h2>${escapar(grupo.area)}</h2>
     <p class="meta">${p.feitos} de ${p.total} aulas concluídas · ${p.pct}%</p>
     <div class="barra barra-area"><i style="width:${p.pct}%"></i></div>
+    ${p.feitos === p.total ? `<button class="fase-bonus" id="btn-fase-bonus-area">🎮 Área concluída! Fase bônus desbloqueada — jogar</button>` : ""}
     <div class="lista-aulas">
     ${grupo.itens.map((t, k) => {
       const s = estadoTopico(t.id);
@@ -200,6 +225,7 @@ function renderAreaAberta() {
       <button class="secundario" id="btn-voltar-lobby-fim">← Voltar ao lobby</button>
     </nav>
   </article>`;
+  $("btn-fase-bonus-area")?.addEventListener("click", () => abrirJogo(grupo.area));
   $("btn-voltar-lobby").addEventListener("click", voltarParaLobby);
   $("btn-voltar-lobby-fim").addEventListener("click", voltarParaLobby);
   document.querySelectorAll("#area-aberta .linha-topico").forEach((el) =>
@@ -563,9 +589,12 @@ function abrirDesafio(id) {
   const dicas = (d.dicas ?? []).map((dica, i) =>
     `<details><summary>dica ${i + 1}</summary><p class="gabarito">${escapar(dica)}</p></details>`).join("");
   $("lista-desafios").hidden = true;
-  $("desafio-aberto").innerHTML = `<article class="topico">
-    <button class="secundario" id="btn-voltar-desafios">← Todos os desafios</button>
+  const numeroFase = DESAFIOS.indexOf(d) + 1;
+  $("desafio-aberto").innerHTML = `<article class="topico fase-codigo">
+    <button class="secundario" id="btn-voltar-desafios">← Mapa de fases</button>
+    <p class="fase-rotulo">FASE ${numeroFase}/${DESAFIOS.length} · ${escapar(d.tema).toUpperCase()} · ${escapar(d.dificuldade).toUpperCase()}</p>
     <h3>${escapar(d.titulo)}</h3>
+    <div class="arena" id="arena" aria-live="polite"><p class="arena-vazia">▶ Arena pronta. Escreve o código e aperta EXECUTAR pra ver ele rodando.</p></div>
     <span class="chip">${d.linguagem}</span><span class="chip">${d.dificuldade}</span>
     <span class="chip">${escapar(d.tema)}</span>
     <p>${escapar(d.enunciado)}</p>
@@ -574,9 +603,10 @@ function abrirDesafio(id) {
     ${d.linguagem === "Python" ? `<p class="meta">Python executa no navegador via Pyodide (carrega sob demanda, precisa de internet na primeira vez). Sem internet, use o gabarito e a autocorreção honesta.</p>` : ""}
     ${d.linguagem === "Java" ? `<p class="meta">Java não executa no navegador: code na mão, revele o gabarito e faça autocorreção honesta.</p>` : ""}
     ${dicas}
-    <textarea class="codigo" id="editor" spellcheck="false">${escapar(s.codigo)}</textarea>
+    <label class="terminal-rotulo">TERMINAL DO COVIL — ${d.linguagem}</label>
+    <textarea class="codigo terminal-codigo" id="editor" spellcheck="false">${escapar(s.codigo)}</textarea>
     <div class="controles">
-      ${executa ? `<button class="primario" id="btn-testar">Verificar com testes</button>` : ""}
+      ${executa ? `<button class="primario btn-executar" id="btn-testar">▶ Executar</button>` : ""}
       <button class="secundario" id="btn-gabarito">Ver gabarito</button>
       <button class="secundario" data-auto="acertei">Acertei</button>
       <button class="secundario" data-auto="quase">Quase</button>
@@ -595,17 +625,29 @@ function abrirDesafio(id) {
   $("btn-testar")?.addEventListener("click", async (e) => {
     s.tentativas++;
     e.target.disabled = true;
-    $("resultado").innerHTML = "<p>Rodando testes…</p>";
+    $("resultado").innerHTML = "";
+    await visualizarExecucao(d, $("editor").value);
     const resultados = d.linguagem === "Python"
       ? await rodarTestesPython(d, $("editor").value)
       : rodarTestes(d, $("editor").value);
+    // Testes como inimigos da fase: caem um a um; o que falha mostra onde quebrou.
+    const arena = $("arena");
+    arena.innerHTML = `<p class="arena-titulo">INIMIGOS DA FASE — ${resultados.length} testes</p><div class="inimigos">${resultados.map((r,i)=>`<span class="inimigo" data-inimigo="${i}">👹<small>${i+1}</small></span>`).join("")}</div><div id="arena-log"></div>`;
+    const reduzido = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    for (let i = 0; i < resultados.length; i++) {
+      if (!reduzido) await new Promise((r) => setTimeout(r, 420));
+      const el = arena.querySelector(`[data-inimigo="${i}"]`);
+      el.classList.add(resultados[i].ok ? "derrotado" : "vivo");
+      el.textContent = resultados[i].ok ? "💀" : "👹";
+      $("arena-log").innerHTML += `<div class="teste ${resultados[i].ok ? "ok" : "erro"}">${resultados[i].ok ? "Inimigo derrotado" : "Ele sobreviveu — quebrou aqui"}: ${escapar(resultados[i].detalhe)}</div>`;
+    }
     e.target.disabled = false;
     s.resolvido = resultados.length > 0 && resultados.every((r) => r.ok);
     if (s.resolvido) registrarAtividade();
-    salvar();
-    $("resultado").innerHTML = resultados.map((r, i) =>
-      `<div class="teste ${r.ok ? "ok" : "erro"}">Teste ${i + 1}: ${r.ok ? "passou" : "falhou"} — ${escapar(r.detalhe)}</div>`).join("") +
-      (s.resolvido ? "<p>Resolvido. O Caco viu e aprovou.</p>" : "");
+    salvar(); renderHud();
+    $("resultado").innerHTML = s.resolvido
+      ? "<p class=\"fase-limpa\">FASE LIMPA! Todos os inimigos caíram. O Caco viu e aprovou.</p>"
+      : "<p>Ajusta o código onde quebrou e executa de novo.</p>";
     renderPratica();
   });
   document.querySelectorAll("[data-auto]").forEach((btn) =>
@@ -617,6 +659,64 @@ function abrirDesafio(id) {
     }));
   $("desafio-aberto").scrollIntoView({ behavior: "smooth" });
 }
+
+// Visualização passo a passo da execução (soma 1..N, fila, listas):
+// mostra os valores entrando e o acumulador/saída se formando, pra fixar.
+async function visualizarExecucao(d, codigo) {
+  const arena = $("arena");
+  if (!arena) return;
+  const reduzido = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const espera = (ms) => reduzido ? Promise.resolve() : new Promise((r) => setTimeout(r, ms));
+  let passos = null, titulo = "";
+  if (/soma/.test(d.id)) {
+    const n = d.id.includes("lista") ? null : 5;
+    const valores = n ? Array.from({length:n},(_,i)=>i+1) : [1,2,3];
+    let acc = 0;
+    passos = valores.map((v) => { acc += v; return { entra: v, estado: `acumulador = ${acc}` }; });
+    titulo = n ? `Executando soma de 1 até ${n}: cada número entra no acumulador` : "Executando: cada elemento entra no acumulador";
+  } else if (/fila/.test(d.id)) {
+    passos = [1,2,3].map((v,i)=>({ entra:v, estado:`fila = [${[1,2,3].slice(0,i+1).join(", ")}] · frente sai primeiro (FIFO)` }));
+    titulo = "Executando a fila: quem entra primeiro, sai primeiro";
+  } else if (/pilha/.test(d.id)) {
+    passos = [1,2,3].map((v,i)=>({ entra:v, estado:`pilha = [${[1,2,3].slice(0,i+1).join(", ")}] · topo sai primeiro (LIFO)` }));
+    titulo = "Executando a pilha: o último a entrar é o primeiro a sair";
+  } else if (d.testes?.[0]?.args) {
+    const args = d.testes[0].args;
+    passos = args.map((a,i)=>({ entra: JSON.stringify(a), estado:`argumento ${i+1} recebido` }));
+    titulo = "Executando com a entrada do primeiro teste";
+  }
+  if (!passos) { arena.innerHTML = `<p class="arena-titulo">▶ Executando seu código…</p>`; return; }
+  arena.innerHTML = `<p class="arena-titulo">▶ ${escapar(titulo)}</p><div class="fluxo"></div><p class="arena-estado mono"></p>`;
+  const fluxo = arena.querySelector(".fluxo"), estadoEl = arena.querySelector(".arena-estado");
+  for (const passo of passos) {
+    fluxo.innerHTML += `<span class="valor-entrando">${escapar(passo.entra)}</span>`;
+    estadoEl.textContent = passo.estado;
+    await espera(480);
+  }
+  estadoEl.textContent += " · agora os testes da fase:";
+  await espera(350);
+}
+
+/* ---------- fase bônus jogável (mini Doom) ---------- */
+let jogo = null;
+function abrirJogo(area = "") {
+  $("jogo-overlay").hidden = false;
+  jogo?.parar();
+  jogo = criarJogo($("jogo-canvas"), ({ vida, restantes, total, mensagem }) => {
+    $("jogo-vida").textContent = `HEALTH ${vida}%`;
+    $("jogo-alvos").textContent = `ALVOS ${total - restantes}/${total}`;
+    if (mensagem) $("jogo-status").textContent = mensagem;
+  }, temaDoJogo(area));
+  jogo.iniciar();
+}
+$("jogo-fechar").addEventListener("click", () => { jogo?.parar(); $("jogo-overlay").hidden = true; });
+$("jogo-canvas").addEventListener("click", () => jogo?.atirar());
+document.querySelectorAll("[data-jogo]").forEach((btn) => {
+  const acao = btn.dataset.jogo;
+  btn.addEventListener("pointerdown", (e) => { e.preventDefault(); jogo?.controle(acao, true); });
+  for (const ev of ["pointerup","pointerleave","pointercancel"])
+    btn.addEventListener(ev, () => jogo?.controle(acao, false));
+});
 
 /* ---------- perfil: XP, ofensiva e conquistas só aqui ---------- */
 const CONQUISTAS = [
@@ -637,6 +737,29 @@ const CONQUISTAS = [
   ["Constância", "20 dias ativos de estudo", (s) => s.diasAtivos >= 20],
 ];
 
+function aplicarAvatar() {
+  const cor = estado.avatar?.cor ?? "#b81f2d";
+  document.documentElement.style.setProperty("--avatar-cor", cor);
+  const face = document.querySelector(".hud-face img");
+  if (face) face.style.filter = `drop-shadow(0 0 6px ${cor})`;
+  let badge = document.querySelector(".hud-acessorio");
+  if (!badge && document.querySelector(".hud-face")) {
+    badge = document.createElement("i"); badge.className = "hud-acessorio";
+    document.querySelector(".hud-face").appendChild(badge);
+  }
+  if (badge) badge.textContent = estado.avatar?.acessorio ?? "";
+}
+function ligarPerfil() {
+  $("btn-fase-bonus-perfil")?.addEventListener("click", () => abrirJogo(areasConcluidas()[0]?.area ?? ""));
+  document.querySelectorAll("[data-jogar-area]").forEach((b)=>
+    b.addEventListener("click", () => abrirJogo(b.dataset.jogarArea)));
+  document.querySelectorAll("[data-avatar-cor]").forEach((b)=>
+    b.addEventListener("click", () => { estado.avatar = {...(estado.avatar??{}), cor:b.dataset.avatarCor}; salvar(); aplicarAvatar(); renderPerfil(); ligarPerfil(); }));
+  document.querySelectorAll("[data-avatar-acessorio]").forEach((b)=>
+    b.addEventListener("click", () => { estado.avatar = {...(estado.avatar??{}), acessorio:b.dataset.avatarAcessorio}; salvar(); aplicarAvatar(); renderPerfil(); ligarPerfil(); }));
+  document.querySelectorAll("#perfil [data-no]").forEach((el) =>
+    el.addEventListener("click", () => { $("perfil").hidden = true; abrirTopico(el.dataset.no); }));
+}
 function renderPerfil() {
   const s = estatisticas(topicos, estado, DESAFIOS, mapaExercicios);
   const titulos = ["Novato do covil", "Explorador", "Caçador de bugs", "Slayer de algoritmos", "Mestre do covil"];
@@ -646,6 +769,26 @@ function renderPerfil() {
     <p class="meta">Nível ${s.nivel} · ${titulo} · ${s.xp} XP · ofensiva de ${s.ofensiva} dia(s) · ${s.diasAtivos} dias ativos</p>
     <div class="barra"><i style="width:${s.progressoNivel}%"></i></div>
     ${s.diasProva >= 0 ? `<p class="meta">Prova do TCE-GO em 17/01/2027: faltam ${s.diasProva} dias.</p>` : ""}
+    ${areasConcluidas().length ? `<button class="fase-bonus" id="btn-fase-bonus-perfil">🎮 Fase bônus desbloqueada (${areasConcluidas().length} área(s) concluída(s)) — jogar mini Doom</button>` : `<p class="meta">🎮 Conclui uma área inteira pra desbloquear a fase bônus jogável.</p>`}
+    <h3>Meu avatar</h3>
+    <div class="avatar-editor">
+      <span class="avatar-preview" style="--avatar-cor:${escapar(estado.avatar?.cor ?? "#b81f2d")}">
+        <img src="assets/caco.png" alt="Seu avatar Caco">
+        <i>${escapar(estado.avatar?.acessorio ?? "")}</i></span>
+      <div>
+        <p class="meta">Cor do covil</p>
+        <div class="avatar-opcoes">${["#b81f2d","#7d8c3a","#c97a26","#8a5aa0","#3a7d8c","#e8dcc8"].map((c)=>
+          `<button class="avatar-cor" data-avatar-cor="${c}" style="background:${c}" aria-label="Cor ${c}"></button>`).join("")}</div>
+        <p class="meta">Acessório</p>
+        <div class="avatar-opcoes">${["","🎧","🕶️","👑","🎩","⚔️"].map((a)=>
+          `<button class="secundario" data-avatar-acessorio="${a}">${a || "nenhum"}</button>`).join("")}</div>
+      </div>
+    </div>
+    <h3>Fases já feitas</h3>
+    ${areasConcluidas().length ? areasConcluidas().map((g)=>`<div class="stat"><b>✓ ${escapar(g.area)}</b>
+      <small>${escapar(BLOCOS.find((b)=>b.id===g.bloco).nome)} · ${g.itens.length} aulas · fase bônus temática desbloqueada</small>
+      <div class="controles"><button class="primario" data-jogar-area="${escapar(g.area)}">Jogar fase temática</button></div></div>`).join("")
+      : `<p class="meta">Nenhuma área concluída ainda. Fecha uma área pra desbloquear a fase temática dela.</p>`}
     <h3>Mapa da trilha</h3>
     ${mapaTrilhaHtml()}
     <h3>Dias de estudo</h3>
@@ -663,9 +806,7 @@ $("btn-perfil").addEventListener("click", () => {
   $("btn-perfil").setAttribute("aria-expanded", String(abrir));
   if (abrir) {
     garantirExercicios().then(() => { if (!$("perfil").hidden) renderPerfil(); });
-    renderPerfil();
-    document.querySelectorAll("#perfil [data-no]").forEach((el) =>
-      el.addEventListener("click", () => { $("perfil").hidden = true; abrirTopico(el.dataset.no); }));
+    renderPerfil(); ligarPerfil();
     $("perfil").scrollIntoView({ behavior: "smooth" });
   }
 });
@@ -812,7 +953,7 @@ async function iniciar() {
     esconderCarregando();
     return;
   }
-  renderTudo();
+  renderTudo(); aplicarAvatar();
   aplicarHash();
   esconderCarregando();
   sincronizarEstado(estado).then((sincronizado) => {

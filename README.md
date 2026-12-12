@@ -24,6 +24,9 @@ A trilha é dividida em três blocos separados, cada um com seu progresso própr
 - Acompanhamento de progresso, status, confiança de 0 a 10 e notas livres por tópico.
 - Lobby limpo: continuar estudando discreto, blocos e as opções de área compactas, com o progresso de cada área. Clicar numa área redireciona para a página só daquela área, com o título em cima e as aulas embaixo em lista organizada. Mapa em trilha, fase, dias de estudo, XP, ofensiva e conquistas ficam dentro do Perfil.
 - Página da aula ao clicar numa aula: título em cima e conteúdo em coluna organizada, vídeo-aula, depois livro/material de consulta e documentação, depois a atividade respondida dentro do app (correção e feedback imediatos, código manual com testes quando o tópico pede, avaliação do Caco sugerindo a confiança com o porquê) e por fim confiança, status e notas. Dá pra ir pra próxima aula ou voltar pra área e pro lobby.
+- Interface do DOOM clássico: HUD inferior (HEALTH progresso, ARMOR confiança, AMMO flashcards do dia, ARMS desafios), ambientes pixelados por área e prática de código gamificada, com execução visualizada passo a passo e testes como inimigos da fase.
+- Concluir uma área desbloqueia uma fase bônus jogável temática do assunto (fila FIFO, pilha LIFO, lógica, busca, ordenação, strings): mini raycasting em canvas, touch e teclado, tudo original. Perfil mostra fases já feitas e avatar customizável (cor e acessório).
+- Segurança levada a sério sem promessa mágica: veja [SECURITY.md](SECURITY.md).
 - O Caco, mascote e agente do covil: chat que acompanha seu desempenho real, recomenda o próximo passo, monta o plano do dia, aponta onde você está travado, te testa com exercício e tira dúvidas da trilha, mais a aba Desempenho com estatísticas por bloco e área, evolução e pontos fracos.
 
 ## 🆓 Tudo gratuito e reconhecido

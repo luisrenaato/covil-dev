@@ -11,8 +11,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Teko:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261212c">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Press+Start+2P&family=Teko:wght@500;600;700&family=VT323&display=swap">
+<link rel="stylesheet" href="css/style.css?v=20261212e">
 </head>
 <body>
 <div id="carregando" role="status" aria-live="polite">
@@ -130,6 +130,31 @@
   </div>
 </section>
 
-<script type="module" src="js/app.js?v=20261212c"></script>
+
+<!-- ===== HUD estilo Doom clássico ===== -->
+<div class="hud" id="hud" aria-label="Status do jogador">
+  <div class="hud-cel"><small>HEALTH</small><b id="hud-health">0%</b></div>
+  <div class="hud-cel hud-face"><img src="assets/caco.png" alt="Caco"><small id="hud-nivel">LV 1</small></div>
+  <div class="hud-cel"><small>ARMOR</small><b id="hud-armor">0%</b></div>
+  <div class="hud-cel"><small>AMMO</small><b id="hud-ammo">0</b></div>
+  <div class="hud-cel hud-arms"><small>ARMS</small><b id="hud-arms">- - -</b></div>
+</div>
+<section class="jogo-overlay" id="jogo-overlay" hidden aria-label="Fase bônus jogável">
+  <div class="jogo-caixa">
+    <div class="jogo-topo"><b>FASE BÔNUS</b><span id="jogo-status">Derrote os alvos do covil</span>
+      <button class="secundario" id="jogo-fechar">Sair ✕</button></div>
+    <canvas id="jogo-canvas" width="480" height="300"></canvas>
+    <div class="jogo-hud"><span id="jogo-vida">HEALTH 100%</span><span id="jogo-alvos">ALVOS 0/5</span><span id="jogo-municao">AMMO ∞</span></div>
+    <div class="jogo-controles">
+      <button data-jogo="esquerda" aria-label="Virar à esquerda">◀</button>
+      <button data-jogo="frente" aria-label="Andar para frente">▲</button>
+      <button data-jogo="tras" aria-label="Andar para trás">▼</button>
+      <button data-jogo="direita" aria-label="Virar à direita">▶</button>
+      <button data-jogo="atirar" class="jogo-atirar">ATIRAR</button>
+    </div>
+    <p class="meta">Teclado: WASD/setas anda e vira · espaço atira · toque nos botões no celular</p>
+  </div>
+</section>
+<script type="module" src="js/app.js?v=20261212e"></script>
 </body>
 </html>

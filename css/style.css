@@ -395,3 +395,116 @@ details.porque summary{cursor:pointer}
 @keyframes tremer{0%,90%,100%{transform:none}92%{transform:translate(-4px,1px) skewX(-7deg)}95%{transform:translate(4px,-1px)}97%{transform:translate(-2px,0) skewX(5deg)}}
 .abas button{min-width:0;padding:12px 6px}
 .topo h1{white-space:nowrap}
+
+/* ===== DOOM clássico (1993): pixelado com qualidade, HUD, ambientes ===== */
+:root{
+  --fundo:#17100b; --superficie:#241811; --superficie2:#31200f;
+  --texto:#e8dcc8; --muted:#b8a888; --borda:#5a4028;
+  --vinho:#7a1220; --sangue:#b81f2d; --base:#b81f2d;
+  --faculdade:#7d8c3a; --tce:#c97a26; --ok:#7d8c3a;
+  --pixel:'Press Start 2P',monospace; --terminal-fonte:'VT323',ui-monospace,monospace;
+}
+body{
+  font-family:var(--terminal-fonte); font-size:1.22rem; line-height:1.35;
+  padding-bottom:118px;
+  background:
+    repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 2px,transparent 2px 4px),
+    repeating-linear-gradient(90deg,rgba(90,64,40,.18) 0 46px,transparent 46px 92px),
+    repeating-linear-gradient(0deg,rgba(90,64,40,.14) 0 22px,transparent 22px 44px),
+    #17100b;
+  image-rendering:pixelated;
+}
+body::before,body::after{opacity:.55}
+.topo h1,.wm-carga{font-family:var(--pixel);font-size:clamp(1.15rem,4.5vw,1.7rem);letter-spacing:0}
+.pagina-area h2,.tela-topico h2{font-family:var(--pixel);font-size:clamp(1.05rem,4.6vw,1.8rem);line-height:1.5}
+.abas button,.bloco b,.primario,.secundario,.btn-perfil,.fase-rotulo{font-family:var(--pixel);font-size:.68rem;letter-spacing:0}
+.secao-aula h3{font-family:var(--pixel);font-size:.72rem;color:#e0a458}
+.meta,small,.terminal{font-size:1.02rem}
+.logo img,.btn-caco img,.vazio img,.avaliacao-caco img{image-rendering:pixelated}
+/* bordas pixel duras, sem chanfro de app moderno */
+.bloco,.cartao-area,.linha-topico,.topico,.desafio,.card-flash,.perfil,.continuar-linha,
+.questao,.stat,.conquista,.cartao-link,.avaliacao-caco,.painel-caco,.msg,.teste,.chip,
+input,select,textarea,.primario,.secundario,.abas button,.btn-perfil{
+  clip-path:none;border-radius:0;
+  box-shadow:0 0 0 2px #000, inset 0 0 0 2px rgba(232,220,200,.07), 4px 4px 0 rgba(0,0,0,.55);
+}
+.barra{clip-path:none;border:2px solid #000;background:#120b07}
+.barra>i{background:repeating-linear-gradient(90deg,var(--sangue) 0 10px,#7a1220 10px 12px)}
+textarea.codigo,.terminal-codigo{background:#0a1408;color:#9fe870;border-color:#3f5a2a;
+  font-family:var(--terminal-fonte);font-size:1.25rem}
+.terminal-rotulo{display:block;font-family:var(--pixel);font-size:.62rem;color:#9fe870;margin:14px 0 6px}
+/* ambientes por área: cada fase com clima/cor própria */
+.tema-0{--ambiente:#b81f2d}.tema-1{--ambiente:#7d8c3a}.tema-2{--ambiente:#c97a26}
+.tema-3{--ambiente:#8a5aa0}.tema-4{--ambiente:#3a7d8c}.tema-5{--ambiente:#a03a5a}
+.cartao-area{border-left:10px solid var(--ambiente,var(--sangue));
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 3px,transparent 3px 24px),var(--superficie)}
+.cartao-area .barra>i{background:repeating-linear-gradient(90deg,var(--ambiente) 0 10px,#000 10px 12px)}
+.pagina-area{border-top:12px solid var(--ambiente,var(--sangue));padding-top:10px}
+.pagina-area h2{color:var(--ambiente)}
+/* HUD inferior estilo Doom clássico */
+.hud{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:stretch;
+  justify-content:space-between;gap:2px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+  background:repeating-linear-gradient(90deg,rgba(0,0,0,.25) 0 44px,transparent 44px 88px),#3a2a1a;
+  border-top:4px solid #120b07;box-shadow:0 -4px 0 rgba(232,220,200,.12)}
+.hud-cel{flex:1;text-align:center;background:#241811;border:2px solid #120b07;padding:4px 2px;min-width:0}
+.hud-cel small{display:block;font-family:var(--pixel);font-size:.5rem;color:#e0a458}
+.hud-cel b{font-family:var(--pixel);font-size:clamp(.72rem,3.4vw,1.05rem);color:#e33}
+.hud-face{flex:0 0 76px}
+.hud-face img{width:44px;height:44px;image-rendering:pixelated;display:block;margin:auto}
+.hud-face small{color:var(--texto)}
+.btn-caco{bottom:128px}
+.painel-caco{bottom:206px}
+footer{padding-bottom:24px}
+/* prática gamificada: fase, arena, inimigos, fluxo de execução */
+.fase-rotulo{color:#e0a458;margin:12px 0 4px}
+.arena{border:3px solid #120b07;background:
+  repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 3px,transparent 3px 26px),
+  repeating-linear-gradient(90deg,rgba(90,64,40,.25) 0 40px,transparent 40px 80px),#20140c;
+  padding:14px;margin:12px 0;min-height:86px}
+.arena-titulo{font-family:var(--pixel);font-size:.68rem;color:#e0a458;margin:0 0 10px}
+.arena-vazia{color:var(--muted);margin:0}
+.fluxo{display:flex;gap:8px;flex-wrap:wrap;min-height:44px;align-items:center}
+.valor-entrando{display:inline-grid;place-items:center;min-width:44px;height:44px;padding:0 8px;
+  background:#7a1220;border:3px solid #000;color:#fff;font-family:var(--pixel);font-size:.8rem;
+  animation:entrar-valor .35s steps(4) both}
+@keyframes entrar-valor{from{transform:translateY(-18px);opacity:0}to{transform:none;opacity:1}}
+.arena-estado{color:#9fe870;margin:8px 0 0}
+.inimigos{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.inimigo{display:inline-flex;flex-direction:column;align-items:center;font-size:2rem;line-height:1;
+  transition:transform .3s steps(3),opacity .3s}
+.inimigo small{font-family:var(--pixel);font-size:.55rem;color:var(--muted)}
+.inimigo.derrotado{transform:translateY(10px) rotate(-14deg);opacity:.45;filter:grayscale(1)}
+.inimigo.vivo{animation:pulso .7s steps(2) infinite}
+.fase-limpa{font-family:var(--pixel);font-size:.78rem;color:#9fe870}
+.btn-executar{background:#7a1220}
+/* fase bônus jogável */
+.fase-bonus{display:block;width:100%;margin:0 0 12px;padding:16px;background:#7a1220;color:#fff;
+  border:3px solid #000;font-family:var(--pixel);font-size:.72rem;line-height:1.7;
+  box-shadow:4px 4px 0 rgba(0,0,0,.6)}
+.fase-bonus:hover{background:#b81f2d}
+.jogo-overlay{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.92);
+  display:flex;align-items:center;justify-content:center;padding:12px}
+.jogo-overlay[hidden]{display:none}
+.jogo-caixa{width:min(640px,100%);background:#241811;border:4px solid #5a4028;padding:12px}
+.jogo-topo{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.jogo-topo b{font-family:var(--pixel);font-size:.8rem;color:#e33}
+.jogo-topo span{flex:1;color:var(--muted)}
+#jogo-canvas{width:100%;height:auto;display:block;background:#000;image-rendering:pixelated;border:3px solid #000}
+.jogo-hud{display:flex;justify-content:space-between;gap:8px;background:#3a2a1a;
+  border:2px solid #120b07;padding:8px;margin-top:8px;font-family:var(--pixel);font-size:.62rem;color:#e33}
+.jogo-controles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.jogo-controles button{padding:16px 4px;background:var(--superficie2);border:3px solid #000;
+  font-family:var(--pixel);font-size:.8rem;touch-action:none;user-select:none}
+.jogo-controles .jogo-atirar{background:#7a1220;color:#fff;font-size:.62rem}
+@media (max-width:560px){.hud-arms{display:none}.hud-face{flex-basis:64px}}
+
+/* avatar customizável + fases no perfil */
+.avatar-editor{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.avatar-preview{position:relative;display:inline-grid;place-items:center;width:96px;height:96px;
+  background:#120b07;border:3px solid var(--avatar-cor,#b81f2d)}
+.avatar-preview img{width:82px;height:82px;image-rendering:pixelated}
+.avatar-preview i{position:absolute;top:-14px;right:-10px;font-size:1.7rem;font-style:normal}
+.avatar-opcoes{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.avatar-cor{width:34px;height:34px;border:3px solid #000;cursor:pointer}
+.hud-face{position:relative}
+.hud-acessorio{position:absolute;top:-6px;right:2px;font-size:1rem;font-style:normal}

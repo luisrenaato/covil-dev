@@ -24,6 +24,58 @@ const LIMITE_CORPO = 2 * 1024 * 1024; // ~2 MB, folga de sobra para o estado
 const PORTA = Number(process.env.PORT) || 8000;
 const TEMPO_LIMITE_IA_MS = 30 * 1000; // teto de espera pela IA com chave
 const TEMPO_LIMITE_GRATIS_MS = 12 * 1000; // teto por provedor gratuito sem chave
+const LIMITE_MENSAGEM = 4000; // caracteres da pergunta ao Caco
+const LIMITE_CONTEXTO = 8000; // caracteres das estatísticas enviadas
+
+/* ---------------- segurança ---------------- */
+// Headers em toda resposta. CSP pensada para este app: scripts/estilos só
+// do próprio site (+ Google Fonts e o CDN do Pyodide, que a prática usa),
+// sem iframe de terceiros (frame-ancestors) e sem objetos embutidos.
+const HEADERS_SEGURANCA = {
+  "Content-Security-Policy": [
+    "default-src 'self'",
+    "script-src 'self' https://cdn.jsdelivr.net 'wasm-unsafe-eval'",
+    "style-src 'self' https://fonts.googleapis.com 'unsafe-inline'",
+    "font-src 'self' https://fonts.gstatic.com",
+    "img-src 'self' data:",
+    "connect-src 'self' https://text.pollinations.ai https://api.llm7.io https://cdn.jsdelivr.net",
+    "worker-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join("; "),
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "no-referrer",
+  "X-Frame-Options": "DENY",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+  "Cross-Origin-Opener-Policy": "same-origin",
+};
+// Rate limit simples em memória, por IP e rota (janela fixa de 1 minuto).
+// Não é defesa contra ataque distribuído; é freio contra abuso acidental
+// e contra gastar a cota da IA. Atrás de proxy, ajuste com cuidado:
+// X-Forwarded-For só é confiável se o proxy for seu.
+const LIMITES_ROTA = { "/api/caco": 20, "/api/estado": 120 };
+const janelas = new Map();
+function rateLimitOk(req, rota) {
+  const limite = LIMITES_ROTA[rota];
+  if (!limite) return true;
+  const ip = req.socket.remoteAddress || "desconhecido";
+  const chave = `${rota}:${ip}`;
+  const agora = Date.now();
+  const janela = janelas.get(chave);
+  if (!janela || agora - janela.inicio >= 60_000) {
+    janelas.set(chave, { inicio: agora, contagem: 1 });
+    return true;
+  }
+  janela.contagem++;
+  return janela.contagem <= limite;
+}
+setInterval(() => {
+  const agora = Date.now();
+  for (const [chave, janela] of janelas)
+    if (agora - janela.inicio >= 60_000) janelas.delete(chave);
+}, 60_000).unref();
 
 const TIPOS = {
   ".html": "text/html; charset=utf-8",
@@ -47,10 +99,10 @@ const TIPOS = {
 function responderJson(res, status, objeto) {
   const corpo = JSON.stringify(objeto);
   res.writeHead(status, {
+    ...HEADERS_SEGURANCA,
     "Content-Type": "application/json; charset=utf-8",
     "Content-Length": Buffer.byteLength(corpo),
     "Cache-Control": "no-store",
-    "X-Content-Type-Options": "nosniff",
   });
   res.end(corpo);
 }
@@ -124,6 +176,24 @@ function receberEstado(req, res) {
   lerJson(req, res, responderErro, async (estado) => {
     if (!estado || typeof estado !== "object" || Array.isArray(estado)) {
       return responderErro(400, "o estado deve ser um objeto JSON");
+    }
+    // Validação de payload: só seções conhecidas, com os tipos esperados.
+    // Chave estranha ou tipo errado é recusado, não salvo.
+    const secoesObjeto = ["topicos", "flashcards", "pratica", "historico", "avatar"];
+    const secoesLista = ["cardsProprios", "cacoMensagens"];
+    for (const [chave, valor] of Object.entries(estado)) {
+      if (secoesObjeto.includes(chave)) {
+        if (!valor || typeof valor !== "object" || Array.isArray(valor))
+          return responderErro(400, `seção ${chave} deve ser objeto`);
+      } else if (secoesLista.includes(chave)) {
+        if (!Array.isArray(valor) || valor.length > 5000)
+          return responderErro(400, `seção ${chave} deve ser lista`);
+      } else {
+        return responderErro(400, `seção desconhecida: ${chave}`);
+      }
+    }
+    if (JSON.stringify(estado).length > 1_500_000) {
+      return responderErro(413, "estado grande demais");
     }
     try {
       await salvarEstado(estado);
@@ -231,6 +301,12 @@ function receberCaco(req, res) {
     if (contexto !== undefined && typeof contexto !== "string") {
       return responderErro(400, "contexto deve ser texto");
     }
+    if (mensagem.length > LIMITE_MENSAGEM) {
+      return responderErro(413, `mensagem maior que ${LIMITE_MENSAGEM} caracteres`);
+    }
+    if ((contexto ?? "").length > LIMITE_CONTEXTO) {
+      return responderErro(413, `contexto maior que ${LIMITE_CONTEXTO} caracteres`);
+    }
 
     const mensagens = [
       { role: "system", content: PROMPT_SISTEMA_CACO },
@@ -313,10 +389,10 @@ function servirEstatico(req, res, caminhoUrl) {
     fs.readFile(arquivo, (erroLeitura, conteudo) => {
       if (erroLeitura) return responderJson(res, 404, { ok: false, erro: "não encontrado" });
       res.writeHead(200, {
+        ...HEADERS_SEGURANCA,
         "Content-Type": TIPOS[path.extname(arquivo).toLowerCase()] || "application/octet-stream",
         "Content-Length": conteudo.length,
         "Cache-Control": "no-cache",
-        "X-Content-Type-Options": "nosniff",
       });
       res.end(req.method === "HEAD" ? undefined : conteudo);
     });
@@ -327,6 +403,16 @@ function servirEstatico(req, res, caminhoUrl) {
 
 const servidor = http.createServer((req, res) => {
   const { pathname } = new URL(req.url, "http://localhost");
+  if (pathname.startsWith("/api/") && !rateLimitOk(req, pathname)) {
+    res.setHeader("Retry-After", "60");
+    return responderJson(res, 429, { ok: false, erro: "muitas requisições, tenta daqui a pouco" });
+  }
+  if ((req.method === "POST" || req.method === "PUT") && pathname.startsWith("/api/")) {
+    const tipo = String(req.headers["content-type"] ?? "");
+    if (!tipo.toLowerCase().startsWith("application/json")) {
+      return responderJson(res, 415, { ok: false, erro: "Content-Type deve ser application/json" });
+    }
+  }
 
   if (pathname === "/api/saude") {
     if (req.method !== "GET") return responderJson(res, 405, { ok: false, erro: "método não permitido" });

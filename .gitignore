@@ -1,3 +1,12 @@
 # Estado sincronizado pelo backend opcional (dado pessoal, não versionar)
 server/estado.json
 server/.estado.json.tmp-*
+
+# Segredos: chave de IA e afins nunca vão pro GitHub
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+*secret*
