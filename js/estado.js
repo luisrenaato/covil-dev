@@ -2,11 +2,11 @@
 //
 // - carregarEstado()/salvarEstado(estado): síncronos, como sempre — o app
 //   abre e salva na hora, sem depender de rede.
-// - Se o app estiver sendo servido pelo backend opcional (server/server.js),
-//   salvarEstado também agenda um PUT /api/estado (com debounce) e
-//   sincronizarEstado(estadoAtual) busca o estado salvo no servidor na
-//   abertura, mesclando com o local. Sem servidor (GitHub Pages, arquivo
-//   local, servidor caído), tudo falha em silêncio e vale o localStorage.
+// - Sincronização com o servidor só acontece LOGADO (conta opcional por
+//   e-mail, ver js/conta.js): salvarEstado agenda um PUT /api/estado e
+//   sincronizarEstado busca o estado da conta, mesclando com o local.
+//   Sem login, sem servidor (GitHub Pages) ou sem consentimento de
+//   cookies, nada sai do aparelho: vale só o localStorage, como sempre.
 // - backendAtivo / onSyncChange(cb): a UI usa para mostrar se está
 //   sincronizando (true depois da primeira resposta boa do servidor;
 //   volta a false se uma tentativa falhar).
@@ -23,12 +23,20 @@ const padrao = {
   pratica: {},      // id -> {codigo, resolvido, tentativas, autoavaliacao}
   historico: {},    // "2026-12-11" -> nº de ações de estudo no dia (ofensiva/evolução)
   cacoMensagens: [],// conversa com o Caco: {autor: "eu"|"caco", texto}
-  avatar: { cor: "#b81f2d", acessorio: "" }, // cor do covil + acessório do Caco
+  avatar: { cor: "#b81f2d", acessorio: "" }, // cor do covil + acessório (legado)
+  // Personagem do perfil: aparece no HUD e na recompensa/Doom.
+  perfil: { nickname: "", personagem: "caco", cor: "#b81f2d", acessorio: "", foto: "" },
 };
 
 /* ---------- sinal de sincronização para a UI ---------- */
 
 export let backendAtivo = false;
+let sessaoAtiva = false; // só sincroniza com conta logada + cookies aceitos
+export function definirSessaoAtiva(ativa) {
+  sessaoAtiva = Boolean(ativa);
+  if (!sessaoAtiva) definirBackendAtivo(false);
+}
+export const sessaoEstaAtiva = () => sessaoAtiva;
 const ouvintes = new Set();
 
 /** Registra um callback chamado com true/false quando o backend muda de estado. Retorna a função para cancelar. */
@@ -74,6 +82,7 @@ let temporizador = null;
 let estadoPendente = null;
 
 function agendarEnvio(estado) {
+  if (!sessaoAtiva) return; // sem login: fica só neste aparelho
   estadoPendente = estado;
   clearTimeout(temporizador);
   temporizador = setTimeout(enviarPendente, DEBOUNCE_MS);
@@ -87,7 +96,8 @@ async function enviarPendente() {
     const corpo = JSON.stringify(estado);
     const resposta = await fetchComTimeout(URL_ESTADO, {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json", "X-Covil-Conta": "1" },
       body: corpo,
       // keepalive deixa o envio terminar mesmo se a aba fechar no meio;
       // o navegador limita o corpo nesse modo, então só para estados leves.
@@ -124,9 +134,10 @@ function fetchComTimeout(url, opcoes = {}) {
  * estado local é enviado para semear a sincronização).
  */
 export async function sincronizarEstado(estadoAtual) {
+  if (!sessaoAtiva) return null;
   let doServidor;
   try {
-    const resposta = await fetchComTimeout(URL_ESTADO);
+    const resposta = await fetchComTimeout(URL_ESTADO, { credentials: "same-origin" });
     if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
     doServidor = await resposta.json();
   } catch {
@@ -159,8 +170,9 @@ function mesclar(local, servidor) {
     if (card?.id) cards.set(card.id, card);
   }
   mesclado.cardsProprios = [...cards.values()];
-  // Avatar: o local vence (foi a última escolha neste aparelho).
+  // Avatar/perfil: o local vence (foi a última escolha neste aparelho).
   mesclado.avatar = { ...(servidor?.avatar ?? {}), ...(local?.avatar ?? {}) };
+  mesclado.perfil = { ...(servidor?.perfil ?? {}), ...(local?.perfil ?? {}) };
   // Conversa com o Caco: fica a mais longa dos dois lados.
   mesclado.cacoMensagens =
     (servidor?.cacoMensagens?.length ?? 0) > (local?.cacoMensagens?.length ?? 0)

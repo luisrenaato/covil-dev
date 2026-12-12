@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Press+Start+2P&family=Teko:wght@500;600;700&family=VT323&display=swap">
-<link rel="stylesheet" href="css/style.css?v=20261212h">
+<link rel="stylesheet" href="css/style.css?v=20261212i">
 </head>
 <body>
 <div id="carregando" role="status" aria-live="polite">
@@ -99,8 +99,21 @@
 </main>
 
 <footer>
-  <p>Progresso salvo neste aparelho.</p>
+  <p id="rodape-salvo">Progresso salvo neste aparelho.</p>
+  <p><button class="link-botao" id="btn-cookies" type="button">Cookies e privacidade</button></p>
 </footer>
+
+<!-- Consentimento de cookies: só o cookie essencial de sessão, sem rastreio -->
+<section class="banner-cookies" id="banner-cookies" hidden aria-label="Consentimento de cookies">
+  <div>
+    <b>Cookies no Covil Dev</b>
+    <p>A gente usa <b>um único cookie</b>, o de sessão, e só se você criar conta e entrar: ele mantém você logado pra sincronizar seu progresso. Nada de rastreamento, anúncio ou analytics. Se recusar, o app continua funcionando normal, só neste aparelho, sem login.</p>
+  </div>
+  <div class="banner-cookies-botoes">
+    <button class="primario" id="cookies-aceitar" type="button">Aceitar</button>
+    <button class="secundario" id="cookies-recusar" type="button">Recusar</button>
+  </div>
+</section>
 
 <!-- ===== Caco, agente do covil ===== -->
 <button class="btn-caco" id="btn-caco" aria-label="Abrir o Caco" aria-expanded="false">
@@ -134,7 +147,7 @@
 <!-- ===== HUD estilo Doom clássico ===== -->
 <div class="hud" id="hud" aria-label="Seu progresso">
   <div class="hud-cel"><small>Progresso</small><b id="hud-health">0%</b></div>
-  <div class="hud-cel hud-face"><span class="hud-face-wrap"><img src="assets/caco.png" alt="Caco"></span><small id="hud-nivel">Nível 1</small></div>
+  <div class="hud-cel hud-face"><span class="hud-face-wrap"><img id="hud-foto" src="assets/caco.png" alt="Seu personagem"><i class="hud-personagem" id="hud-personagem" hidden></i></span><small id="hud-nivel">Nível 1</small></div>
   <div class="hud-cel"><small>Confiança</small><b id="hud-armor">0%</b></div>
   <div class="hud-cel"><small>Flashcards hoje</small><b id="hud-ammo">0</b></div>
   <div class="hud-cel hud-arms"><small>Desafios</small><b id="hud-arms">0/0</b></div>
@@ -142,7 +155,7 @@
 <section class="jogo-overlay doom-overlay" id="doom-overlay" hidden aria-label="Doom shareware jogável">
   <div class="jogo-caixa doom-caixa">
     <div class="jogo-topo"><b>DOOM</b><span>Episódio shareware original (1993), direto no app, sem site intermediário</span>
-      <button class="secundario" data-tela-cheia="doom-overlay" aria-pressed="false">⛶ Tela cheia</button><button class="secundario" id="doom-fechar">Sair ✕</button></div>
+      <span class="jogador-badge" data-jogador-badge></span><button class="secundario" data-tela-cheia="doom-overlay" aria-pressed="false">⛶ Tela cheia</button><button class="secundario" id="doom-fechar">Sair ✕</button></div>
     <div id="doom-player" aria-label="Doom shareware rodando no navegador"></div>
     <p class="meta" id="doom-status">Carregando o Doom…</p>
     <p class="meta">Controles: setas anda e vira · Ctrl atira · Espaço abre porta · Shift corre · , e . desliza · 1–7 armas · Esc menu / sai da tela cheia · Tab mapa. No celular, use os controles na tela do player (teclado virtual e botões). Som liga após o primeiro toque/clique.</p>
@@ -152,7 +165,7 @@
 <section class="jogo-overlay freedoom-overlay" id="freedoom-overlay" hidden aria-label="Freedoom completo">
   <div class="jogo-caixa freedoom-caixa">
     <div class="jogo-topo"><b>FREEDOOM COMPLETO</b><span>Jogo completo gratuito estilo Doom clássico, roda no navegador</span>
-      <button class="secundario" data-tela-cheia="freedoom-overlay" aria-pressed="false">⛶ Tela cheia</button><button class="secundario" id="freedoom-fechar">Sair ✕</button></div>
+      <span class="jogador-badge" data-jogador-badge></span><button class="secundario" data-tela-cheia="freedoom-overlay" aria-pressed="false">⛶ Tela cheia</button><button class="secundario" id="freedoom-fechar">Sair ✕</button></div>
     <iframe id="freedoom-frame" title="Freedoom completo no navegador" loading="lazy"
       allow="fullscreen; pointer-lock; autoplay; gamepad" allowfullscreen
       referrerpolicy="no-referrer"></iframe>
@@ -163,7 +176,7 @@
 <section class="jogo-overlay" id="jogo-overlay" hidden aria-label="Fase bônus jogável">
   <div class="jogo-caixa">
     <div class="jogo-topo"><b>FASE BÔNUS</b><span id="jogo-status">Derrote os alvos do covil</span>
-      <button class="secundario" data-tela-cheia="jogo-overlay" aria-pressed="false">⛶ Tela cheia</button><button class="secundario" id="jogo-fechar">Sair ✕</button></div>
+      <span class="jogador-badge" data-jogador-badge></span><button class="secundario" data-tela-cheia="jogo-overlay" aria-pressed="false">⛶ Tela cheia</button><button class="secundario" id="jogo-fechar">Sair ✕</button></div>
     <canvas id="jogo-canvas" width="480" height="300"></canvas>
     <div class="jogo-hud"><span id="jogo-vida">Vida 100%</span><span id="jogo-alvos">ALVOS 0/5</span><span id="jogo-municao">Tiros ∞</span></div>
     <div class="jogo-controles">
@@ -176,6 +189,6 @@
     <p class="meta">Teclado: WASD/setas anda e vira · espaço atira · toque nos botões no celular</p>
   </div>
 </section>
-<script type="module" src="js/app.js?v=20261212h"></script>
+<script type="module" src="js/app.js?v=20261212i"></script>
 </body>
 </html>

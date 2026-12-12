@@ -29,6 +29,9 @@ A trilha é dividida em três blocos separados, cada um com seu progresso própr
 - Interface do DOOM clássico, enxuta: lobby só com o essencial, ambientes pixelados por área, barra inferior discreta com Progresso, Confiança, Flashcards hoje e Desafios, e prática de código gamificada, com execução visualizada passo a passo e testes como inimigos da fase.
 - Concluir uma área desbloqueia uma mini-fase temática do assunto (fila FIFO, pilha LIFO, lógica, busca, ordenação, strings): mini raycasting em canvas, touch e teclado, tudo original, como treino. Perfil mostra fases já feitas e avatar customizável (cor e acessório).
 - **Doom direto no app:** botão "JOGAR DOOM" no lobby, no Perfil e na área concluída abre o episódio shareware original (1993, v1.9, redistribuível) rodando dentro do próprio app via js-dos/DOSBox, sem site intermediário. Segunda opção: **Freedoom completo**, jogo inteiro e gratuito estilo Doom clássico, embutido com opção de nova aba.
+- **Conta opcional por e-mail:** sem conta, tudo fica só no seu aparelho. Com conta no backend próprio, progresso e personagem sincronizam entre celular e computador, com senha protegida por scrypt, sessão em cookie HttpOnly e dados criptografados no servidor (AES-256-GCM). No GitHub Pages, que é só página estática, login não funciona — a interface avisa sem fingir.
+- **Seu personagem:** no Perfil você escolhe nickname, personagem de jogo (Caco, Slayer, Imp, Cacodemon, Esqueleto) ou foto de perfil, cor e acessório. Ele aparece no HUD e na recompensa do Doom, conectado ao seu progresso.
+- **Cookies sem pegadinha:** um único cookie, o essencial de sessão, só se você entrar na conta. Banner claro pra aceitar ou recusar; recusar mantém o uso local sem login. Sem rastreamento, sem anúncio.
 - Segurança levada a sério sem promessa mágica: veja [SECURITY.md](SECURITY.md).
 - O Caco, mascote e agente do covil: chat que acompanha seu desempenho real, recomenda o próximo passo, monta o plano do dia, aponta onde você está travado, te testa com exercício e tira dúvidas da trilha, mais a aba Desempenho com estatísticas por bloco e área, evolução e pontos fracos.
 
@@ -74,13 +77,16 @@ python3 -m http.server 8000
 
 Depois abra `http://localhost:8000` no navegador, no computador ou no celular na mesma rede.
 
-Nesta versão do repositório, o progresso, as notas, os flashcards e a prática são salvos localmente no navegador, via `localStorage`. Para sincronizar entre celular e computador, rode o backend opcional:
+Nesta versão do repositório, o progresso, as notas, os flashcards e a prática são salvos localmente no navegador, via `localStorage`. Para sincronizar entre celular e computador, rode o backend opcional com a chave de criptografia dos dados:
 
 ```bash
-node server/server.js
+# gere a chave uma vez e guarde fora do repositório (perdeu, perdeu os dados cifrados)
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+
+COVIL_CHAVE_DADOS=sua-chave-base64 node server/server.js
 ```
 
-Ele serve o app e guarda o estado em `server/estado.json` (fora do Git). Detalhes e avisos de segurança em [server/README.md](server/README.md).
+Aí, no Perfil do app, aceite o cookie essencial e crie sua conta por e-mail e senha: o progresso e o personagem passam a sincronizar, criptografados em `server/dados-contas.json` (fora do Git). Sem a chave, o servidor roda igual, mas a conta fica desligada — nunca salvamos dado em texto puro. Detalhes e avisos de segurança em [server/README.md](server/README.md) e [SECURITY.md](SECURITY.md).
 
 ## 👹 O Caco, agente do covil
 
@@ -112,7 +118,8 @@ O app declara `manifest.webmanifest` e os ícones do Caco (`assets/icone-180.png
 - `js/app.js` — interface: lobby de áreas, página da área, página da aula em coluna, perfil com mapa/dias e painel do Caco.
 - `js/atividade.js` — atividade dentro do app: correção imediata e avaliação de nível/confiança pelo Caco.
 - `js/dados.js` — carrega os 151 tópicos de `data/*.json`.
-- `js/estado.js` — persistência em `localStorage` e sincronização opcional com o backend.
+- `js/estado.js` — persistência em `localStorage` e sincronização com a conta (só logado).
+- `js/conta.js` — conta opcional por e-mail e consentimento de cookies.
 - `js/exercicios.js` — exercícios específicos por tópico, de `data/exercicios.json`.
 - `js/flashcards.js` — baralhos e repetição espaçada estilo Anki.
 - `js/pratica.js` — 41 desafios de código: JavaScript e Python executando com testes, Java com gabarito e autocorreção honesta.
@@ -122,7 +129,7 @@ O app declara `manifest.webmanifest` e os ícones do Caco (`assets/icone-180.png
 - `assets/tela-*.png` — mockups fiéis da interface usados neste README.
 - `assets/doom-shareware.jsdos` — bundle do Doom shareware jogável direto no app.
 - `data/` — conteúdos completos em JSON, um arquivo por bloco, com links preservados, mais os exercícios por tópico.
-- `server/` — backend opcional em Node puro: sincronização de estado e IA do Caco.
+- `server/` — backend opcional em Node puro: conta com dados criptografados, sincronização e IA do Caco.
 - `scripts/` — geração dos exercícios por tópico.
 - `docs/` — arquitetura e especificação completa do app.
 

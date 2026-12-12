@@ -1,13 +1,14 @@
 // Covil Dev — app principal: tópicos, flashcards e prática.
 // Sem framework, sem build: abre com qualquer servidor estático.
-import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212h";
-import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange } from "./estado.js?v=20261212h";
-import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212h";
-import { gerarCards, filaDoDia, avaliar } from "./flashcards.js?v=20261212h";
-import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212h";
-import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212h";
-import { gerarAtividade, corrigirResposta, avaliarNivel } from "./atividade.js?v=20261212h";
-import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212h";
+import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212i";
+import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange, definirSessaoAtiva } from "./estado.js?v=20261212i";
+import { consentimentoCookies, definirConsentimentoCookies, verificarConta, cadastrar, entrar, sair } from "./conta.js?v=20261212i";
+import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212i";
+import { gerarCards, filaDoDia, avaliar } from "./flashcards.js?v=20261212i";
+import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212i";
+import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212i";
+import { gerarAtividade, corrigirResposta, avaliarNivel } from "./atividade.js?v=20261212i";
+import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212i";
 
 let estado = carregarEstado();
 let mapaExercicios = {};
@@ -34,6 +35,39 @@ function registrarAtividade() {
   estado.historico ??= {};
   estado.historico[hoje] = (estado.historico[hoje] ?? 0) + 1;
 }
+
+/* ---------- perfil de personagem + conta opcional ---------- */
+// Personagens de jogo selecionáveis (só no Perfil; refletem no HUD e no Doom).
+const PERSONAGENS = {
+  caco: { nome: "Caco", emoji: "", img: "assets/caco.png" },
+  slayer: { nome: "Slayer", emoji: "🪖" },
+  imp: { nome: "Imp", emoji: "👺" },
+  cacodemon: { nome: "Cacodemon", emoji: "👹" },
+  esqueleto: { nome: "Esqueleto", emoji: "💀" },
+};
+function perfil() {
+  estado.perfil ??= { nickname: "", personagem: "caco",
+    cor: estado.avatar?.cor ?? "#b81f2d",
+    acessorio: estado.avatar?.acessorio ?? "", foto: "" };
+  return estado.perfil;
+}
+const nickname = () => (perfil().nickname || "").trim();
+// Rosto do personagem: foto enviada > personagem escolhido.
+function rostoHtml(classe = "") {
+  const pf = perfil();
+  if (pf.foto) return `<img class="${classe}" src="${escapar(pf.foto)}" alt="Foto de perfil">`;
+  const personagem = PERSONAGENS[pf.personagem] ?? PERSONAGENS.caco;
+  if (personagem.img) return `<img class="${classe}" src="${personagem.img}" alt="${personagem.nome}">`;
+  return `<span class="rosto-emoji ${classe}" role="img" aria-label="${personagem.nome}">${personagem.emoji}</span>`;
+}
+function jogadorBadgeHtml() {
+  const nome = nickname() || "Visitante do covil";
+  return `${rostoHtml("jogador-foto")}<b>${escapar(nome)}</b>`;
+}
+// Conta: null = ainda verificando; depois {backend, contasAtivas, logado, email}
+let conta = null;
+let contaMensagem = "";
+let modoConta = "entrar"; // "entrar" | "cadastrar"
 
 function vazio(mensagem) {
   return `<div class="vazio"><img src="assets/caco.png" alt="Caco">
@@ -64,7 +98,8 @@ function renderHud() {
   $("hud-armor").textContent = armor + "%";
   $("hud-ammo").textContent = ammo;
   $("hud-arms").textContent = resolvidos + "/" + DESAFIOS.length;
-  $("hud-nivel").textContent = "Nível " + (1 + Math.floor(g.feitos / 15));
+  $("hud-nivel").textContent = nickname() || ("Nível " + (1 + Math.floor(g.feitos / 15)));
+  $("hud-nivel").title = "Nível " + (1 + Math.floor(g.feitos / 15));
 }
 function renderProgresso() {
   const g = progresso(topicos);
@@ -129,6 +164,7 @@ function freedoomHtml() {
   return `<section class="recompensa-jogos" aria-label="Recompensa: jogos">
     <h3>Recompensa</h3>
     <p class="meta">Estudou, descansou: Doom de verdade e Freedoom completo ficam aqui no fim, sem poluir o começo.</p>
+    <p class="jogando-como">Jogando como <span class="jogador-badge" data-jogador-badge>${jogadorBadgeHtml()}</span></p>
     <div class="jogos-linha">
       <button class="btn-jogo" data-doom>▶ Jogar Doom</button>
       <button class="btn-jogo btn-jogo-sec" data-freedoom>Freedoom completo</button>
@@ -836,30 +872,166 @@ const CONQUISTAS = [
 ];
 
 function aplicarAvatar() {
-  const cor = estado.avatar?.cor ?? "#b81f2d";
+  const pf = perfil();
+  const cor = pf.cor ?? "#b81f2d";
   document.documentElement.style.setProperty("--avatar-cor", cor);
-  const face = document.querySelector(".hud-face img");
-  if (face) face.style.filter = `drop-shadow(0 0 6px ${cor})`;
+  // HUD: foto/personagem + acessório + nickname (ou nível, sem nickname)
+  const foto = $("hud-foto"), emoji = $("hud-personagem");
+  const personagem = PERSONAGENS[pf.personagem] ?? PERSONAGENS.caco;
+  if (foto && emoji) {
+    if (pf.foto || personagem.img) {
+      foto.src = pf.foto || personagem.img;
+      foto.hidden = false; emoji.hidden = true;
+      foto.style.filter = `drop-shadow(0 0 6px ${cor})`;
+    } else {
+      foto.hidden = true; emoji.hidden = false;
+      emoji.textContent = personagem.emoji;
+      emoji.style.filter = `drop-shadow(0 0 6px ${cor})`;
+    }
+  }
   let badge = document.querySelector(".hud-acessorio");
   const wrap = document.querySelector(".hud-face-wrap") ?? document.querySelector(".hud-face");
   if (!badge && wrap) {
     badge = document.createElement("i"); badge.className = "hud-acessorio";
     wrap.appendChild(badge);
   }
-  if (badge) badge.textContent = estado.avatar?.acessorio ?? "";
+  if (badge) badge.textContent = pf.acessorio ?? "";
+  // Personagem conectado: badges do Doom/Freedoom/mini-fase e recompensa
+  document.querySelectorAll("[data-jogador-badge]").forEach((el) => {
+    el.innerHTML = jogadorBadgeHtml();
+  });
+  const btnPerfil = $("btn-perfil");
+  if (btnPerfil) btnPerfil.textContent = nickname() ? `Perfil · ${nickname()}` : "Perfil";
+  const rodape = $("rodape-salvo");
+  if (rodape) rodape.textContent = conta?.logado
+    ? "Progresso salvo neste aparelho e sincronizado na sua conta."
+    : "Progresso salvo neste aparelho.";
 }
 function ligarPerfil() {
   ligarFreedoom($("perfil"));
   $("btn-fase-bonus-perfil")?.addEventListener("click", () => abrirJogo(areasConcluidas()[0]?.area ?? ""));
   document.querySelectorAll("[data-jogar-area]").forEach((b)=>
     b.addEventListener("click", () => abrirJogo(b.dataset.jogarArea)));
+  const pf = perfil();
   document.querySelectorAll("[data-avatar-cor]").forEach((b)=>
-    b.addEventListener("click", () => { estado.avatar = {...(estado.avatar??{}), cor:b.dataset.avatarCor}; salvar(); aplicarAvatar(); renderPerfil(); }));
+    b.addEventListener("click", () => { pf.cor = b.dataset.avatarCor; estado.avatar = {...(estado.avatar??{}), cor: pf.cor}; salvar(); aplicarAvatar(); renderPerfil(); }));
   document.querySelectorAll("[data-avatar-acessorio]").forEach((b)=>
-    b.addEventListener("click", () => { estado.avatar = {...(estado.avatar??{}), acessorio:b.dataset.avatarAcessorio}; salvar(); aplicarAvatar(); renderPerfil(); }));
+    b.addEventListener("click", () => { pf.acessorio = b.dataset.avatarAcessorio; estado.avatar = {...(estado.avatar??{}), acessorio: pf.acessorio}; salvar(); aplicarAvatar(); renderPerfil(); }));
+  document.querySelectorAll("[data-personagem]").forEach((b)=>
+    b.addEventListener("click", () => { pf.personagem = b.dataset.personagem; pf.foto = ""; salvar(); aplicarAvatar(); renderPerfil(); }));
+  $("perfil-nickname")?.addEventListener("input", (e) => {
+    pf.nickname = e.target.value.slice(0, 30); salvar(); aplicarAvatar();
+  });
+  $("perfil-nickname")?.addEventListener("change", () => renderPerfil());
+  $("perfil-foto")?.addEventListener("change", async (e) => {
+    const arquivo = e.target.files?.[0];
+    if (!arquivo) return;
+    try {
+      pf.foto = await lerFotoPerfil(arquivo);
+      contaMensagem = "Foto de perfil atualizada.";
+    } catch (erro) { contaMensagem = erro.message; }
+    salvar(); aplicarAvatar(); renderPerfil();
+  });
+  $("btn-remover-foto")?.addEventListener("click", () => {
+    pf.foto = ""; salvar(); aplicarAvatar(); renderPerfil();
+  });
+  ligarConta();
   document.querySelectorAll("#perfil [data-no]").forEach((el) =>
     el.addEventListener("click", () => { $("perfil").hidden = true; abrirTopico(el.dataset.no); }));
 }
+// Foto de perfil: valida tipo/tamanho e reduz pra no máximo 256px,
+// pra caber no estado (local e sincronizado) sem pesar.
+function lerFotoPerfil(arquivo) {
+  return new Promise((resolve, reject) => {
+    if (!["image/png", "image/jpeg", "image/webp"].includes(arquivo.type))
+      return reject(new Error("Foto precisa ser PNG, JPEG ou WebP."));
+    if (arquivo.size > 2 * 1024 * 1024)
+      return reject(new Error("Foto grande demais (máximo 2 MB)."));
+    const img = new Image();
+    const url = URL.createObjectURL(arquivo);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const escala = Math.min(1, 256 / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(img.width * escala));
+      canvas.height = Math.max(1, Math.round(img.height * escala));
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL("image/webp", 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Não consegui ler essa imagem.")); };
+    img.src = url;
+  });
+}
+
+function contaHtml() {
+  const consentiu = consentimentoCookies();
+  if (!conta) return `<h3>Conta (opcional)</h3><p class="meta">Verificando se há servidor de conta…</p>`;
+  if (!conta.backend) return `<h3>Conta (opcional)</h3>
+    <p class="meta">Aqui nesta versão (página estática, ex.: GitHub Pages) não há servidor, então <b>login não funciona aqui</b> — e tudo bem: seu progresso fica salvo neste aparelho. A conta por e-mail funciona quando o Covil Dev roda com o backend próprio (<code>node server/server.js</code> hospedado), aí o progresso sincroniza entre celular e computador.</p>`;
+  if (!conta.contasAtivas) return `<h3>Conta (opcional)</h3>
+    <p class="meta">O servidor está no ar, mas a conta está desligada nele (falta a chave de criptografia <code>COVIL_CHAVE_DADOS</code>). Sem ela a gente não salva dado de ninguém em texto puro. Uso local segue normal.</p>`;
+  if (consentiu === "recusado") return `<h3>Conta (opcional)</h3>
+    <p class="meta">Você recusou os cookies, então fica sem login, só neste aparelho — como combinado. Pra entrar na conta, aceite o cookie essencial de sessão:</p>
+    <div class="controles"><button class="secundario" id="btn-rever-cookies" type="button">Rever cookies</button></div>
+    ${contaMensagem ? `<p class="meta" role="status">${escapar(contaMensagem)}</p>` : ""}`;
+  if (conta.logado) return `<h3>Conta</h3>
+    <p class="meta">Logado como <b>${escapar(conta.email ?? "")}</b>. Progresso e perfil sincronizam criptografados no servidor.</p>
+    <div class="controles"><button class="secundario" id="btn-sair-conta" type="button">Sair da conta</button></div>
+    ${contaMensagem ? `<p class="meta" role="status">${escapar(contaMensagem)}</p>` : ""}`;
+  const cadastrarModo = modoConta === "cadastrar";
+  return `<h3>Conta (opcional)</h3>
+    <p class="meta">Sem conta, tudo fica só neste aparelho. Com conta, progresso e personagem sincronizam entre aparelhos, criptografados no servidor. Só usamos o cookie essencial de sessão, sem rastreamento.</p>
+    <form id="form-conta" class="form-conta">
+      <label>E-mail <input id="conta-email" type="email" autocomplete="email" required maxlength="254"></label>
+      <label>Senha <input id="conta-senha" type="password" autocomplete="${cadastrarModo ? "new-password" : "current-password"}" required minlength="10" maxlength="128"></label>
+      ${cadastrarModo ? `<p class="meta">Senha com pelo menos 10 caracteres. Guarde bem: ainda não há recuperação por e-mail.</p>` : ""}
+      <div class="controles">
+        <button class="primario" type="submit">${cadastrarModo ? "Criar conta" : "Entrar"}</button>
+        <button class="secundario" type="button" id="btn-alternar-conta">${cadastrarModo ? "Já tenho conta" : "Criar conta"}</button>
+      </div>
+    </form>
+    ${contaMensagem ? `<p class="meta" role="status">${escapar(contaMensagem)}</p>` : ""}`;
+}
+
+function ligarConta() {
+  $("btn-rever-cookies")?.addEventListener("click", () => mostrarBannerCookies(true));
+  $("btn-alternar-conta")?.addEventListener("click", () => {
+    modoConta = modoConta === "entrar" ? "cadastrar" : "entrar";
+    contaMensagem = ""; renderPerfil();
+  });
+  $("btn-sair-conta")?.addEventListener("click", async () => {
+    await sair();
+    conta = { ...conta, logado: false, email: null };
+    definirSessaoAtiva(false);
+    contaMensagem = "Você saiu. Seu progresso continua salvo neste aparelho.";
+    aplicarAvatar(); renderPerfil();
+  });
+  $("form-conta")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (consentimentoCookies() !== "aceito") { mostrarBannerCookies(true); return; }
+    const email = $("conta-email").value.trim();
+    const senha = $("conta-senha").value;
+    contaMensagem = "Um instante…"; renderPerfil();
+    try {
+      if (modoConta === "cadastrar") {
+        contaMensagem = await cadastrar(email, senha);
+        modoConta = "entrar";
+      } else {
+        const { email: emailLogado } = await entrar(email, senha);
+        conta = { ...conta, logado: true, email: emailLogado };
+        definirSessaoAtiva(true);
+        contaMensagem = "Entrou. Sincronizando seu progresso…";
+        const sincronizado = await sincronizarEstado(estado).catch(() => null);
+        if (sincronizado) { estado = sincronizado; renderTudo(); }
+        contaMensagem = "Entrou e sincronizou. Bom estudo, " + (nickname() || "Slayer") + ".";
+      }
+    } catch (erro) {
+      contaMensagem = erro.message;
+    }
+    aplicarAvatar(); renderPerfil();
+  });
+}
+
 function renderPerfil() {
   const s = estatisticas(topicos, estado, DESAFIOS, mapaExercicios);
   const titulos = ["Novato do covil", "Explorador", "Caçador de bugs", "Slayer de algoritmos", "Mestre do covil"];
@@ -869,19 +1041,32 @@ function renderPerfil() {
     <p class="meta">Nível ${s.nivel} · ${titulo} · ${s.xp} XP · ofensiva de ${s.ofensiva} dia(s) · ${s.diasAtivos} dias ativos</p>
     <div class="barra"><i style="width:${s.progressoNivel}%"></i></div>
     ${s.diasProva >= 0 ? `<p class="meta">Prova do TCE-GO em 17/01/2027: faltam ${s.diasProva} dias.</p>` : ""}
+    ${contaHtml()}
     ${areasConcluidas().length ? `<button class="fase-bonus" id="btn-fase-bonus-perfil">🎮 Treino temático desbloqueado (${areasConcluidas().length} área(s) concluída(s)) — jogar mini-fase</button>` : `<p class="meta">🎮 Conclui uma área inteira pra desbloquear a mini-fase temática dela. Doom e Freedoom ficam na recompensa, mais abaixo no Perfil.</p>`}
-    <h3>Meu avatar</h3>
+    <h3>Meu personagem</h3>
     <div class="avatar-editor">
-      <span class="avatar-preview" style="--avatar-cor:${escapar(estado.avatar?.cor ?? "#b81f2d")}">
-        <img src="assets/caco.png" alt="Seu avatar Caco">
-        <i>${escapar(estado.avatar?.acessorio ?? "")}</i></span>
+      <span class="avatar-preview" style="--avatar-cor:${escapar(perfil().cor ?? "#b81f2d")}">
+        ${rostoHtml("avatar-rosto")}
+        <i>${escapar(perfil().acessorio ?? "")}</i></span>
       <div>
+        <label class="perfil-campo">Nickname
+          <input id="perfil-nickname" type="text" maxlength="30" placeholder="Ex.: ZeSlayer"
+            value="${escapar(perfil().nickname ?? "")}" autocomplete="nickname"></label>
+        <p class="meta">Personagem de jogo</p>
+        <div class="avatar-opcoes">${Object.entries(PERSONAGENS).map(([id, pers]) =>
+          `<button type="button" class="secundario personagem-opcao ${perfil().personagem === id && !perfil().foto ? "selecionada" : ""}" data-personagem="${id}" aria-pressed="${perfil().personagem === id && !perfil().foto}">${pers.img ? `<img src="${pers.img}" alt="">` : pers.emoji} ${pers.nome}</button>`).join("")}</div>
+        <p class="meta">Foto de perfil (PNG, JPEG ou WebP, até 2 MB; reduzida aqui no aparelho)</p>
+        <div class="controles">
+          <label class="secundario btn-foto">Enviar foto<input id="perfil-foto" type="file" accept="image/png,image/jpeg,image/webp" hidden></label>
+          ${perfil().foto ? `<button type="button" class="secundario" id="btn-remover-foto">Remover foto</button>` : ""}
+        </div>
         <p class="meta">Cor do covil</p>
         <div class="avatar-opcoes">${["#b81f2d","#7d8c3a","#c97a26","#8a5aa0","#3a7d8c","#e8dcc8"].map((c)=>
-          `<button type="button" class="avatar-cor ${(estado.avatar?.cor ?? "#b81f2d") === c ? "selecionada" : ""}" data-avatar-cor="${c}" style="background:${c}" aria-label="Cor ${c}" aria-pressed="${(estado.avatar?.cor ?? "#b81f2d") === c}"></button>`).join("")}</div>
+          `<button type="button" class="avatar-cor ${(perfil().cor ?? "#b81f2d") === c ? "selecionada" : ""}" data-avatar-cor="${c}" style="background:${c}" aria-label="Cor ${c}" aria-pressed="${(perfil().cor ?? "#b81f2d") === c}"></button>`).join("")}</div>
         <p class="meta">Acessório</p>
         <div class="avatar-opcoes">${["","🎧","🕶️","👑","🎩","⚔️"].map((a)=>
-          `<button type="button" class="secundario ${(estado.avatar?.acessorio ?? "") === a ? "selecionada" : ""}" data-avatar-acessorio="${a}" aria-pressed="${(estado.avatar?.acessorio ?? "") === a}">${a || "nenhum"}</button>`).join("")}</div>
+          `<button type="button" class="secundario ${(perfil().acessorio ?? "") === a ? "selecionada" : ""}" data-avatar-acessorio="${a}" aria-pressed="${(perfil().acessorio ?? "") === a}">${a || "nenhum"}</button>`).join("")}</div>
+        <p class="meta">Seu personagem aparece no HUD e na recompensa do Doom, conectado ao seu progresso.</p>
       </div>
     </div>
     <h3>Fases já feitas</h3>
@@ -1039,8 +1224,48 @@ function aplicarHash() {
 }
 window.addEventListener("popstate", aplicarHash);
 onSyncChange?.((ativo) => {
-  $("sync-status").textContent = ativo ? "Sincronizado com o backend do covil." : "";
+  $("sync-status").textContent = ativo ? "Sincronizado com a sua conta do covil." : "";
 });
+/* ---------- banner de cookies ---------- */
+function mostrarBannerCookies(forcar = false) {
+  const banner = $("banner-cookies");
+  if (!banner) return;
+  banner.hidden = !(forcar || !consentimentoCookies());
+}
+$("cookies-aceitar")?.addEventListener("click", async () => {
+  definirConsentimentoCookies("aceito");
+  mostrarBannerCookies();
+  await atualizarConta();
+  if (!$("perfil").hidden) renderPerfil();
+});
+$("cookies-recusar")?.addEventListener("click", async () => {
+  definirConsentimentoCookies("recusado");
+  mostrarBannerCookies();
+  if (conta?.logado) { await sair(); conta = { ...conta, logado: false, email: null }; }
+  definirSessaoAtiva(false);
+  contaMensagem = "Cookies recusados: uso local, sem login. Nada quebrou.";
+  aplicarAvatar();
+  if (!$("perfil").hidden) renderPerfil();
+});
+$("btn-cookies")?.addEventListener("click", () => mostrarBannerCookies(true));
+
+// Descobre backend/conta e, se logado + cookies aceitos, sincroniza.
+async function atualizarConta() {
+  conta = await verificarConta();
+  const podeSincronizar = conta.logado && consentimentoCookies() === "aceito";
+  definirSessaoAtiva(podeSincronizar);
+  aplicarAvatar();
+  if (podeSincronizar) {
+    const sincronizado = await sincronizarEstado(estado).catch(() => null);
+    if (sincronizado) {
+      estado = sincronizado;
+      renderTudo(); aplicarAvatar();
+      if (!$("perfil").hidden) renderPerfil();
+    }
+  }
+  return conta;
+}
+
 async function iniciar() {
   // Lobby limpo: ao abrir, aparecem de imediato as áreas do bloco Base.
   blocoAtivo = "base";
@@ -1058,9 +1283,8 @@ async function iniciar() {
   renderTudo(); aplicarAvatar();
   aplicarHash();
   esconderCarregando();
-  sincronizarEstado(estado).then((sincronizado) => {
-    if (sincronizado) { estado = sincronizado; renderTudo(); aplicarAvatar(); if (!$("perfil").hidden) renderPerfil(); }
-  }).catch(() => null);
+  mostrarBannerCookies();
+  atualizarConta().catch(() => null);
 }
 setTimeout(esconderCarregando, 6000); // garantia
 iniciar();

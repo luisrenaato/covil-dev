@@ -10,16 +10,21 @@
 // Uso:  node server/server.js          (porta 8000, ou $PORT)
 // Veja server/README.md. Sem o servidor, o app funciona igual, só local.
 //
-// Atenção: não há autenticação. Rode apenas na sua máquina ou numa rede de
-// confiança — quem alcança a porta pode ler e sobrescrever o estado salvo
-// e, com a IA configurada, gastar a cota da chave.
+// Conta é opcional: sem login, o app funciona local (localStorage) e o
+// servidor não guarda nada seu. Com login (e-mail + senha), o estado é
+// salvo por usuário, criptografado em repouso (AES-256-GCM, chave só na
+// variável COVIL_CHAVE_DADOS). Sem essa chave, cadastro/login ficam
+// desligados — nunca salvamos dado de conta em texto puro. Veja SECURITY.md.
 
 const http = require("node:http");
+const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 
 const RAIZ = path.resolve(__dirname, ".."); // raiz do repositório
-const ARQUIVO_ESTADO = path.join(__dirname, "estado.json");
+const ARQUIVO_CONTAS = path.join(__dirname, "dados-contas.json"); // fora do Git
+const SESSAO_DIAS = 30;
+const COOKIE_SESSAO = "covil_sessao";
 const LIMITE_CORPO = 2 * 1024 * 1024; // ~2 MB, folga de sobra para o estado
 const PORTA = Number(process.env.PORT) || 8000;
 const TEMPO_LIMITE_IA_MS = 30 * 1000; // teto de espera pela IA com chave
@@ -57,7 +62,7 @@ const HEADERS_SEGURANCA = {
 // Não é defesa contra ataque distribuído; é freio contra abuso acidental
 // e contra gastar a cota da IA. Atrás de proxy, ajuste com cuidado:
 // X-Forwarded-For só é confiável se o proxy for seu.
-const LIMITES_ROTA = { "/api/caco": 20, "/api/estado": 120 };
+const LIMITES_ROTA = { "/api/caco": 20, "/api/estado": 120, "/api/conta/login": 10, "/api/conta/cadastro": 10, "/api/conta/logout": 30 };
 const janelas = new Map();
 function rateLimitOk(req, rota) {
   const limite = LIMITES_ROTA[rota];
@@ -98,45 +103,254 @@ const TIPOS = {
   ".woff2": "font/woff2",
 };
 
-function responderJson(res, status, objeto) {
+function responderJson(res, status, objeto, headersExtras = {}) {
   const corpo = JSON.stringify(objeto);
   res.writeHead(status, {
     ...HEADERS_SEGURANCA,
     "Content-Type": "application/json; charset=utf-8",
     "Content-Length": Buffer.byteLength(corpo),
     "Cache-Control": "no-store",
+    ...headersExtras,
   });
   res.end(corpo);
 }
 
-/* ---------------- API de estado ---------------- */
 
-function lerEstadoSalvo() {
-  try {
-    const dados = JSON.parse(fs.readFileSync(ARQUIVO_ESTADO, "utf8"));
-    return dados && typeof dados === "object" && !Array.isArray(dados) ? dados : {};
-  } catch {
-    return {}; // arquivo ainda não existe (ou está ilegível): estado vazio
+/* ---------------- contas opcionais (e-mail + senha) ----------------
+   - Senha: scrypt com salt aleatório por usuário (nunca texto puro).
+   - Sessão: token aleatório de 32 bytes no cookie HttpOnly; no servidor
+     guardamos só o HASH do token, com expiração. Vazou o arquivo, não
+     dá pra forjar sessão nem ler senha.
+   - Dados do usuário (estado + perfil): AES-256-GCM com chave de 32 bytes
+     vinda SÓ de COVIL_CHAVE_DADOS (base64 ou hex). Sem chave válida,
+     conta fica desligada (503) em vez de salvar em texto puro.
+   - E-mail não fica em texto puro no disco: a busca é por HMAC do e-mail
+     normalizado; o e-mail em si vai dentro do bloco criptografado. */
+
+function chaveDados() {
+  const bruta = (process.env.COVIL_CHAVE_DADOS || "").trim();
+  if (!bruta) return null;
+  let chave = null;
+  if (/^[0-9a-fA-F]{64}$/.test(bruta)) chave = Buffer.from(bruta, "hex");
+  else {
+    try { chave = Buffer.from(bruta, "base64"); } catch { chave = null; }
   }
+  return chave && chave.length === 32 ? chave : null;
+}
+const contasAtivas = () => Boolean(chaveDados());
+const sha256 = (texto) => crypto.createHash("sha256").update(texto).digest("hex");
+const idDoEmail = (email) =>
+  crypto.createHmac("sha256", chaveDados()).update(email).digest("hex");
+
+function cifrarDados(idUsuario, objeto) {
+  const iv = crypto.randomBytes(12);
+  const cifra = crypto.createCipheriv("aes-256-gcm", chaveDados(), iv);
+  cifra.setAAD(Buffer.from(idUsuario));
+  const conteudo = Buffer.concat([
+    cifra.update(JSON.stringify(objeto), "utf8"), cifra.final(),
+  ]);
+  return { iv: iv.toString("base64"), tag: cifra.getAuthTag().toString("base64"),
+           conteudo: conteudo.toString("base64") };
+}
+function decifrarDados(idUsuario, bloco) {
+  if (!bloco) return null;
+  const decifra = crypto.createDecipheriv(
+    "aes-256-gcm", chaveDados(), Buffer.from(bloco.iv, "base64"));
+  decifra.setAAD(Buffer.from(idUsuario));
+  decifra.setAuthTag(Buffer.from(bloco.tag, "base64"));
+  const texto = Buffer.concat([
+    decifra.update(Buffer.from(bloco.conteudo, "base64")), decifra.final(),
+  ]).toString("utf8");
+  return JSON.parse(texto);
 }
 
-// Escritas em fila: dois PUTs ao mesmo tempo não se atropelam.
-let filaDeEscrita = Promise.resolve();
-
-function salvarEstado(estado) {
-  const escrita = filaDeEscrita.then(async () => {
-    // Escrita atômica: grava num temporário no mesmo diretório e renomeia,
-    // então uma queda no meio do caminho nunca deixa o estado.json truncado.
-    const temporario = path.join(
-      __dirname,
-      `.estado.json.tmp-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-    );
-    await fs.promises.writeFile(temporario, JSON.stringify(estado), "utf8");
-    await fs.promises.rename(temporario, ARQUIVO_ESTADO);
+function lerContas() {
+  try {
+    const dados = JSON.parse(fs.readFileSync(ARQUIVO_CONTAS, "utf8"));
+    if (dados && typeof dados === "object" && dados.usuarios) return dados;
+  } catch { /* ainda não existe */ }
+  return { versao: 1, usuarios: {} };
+}
+let filaContas = Promise.resolve();
+// Muta o banco de contas em fila (sem corrida entre requisições) e persiste.
+async function comContas(mutador) {
+  let resultado;
+  const tarefa = filaContas.then(async () => {
+    const contas = lerContas();
+    resultado = mutador(contas);
+    if (resultado?.salvar) {
+      const temporario = path.join(__dirname,
+        `.dados-contas.json.tmp-${process.pid}-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`);
+      await fs.promises.writeFile(temporario, JSON.stringify(contas),
+        { encoding: "utf8", mode: 0o600 });
+      await fs.promises.rename(temporario, ARQUIVO_CONTAS);
+    }
   });
-  // A fila segue viva mesmo se uma escrita falhar; o erro vai para quem chamou.
-  filaDeEscrita = escrita.catch(() => {});
-  return escrita;
+  filaContas = tarefa.catch(() => {});
+  await tarefa;
+  return resultado;
+}
+
+const SCRYPT = { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
+function hashSenha(senha, salt = crypto.randomBytes(16)) {
+  return new Promise((resolve, reject) =>
+    crypto.scrypt(senha, salt, 64, SCRYPT, (erro, derivado) =>
+      erro ? reject(erro)
+           : resolve({ salt: salt.toString("base64"),
+                       hash: derivado.toString("base64"), ...SCRYPT, maxmem: undefined })));
+}
+async function senhaConfere(senha, registro) {
+  const derivado = await new Promise((resolve, reject) =>
+    crypto.scrypt(senha, Buffer.from(registro.salt, "base64"), 64,
+      { N: registro.N, r: registro.r, p: registro.p, maxmem: SCRYPT.maxmem },
+      (erro, d) => (erro ? reject(erro) : resolve(d))));
+  const esperado = Buffer.from(registro.hash, "base64");
+  return derivado.length === esperado.length &&
+    crypto.timingSafeEqual(derivado, esperado);
+}
+// Hash descartável para gastar o mesmo tempo quando o e-mail não existe
+// (não entrega, pelo relógio, se a conta existe ou não).
+const HASH_FALSO = { salt: Buffer.alloc(16, 7).toString("base64"),
+  hash: Buffer.alloc(64, 9).toString("base64"), N: SCRYPT.N, r: SCRYPT.r, p: SCRYPT.p };
+
+const emailValido = (e) => typeof e === "string" && e.length <= 254 &&
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+const normalizarEmail = (e) => e.trim().toLowerCase();
+const senhaValida = (s) => typeof s === "string" && s.length >= 10 && s.length <= 128;
+
+function httpsNaFrente(req) {
+  // Secure só sob HTTPS de verdade. Atrás de proxy reverso seu, defina
+  // COVIL_COOKIE_SECURE=1 (não confiamos em X-Forwarded-For/Proto de estranho).
+  return Boolean(req.socket.encrypted) || process.env.COVIL_COOKIE_SECURE === "1";
+}
+function cookieSessao(req, token, maxAgeSegundos) {
+  return `${COOKIE_SESSAO}=${token}; HttpOnly; SameSite=Lax; Path=/; ` +
+    `Max-Age=${maxAgeSegundos}${httpsNaFrente(req) ? "; Secure" : ""}`;
+}
+function tokenDaRequisicao(req) {
+  for (const parte of String(req.headers.cookie || "").split(";")) {
+    const [nome, ...resto] = parte.trim().split("=");
+    if (nome === COOKIE_SESSAO) return resto.join("=");
+  }
+  return "";
+}
+// Devolve { id, usuario } da sessão válida, ou null. Limpa sessão vencida.
+function usuarioDaSessao(req) {
+  if (!contasAtivas()) return null;
+  const token = tokenDaRequisicao(req);
+  if (!token) return null;
+  const hashToken = sha256(token);
+  const contas = lerContas();
+  for (const [id, usuario] of Object.entries(contas.usuarios)) {
+    const sessao = usuario.sessoes?.[hashToken];
+    if (sessao && sessao.expira > Date.now()) return { id, usuario };
+  }
+  return null;
+}
+// Anti-CSRF além do SameSite=Lax: mutação exige header próprio (site de
+// terceiro não consegue mandar sem preflight) e Origin, se vier, do mesmo host.
+function csrfOk(req) {
+  if (req.headers["x-covil-conta"] !== "1") return false;
+  const origem = req.headers.origin;
+  if (!origem) return true;
+  try { return new URL(origem).host === req.headers.host; } catch { return false; }
+}
+const ERRO_GENERICO_LOGIN = "E-mail ou senha não conferem. Confere e tenta de novo.";
+const MSG_CADASTRO = "Se esse e-mail puder ser cadastrado, a conta foi criada. Agora é só entrar com e-mail e senha.";
+
+function receberCadastro(req, res) {
+  const erro = (status, msg) => responderJson(res, status, { ok: false, erro: msg });
+  if (!contasAtivas())
+    return erro(503, "Conta desligada neste servidor (falta a chave de criptografia). O app segue funcionando local, sem login.");
+  lerJson(req, res, erro, async (dados) => {
+    const email = normalizarEmail(String(dados?.email ?? ""));
+    const senha = dados?.senha;
+    if (!emailValido(email)) return erro(400, "E-mail inválido.");
+    if (!senhaValida(senha)) return erro(400, "Senha precisa ter de 10 a 128 caracteres.");
+    const id = idDoEmail(email);
+    const jaExiste = Boolean(lerContas().usuarios[id]);
+    // Mesmo trabalho (scrypt) exista ou não a conta, e mesma resposta:
+    // ninguém descobre por aqui quais e-mails têm conta (anti-enumeração).
+    const registro = await hashSenha(senha);
+    if (!jaExiste) {
+      await comContas((contas) => {
+        if (contas.usuarios[id]) return { salvar: false };
+        contas.usuarios[id] = {
+          senha: registro, criadoEm: new Date().toISOString(), sessoes: {},
+          dados: cifrarDados(id, { email, estado: null }),
+        };
+        return { salvar: true };
+      });
+    }
+    responderJson(res, 201, { ok: true, mensagem: MSG_CADASTRO });
+  });
+}
+
+function receberLogin(req, res) {
+  const erro = (status, msg) => responderJson(res, status, { ok: false, erro: msg });
+  if (!contasAtivas())
+    return erro(503, "Conta desligada neste servidor (falta a chave de criptografia). O app segue funcionando local, sem login.");
+  lerJson(req, res, erro, async (dados) => {
+    const email = normalizarEmail(String(dados?.email ?? ""));
+    const senha = typeof dados?.senha === "string" ? dados.senha : "";
+    const id = emailValido(email) ? idDoEmail(email) : null;
+    const usuario = id ? lerContas().usuarios[id] : null;
+    const confere = await senhaConfere(senha || "senha-invalida",
+      usuario?.senha ?? HASH_FALSO).catch(() => false);
+    if (!usuario || !confere) return erro(401, ERRO_GENERICO_LOGIN);
+    const token = crypto.randomBytes(32).toString("base64url");
+    const expira = Date.now() + SESSAO_DIAS * 24 * 60 * 60 * 1000;
+    await comContas((contas) => {
+      const u = contas.usuarios[id];
+      if (!u) return { salvar: false };
+      u.sessoes ??= {};
+      for (const [h, s] of Object.entries(u.sessoes))
+        if (s.expira <= Date.now()) delete u.sessoes[h];
+      u.sessoes[sha256(token)] = { criadaEm: Date.now(), expira };
+      return { salvar: true };
+    });
+    let emailSalvo = email;
+    try { emailSalvo = decifrarDados(id, usuario.dados)?.email ?? email; } catch { /* mantém */ }
+    responderJson(res, 200, { ok: true, logado: true, email: emailSalvo },
+      { "Set-Cookie": cookieSessao(req, token, SESSAO_DIAS * 24 * 60 * 60) });
+  });
+}
+
+async function receberLogout(req, res) {
+  const token = tokenDaRequisicao(req);
+  if (token && contasAtivas()) {
+    const hashToken = sha256(token);
+    await comContas((contas) => {
+      let mudou = false;
+      for (const usuario of Object.values(contas.usuarios))
+        if (usuario.sessoes?.[hashToken]) { delete usuario.sessoes[hashToken]; mudou = true; }
+      return { salvar: mudou };
+    });
+  }
+  responderJson(res, 200, { ok: true, logado: false },
+    { "Set-Cookie": cookieSessao(req, "", 0) });
+}
+
+function responderConta(req, res) {
+  const sessao = usuarioDaSessao(req);
+  if (!sessao)
+    return responderJson(res, 200,
+      { ok: true, logado: false, contasAtivas: contasAtivas() });
+  let email = null;
+  try { email = decifrarDados(sessao.id, sessao.usuario.dados)?.email ?? null; }
+  catch { /* chave trocada: sessão vale, e-mail não decifra */ }
+  responderJson(res, 200,
+    { ok: true, logado: true, contasAtivas: true, email });
+}
+
+/* ---------------- API de estado (por usuário, criptografado) ---------------- */
+
+function lerEstadoDoUsuario(sessao) {
+  try {
+    return decifrarDados(sessao.id, sessao.usuario.dados)?.estado ?? {};
+  } catch {
+    return {}; // chave trocada/corrompido: não vaza nada, começa vazio
+  }
 }
 
 // Lê o corpo da requisição (com o mesmo limite para todas as rotas) e
@@ -173,35 +387,56 @@ function lerJson(req, res, responderErro, aoLer) {
   });
 }
 
-function receberEstado(req, res) {
+function validarEstado(estado) {
+  if (!estado || typeof estado !== "object" || Array.isArray(estado))
+    return "o estado deve ser um objeto JSON";
+  const secoesObjeto = ["topicos", "flashcards", "pratica", "historico", "avatar", "perfil"];
+  const secoesLista = ["cardsProprios", "cacoMensagens"];
+  for (const [chave, valor] of Object.entries(estado)) {
+    if (secoesObjeto.includes(chave)) {
+      if (!valor || typeof valor !== "object" || Array.isArray(valor))
+        return `seção ${chave} deve ser objeto`;
+    } else if (secoesLista.includes(chave)) {
+      if (!Array.isArray(valor) || valor.length > 5000)
+        return `seção ${chave} deve ser lista`;
+    } else return `seção desconhecida: ${chave}`;
+  }
+  // Perfil: nickname curto, personagem conhecido, foto pequena e de imagem.
+  const perfil = estado.perfil;
+  if (perfil) {
+    if (perfil.nickname !== undefined &&
+        (typeof perfil.nickname !== "string" || perfil.nickname.length > 30))
+      return "nickname deve ter até 30 caracteres";
+    if (perfil.personagem !== undefined &&
+        !["caco", "slayer", "imp", "cacodemon", "esqueleto"].includes(perfil.personagem))
+      return "personagem desconhecido";
+    if (perfil.foto) {
+      if (typeof perfil.foto !== "string" || perfil.foto.length > 400_000 ||
+          !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(perfil.foto))
+        return "foto deve ser imagem png/jpeg/webp pequena";
+    }
+  }
+  if (JSON.stringify(estado).length > 1_500_000) return "estado grande demais";
+  return null;
+}
+
+function receberEstado(req, res, sessao) {
   const responderErro = (status, erro) => responderJson(res, status, { ok: false, erro });
   lerJson(req, res, responderErro, async (estado) => {
-    if (!estado || typeof estado !== "object" || Array.isArray(estado)) {
-      return responderErro(400, "o estado deve ser um objeto JSON");
-    }
-    // Validação de payload: só seções conhecidas, com os tipos esperados.
-    // Chave estranha ou tipo errado é recusado, não salvo.
-    const secoesObjeto = ["topicos", "flashcards", "pratica", "historico", "avatar"];
-    const secoesLista = ["cardsProprios", "cacoMensagens"];
-    for (const [chave, valor] of Object.entries(estado)) {
-      if (secoesObjeto.includes(chave)) {
-        if (!valor || typeof valor !== "object" || Array.isArray(valor))
-          return responderErro(400, `seção ${chave} deve ser objeto`);
-      } else if (secoesLista.includes(chave)) {
-        if (!Array.isArray(valor) || valor.length > 5000)
-          return responderErro(400, `seção ${chave} deve ser lista`);
-      } else {
-        return responderErro(400, `seção desconhecida: ${chave}`);
-      }
-    }
-    if (JSON.stringify(estado).length > 1_500_000) {
-      return responderErro(413, "estado grande demais");
-    }
+    const problema = validarEstado(estado);
+    if (problema) return responderErro(problema.includes("grande") ? 413 : 400, problema);
     try {
-      await salvarEstado(estado);
+      await comContas((contas) => {
+        const usuario = contas.usuarios[sessao.id];
+        if (!usuario) return { salvar: false };
+        let email = null;
+        try { email = decifrarDados(sessao.id, usuario.dados)?.email ?? null; } catch { /* */ }
+        usuario.dados = cifrarDados(sessao.id, { email, estado });
+        return { salvar: true };
+      });
       responderJson(res, 200, { ok: true });
     } catch (erro) {
-      console.error("Falha ao salvar o estado:", erro.message);
+      console.error("Falha ao salvar o estado:", erro.name);
       responderErro(500, "não foi possível salvar o estado");
     }
   });
@@ -420,9 +655,31 @@ const servidor = http.createServer((req, res) => {
     if (req.method !== "GET") return responderJson(res, 405, { ok: false, erro: "método não permitido" });
     return responderJson(res, 200, { ok: true });
   }
+  if (pathname === "/api/conta") {
+    if (req.method === "GET") return responderConta(req, res);
+    return responderJson(res, 405, { ok: false, erro: "método não permitido" });
+  }
+  if (["/api/conta/cadastro", "/api/conta/login", "/api/conta/logout"].includes(pathname)) {
+    if (req.method !== "POST")
+      return responderJson(res, 405, { ok: false, erro: "método não permitido" });
+    if (!csrfOk(req))
+      return responderJson(res, 403, { ok: false, erro: "requisição recusada" });
+    if (pathname.endsWith("cadastro")) return receberCadastro(req, res);
+    if (pathname.endsWith("login")) return receberLogin(req, res);
+    return receberLogout(req, res);
+  }
   if (pathname === "/api/estado") {
-    if (req.method === "GET") return responderJson(res, 200, lerEstadoSalvo());
-    if (req.method === "PUT") return receberEstado(req, res);
+    // Estado no servidor é por conta: sem sessão, nada é lido nem salvo
+    // aqui (o app segue local no navegador, como sempre).
+    const sessao = usuarioDaSessao(req);
+    if (!sessao)
+      return responderJson(res, 401, { ok: false, erro: "entre na sua conta para sincronizar" });
+    if (req.method === "GET") return responderJson(res, 200, lerEstadoDoUsuario(sessao));
+    if (req.method === "PUT") {
+      if (!csrfOk(req))
+        return responderJson(res, 403, { ok: false, erro: "requisição recusada" });
+      return receberEstado(req, res, sessao);
+    }
     return responderJson(res, 405, { ok: false, erro: "método não permitido" });
   }
   if (pathname === "/api/caco") {
@@ -445,5 +702,7 @@ servidor.listen(PORTA, () => {
     : config.gratisLigado
       ? "IA do Caco no modo gratuito sem chave (instável; chave própria é o caminho confiável)"
       : "IA do Caco desligada (respostas locais)";
-  console.log(`Covil Dev no ar: http://localhost:${PORTA} (estado em server/estado.json; ${ia})`);
+  console.log(`Covil Dev no ar: http://localhost:${PORTA} (${contasAtivas()
+    ? "conta opcional ativa, dados criptografados em server/dados-contas.json"
+    : "conta desligada: defina COVIL_CHAVE_DADOS para ativar login; uso local normal"}; ${ia})`);
 });
