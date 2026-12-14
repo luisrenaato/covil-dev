@@ -170,3 +170,11 @@ MIT. Use, copie, adapte e compartilhe.
 
 O botão **JOGAR DOOM** roda, dentro do próprio app e sem site intermediário, o episódio shareware do Doom (v1.9, `DOOM.EXE` + `DOOM1.WAD`, obtido do arquivo idgames `doom19s.zip`), que a id Software liberou para redistribuição como shareware. O bundle fica em `assets/doom-shareware.jsdos` (cerca de 2,1 MB, com o `README.TXT` original) e é executado pelo [js-dos](https://js-dos.com/) v8 (DOSBox em WebAssembly, carregado do CDN oficial só ao clicar). Não é o Doom comercial completo, não contém WAD registrado e não tem afiliação com a id Software. Controles: setas anda e vira, Ctrl atira, Espaço usa/abre, Shift corre, vírgula/ponto desliza, 1–7 troca de arma, Esc menu, Tab mapa; no celular, controles na tela do player.
 
+
+
+## Como rodar localmente
+
+1. Clone o repositório: `git clone https://github.com/luisrenaato/covil-dev.git`
+2. Entre na pasta do projeto: `cd covil-dev`
+3. Abra o arquivo `index.html` no navegador ou inicie um servidor local simples, por exemplo `python -m http.server 8000` ou `npx serve .`
+4. Acesse o endereço local exibido (geralmente http://localhost:8000) para usar o app.
