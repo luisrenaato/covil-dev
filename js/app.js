@@ -1,12 +1,12 @@
 // Covil Dev — app principal: tópicos, flashcards e prática.
 // Sem framework, sem build: abre com qualquer servidor estático.
 import { BLOCOS, carregarTopicos } from "./dados.js?v=20261212ai";
-import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange, definirSessaoAtiva, exportarEstado, importarEstado } from "./estado.js?v=20261212bm";
+import { carregarEstado, salvarEstado, sincronizarEstado, onSyncChange, definirSessaoAtiva, exportarEstado, importarEstado } from "./estado.js?v=20261217a";
 import { consentimentoCookies, definirConsentimentoCookies, verificarConta, cadastrar, entrar, sair } from "./conta.js?v=20261212ai";
 import { carregarExercicios, exerciciosDoTopico } from "./exercicios.js?v=20261212ai";
 import { gerarCards, filaDoDia, avaliar, cardsLiberados, LIMITE_NOVOS_DIA } from "./flashcards.js?v=20261212bm";
-import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261212ai";
-import { estatisticas, perguntarAoCaco } from "./caco.js?v=20261212ai";
+import { DESAFIOS, rodarTestes, rodarTestesPython } from "./pratica.js?v=20261218a";
+import { estatisticas, perguntarAoCaco, chaveDiaLocal } from "./caco.js?v=20261218a";
 import { gerarAtividade, corrigirResposta, corrigirObjetiva, avaliarNivel, registrarTentativa, podeConcluir, NOTA_MINIMA_CONCLUSAO } from "./atividade.js?v=20261212bm";
 import { criarJogo, temaDoJogo } from "./jogo.js?v=20261212ai";
 import { limitarBolinha, grudarBorda, posicaoPainel } from "./caco-posicao.js?v=20261212ai";
@@ -38,8 +38,7 @@ const estadoTopico = (id) => (estado.topicos[id] ??= {
 const salvar = () => salvarEstado(estado);
 // Registra atividade do dia (ofensiva e evolução no Perfil/Desempenho).
 function registrarAtividade() {
-  const agora = new Date();
-  const hoje = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}-${String(agora.getDate()).padStart(2, "0")}`;
+  const hoje = chaveDiaLocal();
   estado.historico ??= {};
   estado.historico[hoje] = (estado.historico[hoje] ?? 0) + 1;
 }
@@ -1142,7 +1141,7 @@ function ligarQuestao(q, s) {
       caixa.querySelector(".feedback").innerHTML = "<p>Rodando testes…</p>";
       const resultados = q.desafio.linguagem === "Python"
         ? await rodarTestesPython(q.desafio, resposta)
-        : rodarTestes(q.desafio, resposta);
+        : await rodarTestes(q.desafio, resposta);
       e.target.disabled = false;
       const passaram = resultados.filter((r) => r.ok).length;
       const notaCodigo = resultados.length ? Math.round((passaram / resultados.length) * 100) : 0;
@@ -1259,12 +1258,12 @@ function renderMeusCards() {
   const meus = estado.cardsProprios;
   $("meus-cards").innerHTML = meus.length
     ? `<h3>Meus cards (${meus.length})</h3>` + meus.map((c) => `
-      <article class="topico" data-card="${c.id}">
+      <article class="topico" data-card="${escapar(c.id)}">
         <b>${escapar(c.frente)}</b>
         <p class="meta">${escapar(c.verso)}</p>
         <div class="controles">
-          <button class="secundario" data-editar="${c.id}" aria-label="Editar card: ${escapar(c.frente)}">Editar</button>
-          <button class="secundario" data-excluir="${c.id}" aria-label="Excluir card: ${escapar(c.frente)}">Excluir</button>
+          <button class="secundario" data-editar="${escapar(c.id)}" aria-label="Editar card: ${escapar(c.frente)}">Editar</button>
+          <button class="secundario" data-excluir="${escapar(c.id)}" aria-label="Excluir card: ${escapar(c.frente)}">Excluir</button>
         </div>
       </article>`).join("")
     : "";
@@ -1376,9 +1375,12 @@ function iniciarSimulado(sim, revisao = false) {
     const resta = Math.max(0, duracao - Math.floor((Date.now() - simuladoInicio) / 1000));
     const el = $("simulado-tempo"); if (el) el.textContent = formatarTempo(resta);
     if (estado.simuladoEmAndamento && simuladoAtual === sim) {
-      estado.simuladoEmAndamento.decorridoSegundos =
-        Math.floor((Date.now() - simuladoInicio) / 1000);
-      salvar();
+      const decorrido = Math.floor((Date.now() - simuladoInicio) / 1000);
+      estado.simuladoEmAndamento.decorridoSegundos = decorrido;
+      // Salvar a cada segundo resetava o debounce de sincronização (800ms)
+      // e o envio nunca disparava durante a prova; resposta já salva no
+      // "change", aqui basta gravar o tempo decorrido a cada 15s.
+      if (decorrido > 0 && decorrido % 15 === 0) salvar();
     }
     if (!resta) { clearInterval(simuladoTimer); $("btn-corrigir-simulado")?.click(); }
   }, 1000);
@@ -1570,7 +1572,7 @@ function abrirDesafio(id) {
     await visualizarExecucao(d, $("editor").value);
     const resultados = d.linguagem === "Python"
       ? await rodarTestesPython(d, $("editor").value)
-      : rodarTestes(d, $("editor").value);
+      : await rodarTestes(d, $("editor").value);
     // Testes como inimigos da fase: caem um a um; o que falha mostra onde quebrou.
     const arena = $("arena");
     arena.innerHTML = `<p class="arena-titulo">INIMIGOS DA FASE — ${resultados.length} testes</p><div class="inimigos">${resultados.map((r,i)=>`<span class="inimigo" data-inimigo="${i}"><img src="assets/caras/cansado.png?v=20261212ai" alt=""><small>${i+1}</small></span>`).join("")}</div><div id="arena-log"></div>`;
@@ -2081,7 +2083,7 @@ function renderCaco() {
   const mensagens = estado.cacoMensagens ?? [];
   $("caco-corpo").innerHTML = `<div class="caco-mensagens">${
     mensagens.length
-      ? mensagens.map((m) => `<div class="msg ${m.autor}">${escapar(m.texto)}</div>`).join("")
+      ? mensagens.map((m) => `<div class="msg ${m.autor === "eu" ? "eu" : "caco"}">${escapar(m.texto)}</div>`).join("")
       : `<div class="msg caco">Fala. Sou o Caco, acompanho seu desempenho aqui no covil e tiro suas dúvidas da trilha. Pergunta o que estudar hoje ou pede um teste.</div>`
   }</div>`;
   $("caco-corpo").scrollTop = $("caco-corpo").scrollHeight;

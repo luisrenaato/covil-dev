@@ -81,13 +81,35 @@ function sanearSimuladoEmAndamento(valor) {
     revisao: Boolean(valor.revisao) };
 }
 
+// Cards próprios e mensagens do Caco podem vir de backup importado ou do
+// servidor: nunca confiar em id/autor crus (vão parar em atributo/classe no
+// innerHTML). Id fora do padrão ganha um novo (o conteúdo do card fica);
+// autor fora de "eu" vira "caco"; conversa fica nas últimas 60, como no app.
+const ID_SEGURO = /^[A-Za-z0-9_-]{1,80}$/;
+function sanearCardsEMensagens(estado) {
+  const vistos = new Set();
+  estado.cardsProprios = (Array.isArray(estado.cardsProprios) ? estado.cardsProprios : [])
+    .filter((c) => c && typeof c.frente === "string" && typeof c.verso === "string")
+    .map((c, i) => {
+      let id = typeof c.id === "string" && ID_SEGURO.test(c.id) ? c.id : `proprio-importado-${i}`;
+      while (vistos.has(id)) id = `${id}-2`;
+      vistos.add(id);
+      return { ...c, id, bloco: typeof c.bloco === "string" ? c.bloco : "" };
+    });
+  estado.cacoMensagens = (Array.isArray(estado.cacoMensagens) ? estado.cacoMensagens : [])
+    .filter((m) => m && typeof m.texto === "string")
+    .slice(-60)
+    .map((m) => ({ autor: m.autor === "eu" ? "eu" : "caco", texto: m.texto.slice(0, 8000) }));
+  return estado;
+}
+
 export function carregarEstado() {
   try {
     const bruto = localStorage.getItem(CHAVE);
     if (!bruto) return structuredClone(padrao);
     const carregado = { ...structuredClone(padrao), ...JSON.parse(bruto) };
     carregado.simuladoEmAndamento = sanearSimuladoEmAndamento(carregado.simuladoEmAndamento);
-    return carregado;
+    return sanearCardsEMensagens(carregado);
   } catch {
     return structuredClone(padrao);
   }
@@ -211,7 +233,7 @@ function mesclar(local, servidor) {
   mesclado.cacoMensagens =
     (servidor?.cacoMensagens?.length ?? 0) > (local?.cacoMensagens?.length ?? 0)
       ? servidor.cacoMensagens : (local?.cacoMensagens ?? []);
-  return mesclado;
+  return sanearCardsEMensagens(mesclado);
 }
 
 /* ---------- exportar / importar progresso ----------
@@ -264,8 +286,7 @@ export function importarEstado(texto) {
   for (const secao of ["simulados", "discursivas"])
     estado[secao] = Array.isArray(estado[secao])
       ? estado[secao].filter((x) => x && typeof x === "object") : [];
-  estado.cardsProprios = estado.cardsProprios
-    .filter((c) => c && typeof c.frente === "string" && typeof c.verso === "string");
+  sanearCardsEMensagens(estado);
   for (const secao of ["flashcards", "pratica"]) {
     for (const [id, valor] of Object.entries(estado[secao]))
       if (!valor || typeof valor !== "object") delete estado[secao][id];

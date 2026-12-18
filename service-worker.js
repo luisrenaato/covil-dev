@@ -7,6 +7,9 @@
 //   como reserva offline.
 // - JS/CSS/dados: stale-while-revalidate — abre na hora do cache e
 //   busca a versão nova em segundo plano pra próxima abertura.
+// - URL versionada (?v=...) sem entrada exata no cache: rede primeiro,
+//   porque o ?v= novo existe justamente pra pegar a versão nova; a
+//   entrada sem query do precache só entra como reserva offline.
 // - Imagens/ícones: cache primeiro (são arte, mudam pouco).
 // - NUNCA cacheia API/conta (/api/*), requisição não-GET, outro domínio
 //   nem o bundle do Doom (assets/doom-shareware.jsdos, ~2 MB sob demanda).
@@ -17,7 +20,7 @@
 // {tipo:"ATUALIZAR_AGORA"} -> skipWaiting) quando a pessoa aceita.
 // Ao publicar mudança em arquivo precacheado, suba a VERSAO abaixo.
 
-const VERSAO = "v5-20261212";
+const VERSAO = "v9-20261218";
 const CACHE = `covil-dev-${VERSAO}`;
 
 const PRECACHE = [
@@ -57,6 +60,7 @@ const PRECACHE = [
   "./assets/icone-180.png",
   "./assets/icone-192.png",
   "./assets/icone-512.png",
+  "./assets/icone-maskable-512.png",
   "./assets/tijolo-pixel.svg",
   "./assets/ceu-pixel.svg",
   "./assets/fundo-pixel.svg",
@@ -129,7 +133,10 @@ self.addEventListener("fetch", (evento) => {
       try {
         return await guardar(request, await fetch(request));
       } catch {
-        return (await caches.match("./index.html", { ignoreSearch: true }))
+        // Só o cache desta versão: o precache de uma atualização ainda
+        // esperando não pode vazar pra página antiga (HTML/JS misturados).
+        const cache = await caches.open(CACHE);
+        return (await cache.match("./index.html", { ignoreSearch: true }))
           ?? Response.error();
       }
     })());
@@ -139,15 +146,22 @@ self.addEventListener("fetch", (evento) => {
   const ehImagem = request.destination === "image"
     || /\.(png|jpe?g|gif|svg|webp|ico)$/.test(url.pathname);
   evento.respondWith((async () => {
-    const emCache = await caches.match(request, { ignoreSearch: true });
-    if (ehImagem && emCache) return emCache;
+    // Só o cache desta versão (ver navegação acima).
+    const cache = await caches.open(CACHE);
+    const exato = await cache.match(request);
+    if (ehImagem && exato) return exato;
     const daRede = fetch(request)
       .then((resposta) => guardar(request, resposta))
       .catch(() => null);
-    if (emCache) {
+    if (exato) {
       evento.waitUntil(daRede); // revalida em segundo plano
-      return emCache;
+      return exato;
     }
-    return (await daRede) ?? Response.error();
+    // Sem entrada exata (ex.: app.js?v=novo contra o precache sem query):
+    // rede primeiro pra o ?v= valer; offline, cai pra entrada sem query.
+    const resposta = await daRede;
+    if (resposta) return resposta;
+    return (await cache.match(request, { ignoreSearch: true }))
+      ?? Response.error();
   })());
 });

@@ -14,6 +14,14 @@ import { gerarObjetivas } from "./atividade.js";
 
 const PROVA_TCE = new Date("2027-01-17T00:00:00");
 
+// Chave do dia no fuso LOCAL (AAAA-MM-DD), igual à que registrarAtividade()
+// grava no historico. toISOString() é UTC: depois das 21h no Brasil ele já
+// aponta o dia seguinte e a ofensiva lia como quebrada.
+export function chaveDiaLocal(data = new Date()) {
+  const p = (n) => String(n).padStart(2, "0");
+  return `${data.getFullYear()}-${p(data.getMonth() + 1)}-${p(data.getDate())}`;
+}
+
 export function diasParaProva() {
   return Math.ceil((PROVA_TCE - new Date()) / 86400000);
 }
@@ -79,10 +87,10 @@ export function estatisticas(topicos, estado, desafios, mapaExercicios) {
   let ofensiva = 0;
   const cursor = new Date();
   for (;;) {
-    const chave = cursor.toISOString().slice(0, 10);
+    const chave = chaveDiaLocal(cursor);
     if (!historico[chave]) {
       if (ofensiva === 0) { cursor.setDate(cursor.getDate() - 1); 
-        if (!historico[cursor.toISOString().slice(0, 10)]) break; else continue; }
+        if (!historico[chaveDiaLocal(cursor)]) break; else continue; }
       break;
     }
     ofensiva++;
@@ -98,7 +106,7 @@ export function estatisticas(topicos, estado, desafios, mapaExercicios) {
   const progressoNivel = Math.round(((xp - xpNivelAtual) / (xpProximoNivel - xpNivelAtual)) * 100);
   const ultimos7Dias = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(); d.setDate(d.getDate() - (6 - i));
-    const data = d.toISOString().slice(0, 10);
+    const data = chaveDiaLocal(d);
     return { data, rotulo: "DSTQQSS"[d.getDay()], acoes: historico[data] ?? 0 };
   });
 

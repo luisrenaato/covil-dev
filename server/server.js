@@ -45,7 +45,7 @@ const HEADERS_SEGURANCA = {
     "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' data: blob:",
     "connect-src 'self' https://text.pollinations.ai https://api.llm7.io https://cdn.jsdelivr.net https://v8.js-dos.com",
-    "worker-src 'self' blob: https://v8.js-dos.com",
+    "worker-src 'self' blob: https://cdn.jsdelivr.net https://v8.js-dos.com",
     "media-src 'self' blob: data:",
     "child-src 'self' blob:",
     "frame-src 'none'",

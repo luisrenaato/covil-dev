@@ -118,7 +118,7 @@ Nos modos com IA, o frontend manda apenas a pergunta e um resumo das suas estat�
 
 ## 📱 Ícone e instalação
 
-O app declara `manifest.webmanifest` e os ícones do Caco (`assets/icone-180.png`, `icone-192.png` e `icone-512.png`, gerados a partir dele sobre preto). Servido pelo backend ou por um servidor estático, dá para adicionar à tela de início do celular e instalar como aplicativo no computador, com a carinha do Caco como ícone.
+O app declara `manifest.webmanifest` e os ícones do Caco (`assets/icone-180.png`, `icone-192.png` e `icone-512.png`, gerados a partir dele sobre preto, mais o `icone-maskable-512.png` com respiro pra máscara circular do Android não cortar os chifres). Servido pelo backend ou por um servidor estático, dá para adicionar à tela de início do celular e instalar como aplicativo no computador, com a carinha do Caco como ícone.
 
 ## 🗂️ Estrutura de pastas
 

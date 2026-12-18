@@ -346,6 +346,17 @@ export const DESAFIOS = [
 ];
 
 // ================= Execução dos testes =================
+//
+// O código do usuário roda num Worker (Blob) com watchdog: um laço
+// infinito (while(true){}) não congela mais a aba — passado o limite
+// por teste, o Worker é encerrado e os testes restantes falham com
+// aviso de tempo esgotado. No Worker também não há DOM nem
+// localStorage ao alcance do código da prática. Sem suporte a Worker,
+// cai para a execução antiga na própria página (sem watchdog).
+
+const LIMITE_TESTE_JS_MS = 2000;
+const LIMITE_TESTE_PYTHON_MS = 5000;
+const LIMITE_CARGA_PYTHON_MS = 30000;
 
 // Comparação profunda simples (primitivos, arrays e objetos planos).
 function iguais(a, b) {
@@ -378,23 +389,234 @@ function nomeFuncao(desafio) {
   return achado ? achado[1] : null;
 }
 
-// JavaScript: avalia o código do usuário com Function (sombras em
-// window/document/fetch/globalThis/self como segurança razoável — é o
-// navegador do próprio usuário, não um sandbox de verdade) e roda cada
-// teste: {args, esperado} chama a função do desafio com os args;
-// {codigo, esperado} executa o cenário (com return) no mesmo escopo.
-// Nunca lança: erro de sintaxe/execução vira teste falho com detalhe.
-export function rodarTestes(desafio, codigo) {
-  const testes = desafio.testes ?? [];
-  if (!testes.length) {
-    return [{ ok: false, detalhe: "Este desafio não tem testes executáveis. Use o gabarito e a autocorreção honesta." }];
-  }
+function prepararTestes(desafio) {
   const nome = nomeFuncao(desafio);
-  return testes.map((teste) => {
+  const testes = (desafio.testes ?? []).map((teste) => {
     const args = teste.args ? JSON.parse(JSON.stringify(teste.args)) : [];
-    const chamada = teste.codigo
-      ? "cenário do teste"
-      : `${nome}(${args.map(formatar).join(", ")})`;
+    return {
+      args,
+      codigo: teste.codigo ?? null,
+      esperado: teste.esperado,
+      chamada: teste.codigo
+        ? "cenário do teste"
+        : `${nome}(${args.map(formatar).join(", ")})`,
+    };
+  });
+  return { nome, testes };
+}
+
+const SEM_TESTES = [{
+  ok: false,
+  detalhe: "Este desafio não tem testes executáveis. Use o gabarito e a autocorreção honesta.",
+}];
+
+// Corpo do Worker: função autossuficiente (sem referências ao escopo
+// da página), serializada com toString() para um Blob. iguais/formatar
+// são duplicados aqui de propósito — o Worker não importa este módulo.
+// Protocolo: recebe {linguagem, codigo, nome, testes, pyodideScript,
+// pyodideIndex}; posta {tipo:"pronto"} (Python carregado),
+// {tipo:"resultado", indice, ok, detalhe} por teste, {tipo:"fim"} ou
+// {tipo:"erro-carga"} se o Pyodide não baixar.
+function trabalhadorPratica() {
+  function iguais(a, b) {
+    if (Object.is(a, b)) return true;
+    if (typeof a !== typeof b || a === null || b === null) return false;
+    if (typeof a !== "object") return false;
+    if (Array.isArray(a) !== Array.isArray(b)) return false;
+    const chavesA = Object.keys(a);
+    const chavesB = Object.keys(b);
+    if (chavesA.length !== chavesB.length) return false;
+    return chavesA.every((k) =>
+      Object.prototype.hasOwnProperty.call(b, k) && iguais(a[k], b[k]));
+  }
+  function formatar(valor) {
+    try {
+      const texto = JSON.stringify(valor);
+      return texto === undefined ? String(valor) : texto;
+    } catch {
+      return String(valor);
+    }
+  }
+  function registrar(indice, teste, obtido) {
+    const ok = iguais(obtido, teste.esperado);
+    self.postMessage({
+      tipo: "resultado",
+      indice,
+      ok,
+      detalhe: ok
+        ? teste.chamada + " = " + formatar(obtido)
+        : teste.chamada + ": esperado " + formatar(teste.esperado) +
+          ", obtido " + formatar(obtido),
+    });
+  }
+  function registrarErro(indice, erro) {
+    self.postMessage({
+      tipo: "resultado",
+      indice,
+      ok: false,
+      detalhe: "Erro: " + (erro && erro.message ? erro.message : String(erro)),
+    });
+  }
+
+  function rodarJs(dados) {
+    dados.testes.forEach((teste, indice) => {
+      try {
+        let corpo;
+        if (teste.codigo) {
+          corpo = dados.codigo + "\n;return (() => {\n" + teste.codigo + "\n})();";
+        } else {
+          if (!dados.nome) throw new Error("Não achei o nome da função deste desafio.");
+          corpo = dados.codigo + "\n;return " + dados.nome + "(...__args);";
+        }
+        const executar = new Function(
+          "__args", "window", "document", "fetch", "globalThis", "self",
+          "localStorage", "importScripts", "postMessage", "close",
+          '"use strict";\n' + corpo);
+        const obtido = executar(teste.args);
+        registrar(indice, teste, obtido);
+      } catch (erro) {
+        registrarErro(indice, erro);
+      }
+    });
+  }
+
+  async function rodarPython(dados) {
+    let pyodide;
+    try {
+      importScripts(dados.pyodideScript);
+      pyodide = await loadPyodide({ indexURL: dados.pyodideIndex });
+    } catch {
+      self.postMessage({ tipo: "erro-carga" });
+      return;
+    }
+    self.postMessage({ tipo: "pronto" });
+    dados.testes.forEach((teste, indice) => {
+      const namespace = pyodide.toPy({});
+      try {
+        pyodide.runPython(dados.codigo, { globals: namespace });
+        let obtido;
+        if (teste.codigo) {
+          pyodide.runPython(teste.codigo, { globals: namespace });
+          obtido = namespace.get("resultado");
+          if (obtido === undefined) {
+            throw new Error("o cenário do teste não definiu a variável resultado");
+          }
+        } else {
+          if (!dados.nome) throw new Error("não achei o nome da função deste desafio");
+          namespace.set("__args_json", JSON.stringify(teste.args));
+          pyodide.runPython(
+            "import json as __json\nresultado = " + dados.nome +
+              "(*__json.loads(__args_json))",
+            { globals: namespace });
+          obtido = namespace.get("resultado");
+        }
+        if (obtido && typeof obtido.toJs === "function") {
+          const js = obtido.toJs({ dict_converter: Object.fromEntries });
+          if (obtido.destroy) obtido.destroy();
+          obtido = js;
+        }
+        registrar(indice, teste, obtido);
+      } catch (erro) {
+        const linhas = String(erro && erro.message ? erro.message : erro)
+          .trim().split("\n").filter(Boolean);
+        self.postMessage({
+          tipo: "resultado",
+          indice,
+          ok: false,
+          detalhe: "Erro: " + (linhas[linhas.length - 1] || "erro desconhecido"),
+        });
+      } finally {
+        if (namespace.destroy) namespace.destroy();
+      }
+    });
+  }
+
+  self.onmessage = (evento) => {
+    const dados = evento.data;
+    const terminar = () => self.postMessage({ tipo: "fim" });
+    if (dados.linguagem === "Python") {
+      rodarPython(dados).then(terminar, terminar);
+    } else {
+      rodarJs(dados);
+      terminar();
+    }
+  };
+}
+
+// Roda os testes no Worker com watchdog por teste (o relógio reinicia
+// a cada resultado; a carga do Pyodide tem limite próprio, maior).
+// Retorna a lista de resultados, "erro-carga" (Pyodide não baixou) ou
+// null quando o navegador não tem Worker (quem chama decide o fallback).
+function executarEmWorker(dados, limiteCargaMs, limiteTesteMs) {
+  let worker;
+  let url;
+  try {
+    if (typeof Worker === "undefined" || typeof Blob === "undefined") return null;
+    url = URL.createObjectURL(new Blob(
+      [`(${trabalhadorPratica.toString()})()`],
+      { type: "text/javascript" }));
+    worker = new Worker(url);
+  } catch {
+    if (url) URL.revokeObjectURL(url);
+    return null;
+  }
+  return new Promise((resolve) => {
+    const resultados = new Array(dados.testes.length);
+    let relogio = null;
+    let encerrado = false;
+    const encerrar = (valor) => {
+      if (encerrado) return;
+      encerrado = true;
+      clearTimeout(relogio);
+      worker.terminate();
+      URL.revokeObjectURL(url);
+      resolve(valor);
+    };
+    const preencherRestantes = (detalhe) => {
+      for (let i = 0; i < resultados.length; i++) {
+        resultados[i] ??= { ok: false, detalhe };
+      }
+      encerrar(resultados);
+    };
+    const armarRelogio = (limiteMs, detalhe) => {
+      clearTimeout(relogio);
+      relogio = setTimeout(() => preencherRestantes(detalhe), limiteMs);
+    };
+    worker.onmessage = (evento) => {
+      const msg = evento.data ?? {};
+      if (msg.tipo === "pronto") {
+        armarRelogio(limiteTesteMs,
+          "Tempo esgotado: o código demorou demais (laço infinito?). Execução interrompida.");
+      } else if (msg.tipo === "resultado") {
+        resultados[msg.indice] = { ok: msg.ok, detalhe: msg.detalhe };
+        armarRelogio(limiteTesteMs,
+          "Tempo esgotado: o código demorou demais (laço infinito?). Execução interrompida.");
+      } else if (msg.tipo === "erro-carga") {
+        encerrar("erro-carga");
+      } else if (msg.tipo === "fim") {
+        preencherRestantes("Erro: a execução terminou sem resultado neste teste.");
+      }
+    };
+    worker.onerror = () =>
+      preencherRestantes("Erro: a execução dos testes falhou neste navegador.");
+    armarRelogio(limiteCargaMs,
+      "Tempo esgotado: o código demorou demais (laço infinito?). Execução interrompida.");
+    worker.postMessage(dados);
+  });
+}
+
+// JavaScript: Worker com watchdog; sem Worker, execução antiga na
+// página (Function com sombras em window/document/fetch/globalThis/
+// self — é o navegador do próprio usuário, não um sandbox de verdade).
+// Nunca lança: erro de sintaxe/execução vira teste falho com detalhe.
+export async function rodarTestes(desafio, codigo) {
+  const { nome, testes } = prepararTestes(desafio);
+  if (!testes.length) return SEM_TESTES;
+  const viaWorker = await executarEmWorker(
+    { linguagem: "JavaScript", codigo, nome, testes },
+    LIMITE_TESTE_JS_MS, LIMITE_TESTE_JS_MS);
+  if (viaWorker) return viaWorker;
+  return testes.map((teste) => {
     try {
       let corpo;
       if (teste.codigo) {
@@ -406,13 +628,13 @@ export function rodarTestes(desafio, codigo) {
       const executar = new Function(
         "__args", "window", "document", "fetch", "globalThis", "self",
         `"use strict";\n${corpo}`);
-      const obtido = executar(args, undefined, undefined, undefined, undefined, undefined);
+      const obtido = executar(teste.args);
       const ok = iguais(obtido, teste.esperado);
       return {
         ok,
         detalhe: ok
-          ? `${chamada} = ${formatar(obtido)}`
-          : `${chamada}: esperado ${formatar(teste.esperado)}, obtido ${formatar(obtido)}`,
+          ? `${teste.chamada} = ${formatar(obtido)}`
+          : `${teste.chamada}: esperado ${formatar(teste.esperado)}, obtido ${formatar(obtido)}`,
       };
     } catch (erro) {
       return { ok: false, detalhe: `Erro: ${erro?.message ?? String(erro)}` };
@@ -420,8 +642,9 @@ export function rodarTestes(desafio, codigo) {
   });
 }
 
-// Python: Pyodide carregado sob demanda do CDN oficial, uma vez só
-// (promessa guardada; se falhar, a próxima tentativa tenta de novo).
+// Python: Pyodide dentro do Worker (watchdog vale também pra ele),
+// carregado sob demanda do CDN oficial. Sem Worker, cai para o
+// Pyodide na própria página, como antes (sem watchdog).
 const PYODIDE_SCRIPT = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
 const PYODIDE_INDEX = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
 let pyodidePromise = null;
@@ -454,29 +677,35 @@ function converterPython(valor) {
   return valor;
 }
 
+const PYODIDE_NAO_CARREGOU = [{
+  ok: false,
+  detalhe: "Pyodide não carregou (sem internet?). Use o gabarito e a autocorreção honesta.",
+}];
+
 // Executa o código do usuário num namespace novo por teste e chama a
 // função pelo nome (campo funcao): {args, esperado} vira
 // funcao(*args) com args/esperado em JSON compatível;
 // {codigo, esperado} executa o cenário e lê a variável `resultado`.
 // Nunca lança: sem internet/Pyodide, retorna o aviso de autocorreção.
 export async function rodarTestesPython(desafio, codigo) {
-  const testes = desafio.testes ?? [];
-  if (!testes.length) {
-    return [{ ok: false, detalhe: "Este desafio não tem testes executáveis. Use o gabarito e a autocorreção honesta." }];
-  }
+  const { nome, testes } = prepararTestes(desafio);
+  if (!testes.length) return SEM_TESTES;
+  const viaWorker = await executarEmWorker(
+    {
+      linguagem: "Python", codigo, nome, testes,
+      pyodideScript: PYODIDE_SCRIPT, pyodideIndex: PYODIDE_INDEX,
+    },
+    LIMITE_CARGA_PYTHON_MS, LIMITE_TESTE_PYTHON_MS);
+  if (viaWorker === "erro-carga") return PYODIDE_NAO_CARREGOU;
+  if (viaWorker) return viaWorker;
   let pyodide;
   try {
     pyodide = await carregarPyodide();
   } catch {
-    return [{ ok: false, detalhe: "Pyodide não carregou (sem internet?). Use o gabarito e a autocorreção honesta." }];
+    return PYODIDE_NAO_CARREGOU;
   }
-  const nome = nomeFuncao(desafio);
   const resultados = [];
   for (const teste of testes) {
-    const args = teste.args ?? [];
-    const chamada = teste.codigo
-      ? "cenário do teste"
-      : `${nome}(${args.map(formatar).join(", ")})`;
     const namespace = pyodide.toPy({});
     try {
       pyodide.runPython(codigo, { globals: namespace });
@@ -489,7 +718,7 @@ export async function rodarTestesPython(desafio, codigo) {
         }
       } else {
         if (!nome) throw new Error("não achei o nome da função deste desafio");
-        namespace.set("__args_json", JSON.stringify(args));
+        namespace.set("__args_json", JSON.stringify(teste.args));
         pyodide.runPython(
           `import json as __json\nresultado = ${nome}(*__json.loads(__args_json))`,
           { globals: namespace });
@@ -499,8 +728,8 @@ export async function rodarTestesPython(desafio, codigo) {
       resultados.push({
         ok,
         detalhe: ok
-          ? `${chamada} = ${formatar(obtido)}`
-          : `${chamada}: esperado ${formatar(teste.esperado)}, obtido ${formatar(obtido)}`,
+          ? `${teste.chamada} = ${formatar(obtido)}`
+          : `${teste.chamada}: esperado ${formatar(teste.esperado)}, obtido ${formatar(obtido)}`,
       });
     } catch (erro) {
       const linhas = String(erro?.message ?? erro).trim().split("\n").filter(Boolean);
