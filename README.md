@@ -6,6 +6,8 @@ Desce pro covil e sobe pronto. Uma trilha gratuita e organizada para construir u
 
 **▶️ Acesse o app: https://luisrenaato.github.io/covil-dev/**
 
+![Tela inicial do Covil Dev](docs/covil-home.png)
+
 A ideia é simples: conteúdos em ordem de aprendizado, cada um com o que estudar, vídeo, material gratuito reconhecido, exercícios para conferir se entendeu, flashcards de revisão e desafios para codar na mão. Você marca o que fez, avalia sua confiança e anota o que aprendeu.
 
 ## 🧭 Como a trilha é organizada
