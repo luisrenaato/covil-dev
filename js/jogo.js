@@ -92,32 +92,61 @@ export function criarJogo(canvas, aoAtualizar, tema = temaDoJogo()) {
   }
   function desenhar() {
     const W = canvas.width, H = canvas.height;
-    // Teto e chão pixelados
-    ctx.fillStyle = "#241611"; ctx.fillRect(0, 0, W, H / 2);
-    ctx.fillStyle = "#3a2417"; ctx.fillRect(0, H / 2, W, H / 2);
-    ctx.fillStyle = "rgba(0,0,0,.25)";
-    for (let y = H / 2; y < H; y += 12) ctx.fillRect(0, y, W, 2);
-    // Raycasting: uma coluna por raio, paredes com textura de tijolo em código
-    const fov = Math.PI / 3, colunas = 120, largura = W / colunas;
+    // Teto e chão com profundidade: escurece longe (horizonte), clareia perto dos pés
+    const teto = ctx.createLinearGradient(0, 0, 0, H / 2);
+    teto.addColorStop(0, "#120b07"); teto.addColorStop(1, "#2c1a10");
+    ctx.fillStyle = teto; ctx.fillRect(0, 0, W, H / 2);
+    const chao = ctx.createLinearGradient(0, H / 2, 0, H);
+    chao.addColorStop(0, "#241407"); chao.addColorStop(1, "#4a2c17");
+    ctx.fillStyle = chao; ctx.fillRect(0, H / 2, W, H / 2);
+    ctx.fillStyle = "rgba(0,0,0,.28)";
+    for (let i = 1; i < 9; i++) { const y = H / 2 + (H / 2) * (i / 9) ** 2; ctx.fillRect(0, y, W, 2); }
+    // Raycasting DDA exato (sem passo fixo): distância perpendicular sem olho-de-peixe,
+    // face norte/sul mais escura que leste/oeste e junta vertical do tijolo pela posição
+    // real do impacto na parede (wallX) — canto e textura param de "nadar".
+    const fov = Math.PI / 3, colunas = 160, largura = W / colunas;
     const profundidades = [];
+    const dirX = Math.cos(jogador.ang), dirY = Math.sin(jogador.ang);
+    const plano = Math.tan(fov / 2), plX = -dirY * plano, plY = dirX * plano;
     for (let i = 0; i < colunas; i++) {
-      const ang = jogador.ang - fov / 2 + (i / colunas) * fov;
-      const passoX = Math.cos(ang), passoY = Math.sin(ang);
-      let dist = 0, x = jogador.x, y = jogador.y;
-      while (dist < 14 && !parede(x, y)) { x += passoX * 0.02; y += passoY * 0.02; dist += 0.02; }
-      const corrigida = dist * Math.cos(ang - jogador.ang);
+      const camX = 2 * (i + 0.5) / colunas - 1;
+      const rayX = dirX + plX * camX, rayY = dirY + plY * camX;
+      let mapX = Math.floor(jogador.x), mapY = Math.floor(jogador.y);
+      const dX = Math.abs(1 / (rayX || 1e-9)), dY = Math.abs(1 / (rayY || 1e-9));
+      const stepX = rayX < 0 ? -1 : 1, stepY = rayY < 0 ? -1 : 1;
+      let sideX = (rayX < 0 ? jogador.x - mapX : mapX + 1 - jogador.x) * dX;
+      let sideY = (rayY < 0 ? jogador.y - mapY : mapY + 1 - jogador.y) * dY;
+      let lado = 0, dist = 0;
+      for (let g = 0; g < 32; g++) {
+        if (sideX < sideY) { dist = sideX; sideX += dX; mapX += stepX; lado = 0; }
+        else { dist = sideY; sideY += dY; mapY += stepY; lado = 1; }
+        if (parede(mapX, mapY)) break;
+      }
+      const corrigida = Math.max(dist, 0.05);
       profundidades[i] = corrigida;
-      const altura = Math.min(H, H / Math.max(corrigida, 0.1));
+      const altura = Math.min(H * 1.6, H / corrigida);
       const topo = (H - altura) / 2;
-      const tom = Math.max(0.25, 1 - corrigida / 9);
-      ctx.fillStyle = CORES_PAREDE[(Math.floor(x) + Math.floor(y)) % CORES_PAREDE.length];
-      ctx.globalAlpha = tom;
-      ctx.fillRect(i * largura, topo, largura + 1, altura);
-      ctx.globalAlpha = tom * 0.55; ctx.fillStyle = "#000";
-      const tijolo = Math.max(6, altura / 7);
-      for (let ty = topo + tijolo; ty < topo + altura; ty += tijolo)
-        ctx.fillRect(i * largura, ty, largura + 1, 2);
+      let wallX = lado === 0 ? jogador.y + corrigida * rayY : jogador.x + corrigida * rayX;
+      wallX -= Math.floor(wallX);
+      const luz = Math.max(0.16, 1 - corrigida / 10) * (lado === 1 ? 0.68 : 1);
       ctx.globalAlpha = 1;
+      ctx.fillStyle = CORES_PAREDE[Math.abs(mapX + mapY) % CORES_PAREDE.length];
+      ctx.fillRect(i * largura, topo, largura + 1, altura);
+      // sombra de distância + face
+      ctx.fillStyle = `rgba(8,4,2,${(1 - luz).toFixed(3)})`;
+      ctx.fillRect(i * largura, topo, largura + 1, altura);
+      // tijolo: fileiras horizontais e junta vertical desencontrada por fileira
+      const fileiras = 7, fh = altura / fileiras;
+      ctx.fillStyle = "rgba(0,0,0,.4)";
+      for (let f = 1; f < fileiras; f++) ctx.fillRect(i * largura, topo + f * fh, largura + 1, Math.max(1, fh * 0.07));
+      for (let f = 0; f < fileiras; f++) {
+        const u = f % 2 ? 0.25 : 0.75; // junta desencontrada fileira sim, fileira não
+        if (Math.abs(wallX - u) < 0.012 || Math.abs(wallX - (u + 0.5) % 1) < 0.012)
+          ctx.fillRect(i * largura, topo + f * fh, 1.5, fh);
+      }
+      // rodapé escuro na base da parede (contato com o chão)
+      ctx.fillStyle = "rgba(0,0,0,.35)";
+      ctx.fillRect(i * largura, topo + altura - Math.max(2, altura * 0.04), largura + 1, Math.max(2, altura * 0.04));
     }
     // Alvos cartunescos (bolinha vermelha de um olho, original)
     const ordenados = alvos.filter((a) => a.vivo)
@@ -134,6 +163,8 @@ export function criarJogo(canvas, aoAtualizar, tema = temaDoJogo()) {
       const tam = Math.min(H * 0.85, H / Math.max(dist, 0.4));
       const balanco = reduzido ? 0 : Math.sin(performance.now() / 280 + a.pulso) * tam * 0.03;
       const cy = H / 2 + balanco, r = tam / 2;
+      ctx.fillStyle = "rgba(0,0,0,.45)";
+      ctx.beginPath(); ctx.ellipse(telaX, cy + r * 1.02, r * 0.8, r * 0.16, 0, 0, 7); ctx.fill();
       ctx.fillStyle = "#8a1220";
       ctx.beginPath(); ctx.arc(telaX, cy, r, 0, 7); ctx.fill();
       ctx.fillStyle = "#c81e3a";
@@ -160,9 +191,15 @@ export function criarJogo(canvas, aoAtualizar, tema = temaDoJogo()) {
         ctx.lineTo(dx, cy + r * 0.62);
         ctx.fill();
       }
+      const neblina = Math.min(0.55, Math.max(0, (dist - 3) / 9));
+      if (neblina > 0) { ctx.fillStyle = `rgba(18,11,7,${neblina.toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(telaX, cy, r * 1.15, 0, 7); ctx.fill(); }
       if (a.rotulo) {
-        ctx.fillStyle = "#120b07"; ctx.font = `${Math.max(13, r * 0.42)}px VT323, monospace`;
-        ctx.textAlign = "center"; ctx.fillText(a.rotulo, telaX, cy + r * 1.35);
+        ctx.font = `${Math.max(13, r * 0.42)}px VT323, monospace`;
+        ctx.textAlign = "center";
+        ctx.lineWidth = 3; ctx.strokeStyle = "#120b07";
+        ctx.strokeText(a.rotulo, telaX, cy + r * 1.35);
+        ctx.fillStyle = "#e8dcc8"; ctx.fillText(a.rotulo, telaX, cy + r * 1.35);
       }
     }
     // Mira + arma pixelada embaixo
