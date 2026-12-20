@@ -218,6 +218,9 @@ Sim, nas configurações: tema preto, branco ou automático (segue o aparelho), 
 **A ofensiva zera se eu ainda não estudei hoje?**
 Não. Se hoje ainda não tem atividade registrada, a contagem de dias seguidos começa de ontem — ela só quebra quando ontem também ficou sem estudo. Cada ação de estudo registra o dia no histórico local, e é esse histórico que alimenta a ofensiva e a evolução no Perfil.
 
+**Como ganho XP e subo de nível?**
+Cada ação vale XP: tópico concluído 50, exercício feito 10, desafio resolvido 60 e revisão 2. O nível sobe em degraus cada vez maiores — nível 2 aos 100 XP, nível 3 aos 400, nível 4 aos 900 (o próximo nível sempre pede o quadrado do nível atual × 100 XP no total). Tudo calculado no seu aparelho, a partir do seu progresso local.
+
 ## 🤝 Contribuindo
 
 Achou um recurso gratuito melhor, um link quebrado ou um tópico faltando? Abra uma issue ou um pull request. A trilha foi feita para ser usada e melhorada por qualquer pessoa que esteja construindo a própria base.
