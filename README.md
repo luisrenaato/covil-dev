@@ -221,6 +221,9 @@ Não. Se hoje ainda não tem atividade registrada, a contagem de dias seguidos c
 **Como ganho XP e subo de nível?**
 Cada ação vale XP: tópico concluído 50, exercício feito 10, desafio resolvido 60 e revisão 2. O nível sobe em degraus cada vez maiores — nível 2 aos 100 XP, nível 3 aos 400, nível 4 aos 900 (o próximo nível sempre pede o quadrado do nível atual × 100 XP no total). Tudo calculado no seu aparelho, a partir do seu progresso local.
 
+**Quais são as conquistas e onde vejo?**
+São 15, na aba Conquistas do Perfil: tópicos concluídos (1, 10, 50, 100 e os 151 da trilha), exercícios (25 e 100), 100 revisões de flashcards, desafios (10 e todos), ofensiva de 3 e de 7 dias, um bloco inteiro fechado, confiança média 8+ num bloco e 20 dias ativos de estudo. Elas são calculadas do seu progresso local — nada sai do aparelho.
+
 ## 🤝 Contribuindo
 
 Achou um recurso gratuito melhor, um link quebrado ou um tópico faltando? Abra uma issue ou um pull request. A trilha foi feita para ser usada e melhorada por qualquer pessoa que esteja construindo a própria base.
