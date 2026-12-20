@@ -209,6 +209,9 @@ Ele é um botão flutuante arrastável: arraste para mover, toque para abrir o p
 **Funciona sem internet?**
 Depois da primeira abertura servido por HTTPS ou servidor local, sim: o service worker guarda o app, os dados da trilha e os assets essenciais para estudar offline. Ele nunca guarda respostas de API/conta nem o bundle do Doom, que continua sob demanda. Uma versão nova não assume sozinha no meio do estudo — ela espera e só é aplicada quando você aceita atualizar. Abrindo o arquivo direto (`file://`) ou num navegador sem service worker, o app segue funcionando online, só sem o modo offline.
 
+**Dá pra ajustar tema, fonte e movimento?**
+Sim, nas configurações: tema preto, branco ou automático (segue o aparelho), tamanho de fonte normal, grande ou extra, movimento reduzido e até o HUD/brilho do Doom. As escolhas ficam salvas no próprio navegador (`localStorage`) e já valem na abertura seguinte, sem conta e sem enviar nada pra servidor.
+
 ## 🤝 Contribuindo
 
 Achou um recurso gratuito melhor, um link quebrado ou um tópico faltando? Abra uma issue ou um pull request. A trilha foi feita para ser usada e melhorada por qualquer pessoa que esteja construindo a própria base.
