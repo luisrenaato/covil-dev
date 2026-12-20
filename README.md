@@ -227,6 +227,9 @@ Cada ação vale XP: tópico concluído 50, exercício feito 10, desafio resolvi
 **Quais são as conquistas e onde vejo?**
 São 15, na aba Conquistas do Perfil: tópicos concluídos (1, 10, 50, 100 e os 151 da trilha), exercícios (25 e 100), 100 revisões de flashcards, desafios (10 e todos), ofensiva de 3 e de 7 dias, um bloco inteiro fechado, confiança média 8+ num bloco e 20 dias ativos de estudo. Elas são calculadas do seu progresso local — nada sai do aparelho.
 
+**Como o app aparece na aba do navegador e ao compartilhar o link?**
+A página se declara em português (`lang="pt-BR"`), com título "Covil Dev — estudos de programação" e descrição da trilha para buscadores. A cor da barra do navegador acompanha o tema escolhido: preta (`#000000`) no tema preto e clara (`#f7f3ee`) no tema branco. Ainda não há Open Graph, então ao colar o link num chat a prévia pode vir só com título e descrição, sem imagem grande.
+
 ## 🤝 Contribuindo
 
 Achou um recurso gratuito melhor, um link quebrado ou um tópico faltando? Abra uma issue ou um pull request. A trilha foi feita para ser usada e melhorada por qualquer pessoa que esteja construindo a própria base.
