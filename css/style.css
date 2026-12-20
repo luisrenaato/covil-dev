@@ -1271,3 +1271,16 @@ html:not([data-tema="branco"]) img[src*="assets/caras/"],html:not([data-tema="br
 .cartao-area .no,.linha-topico .no{flex:0 0 44px!important;width:44px!important;height:44px!important}
 .btn-caco,#caco-agente-img{filter:none!important}
 .cartao-area .no,.linha-topico .no{border-radius:4px!important;background:var(--painel2)!important}
+
+/* Movimento quase Duolingo (noite 19→20/12, Animador): um momento por página, resto calmo */
+:root{--curva:cubic-bezier(.22,1,.36,1)}
+button,.botao{transition:transform 90ms var(--curva),box-shadow 90ms var(--curva),background-color 140ms var(--curva)}
+button:active,.botao:active{transform:translateY(3px)}
+.cartao-area,.bloco{transition:transform 140ms var(--curva),border-color 140ms var(--curva)}
+@media(hover:hover){.cartao-area:hover{transform:translateY(-2px)}}
+.progresso-barra,.barra-progresso{transition:transform 400ms var(--curva);transform-origin:left}
+@keyframes covil-pop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes covil-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.xp-pop,.concluido-pop{animation:covil-pop 240ms var(--curva) 1}
+.erro-shake{animation:covil-shake 240ms var(--curva) 1}
+@media (prefers-reduced-motion:reduce){button,.botao,.cartao-area,.bloco,.progresso-barra,.barra-progresso{transition:none!important}button:active,.botao:active,.cartao-area:hover{transform:none!important}.xp-pop,.concluido-pop,.erro-shake{animation:none!important}}
