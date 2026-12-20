@@ -197,6 +197,12 @@ Sem chave, o Caco depende de provedores gratuitos instáveis e com limite diári
 **O Doom aqui é o jogo completo?**
 Não: é o episódio shareware (v1.9), liberado pela id Software para redistribuição, rodando no navegador via js-dos só quando você clica em JOGAR DOOM. Sem WAD registrado e sem afiliação com a id Software.
 
+**O app respeita movimento reduzido do aparelho?**
+Sim. Com `prefers-reduced-motion` ativo, animações e transições são desligadas no CSS (inclusive os pops de XP/conclusão e o shake de erro), e o som de seleção pode ser silenciado.
+
+**O Caco atrapalha a leitura no celular?**
+Ele é um botão flutuante arrastável: arraste para mover, toque para abrir o painel e minimize ou feche quando terminar — o estado aberto/fechado é anunciado (`aria-expanded`) para leitores de tela.
+
 ## 🤝 Contribuindo
 
 Achou um recurso gratuito melhor, um link quebrado ou um tópico faltando? Abra uma issue ou um pull request. A trilha foi feita para ser usada e melhorada por qualquer pessoa que esteja construindo a própria base.
