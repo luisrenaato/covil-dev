@@ -6,8 +6,6 @@ Desce pro covil e sobe pronto. Uma trilha gratuita e organizada para construir u
 
 **▶️ Acesse o app: https://luisrenaato.github.io/covil-dev/**
 
-![Tela inicial do Covil Dev](docs/covil-home.png)
-
 A ideia é simples: conteúdos em ordem de aprendizado, cada um com o que estudar, vídeo, material gratuito reconhecido, exercícios para conferir se entendeu, flashcards de revisão e desafios para codar na mão. Você marca o que fez, avalia sua confiança e anota o que aprendeu.
 
 ## 🧭 Como a trilha é organizada
@@ -120,7 +118,7 @@ Nos modos com IA, o frontend manda apenas a pergunta e um resumo das suas estat�
 
 ## 📱 Ícone e instalação
 
-O app declara `manifest.webmanifest` e os ícones do Caco (`assets/icone-180.png`, `icone-192.png` e `icone-512.png`, gerados a partir dele sobre preto, mais o `icone-maskable-512.png` com respiro pra máscara circular do Android não cortar os chifres). Servido pelo backend ou por um servidor estático, dá para adicionar à tela de início do celular e instalar como aplicativo no computador, com a carinha do Caco como ícone.
+O app declara `manifest.webmanifest` e os ícones do Caco (`assets/icone-180.png`, `icone-192.png` e `icone-512.png`, gerados a partir dele sobre preto). Servido pelo backend ou por um servidor estático, dá para adicionar à tela de início do celular e instalar como aplicativo no computador, com a carinha do Caco como ícone.
 
 ## 🗂️ Estrutura de pastas
 
@@ -159,6 +157,78 @@ O app declara `manifest.webmanifest` e os ícones do Caco (`assets/icone-180.png
 </p>
 
 HTML, CSS e JavaScript puro, sem build e sem dependências. Python na prática roda no navegador via Pyodide, carregado sob demanda. O backend opcional é Node puro, também sem dependências.
+
+## ⏱️ Roteiro de 1 minuto
+
+1. Abra o app e escolha um bloco (Base, Faculdade ou Concurso).
+2. Entre numa área e abra a primeira aula ainda não concluída.
+3. Faça a atividade dentro do app antes de marcar qualquer coisa como feita.
+4. Avalie sua confiança de 0 a 10 com honestidade — é ela que alimenta a revisão.
+5. Feche com cinco minutos de flashcards do dia.
+
+## ≋ Movimento, sem exagero
+
+A interface tem um momento de movimento por página — o resto fica calmo, para o estudo mandar na tela. Quem ativa **reduzir movimento** no aparelho (`prefers-reduced-motion`) recebe a versão parada: animações e transições desligadas no CSS e respeitadas também no JavaScript.
+
+## ♿ Acessibilidade
+
+Navegação principal e seções têm rótulos (`aria-label`), a tela de carregamento anuncia o estado (`role="status"`, `aria-live`), ícones decorativos são escondidos de leitores de tela (`aria-hidden`) e o som de seleção pode ser silenciado. Movimento reduzido é respeitado como descrito acima.
+
+## ⚠️ Limites honestos
+
+- No GitHub Pages (página estática) não há login nem sincronização: o progresso fica no navegador do aparelho, e limpar os dados do navegador apaga esse progresso local.
+- O Caco sem chave depende de provedores gratuitos instáveis e com limite diário; sem eles, restam as respostas locais a partir dos seus dados.
+- A trilha organiza recursos gratuitos de terceiros — ela não substitui a documentação oficial nem o edital do seu concurso, que continuam sendo a fonte final.
+
+## ❓ Perguntas frequentes
+
+**Preciso instalar alguma coisa ou criar conta?**
+Não. O Covil Dev é HTML, CSS e JavaScript puro, sem build: abra a página e estude. No GitHub Pages não há login — o progresso fica salvo no navegador do seu aparelho.
+
+**Meu progresso sincroniza entre celular e computador?**
+Na versão pública, não: cada aparelho guarda o seu progresso local, e limpar os dados do navegador apaga esse progresso. Sincronização só existe com o backend opcional rodando.
+
+**Se eu usar a conta opcional, como ficam senha e sessão?**
+A senha pede no mínimo 10 caracteres e nunca é guardada em texto puro (scrypt com salt por usuário). A sessão dura 30 dias em cookie `HttpOnly`, o servidor guarda só o hash do token, e sair da conta apaga a sessão no servidor e limpa o cookie — detalhes em [SECURITY.md](SECURITY.md). Sem conta, nada disso existe: o progresso fica só no seu navegador.
+
+**Como faço backup do progresso ou levo para outro aparelho?**
+Nas configurações, em "Backup do progresso", **Exportar progresso** baixa um arquivo JSON com o seu estado; em outro aparelho, **Importar progresso** lê esse arquivo e substitui o progresso local depois da sua confirmação. Guarde o arquivo em lugar seguro: ele é a sua cópia, já que a versão pública não sincroniza sozinha.
+
+**O Python roda de verdade ou é só texto?**
+Roda de verdade, dentro do navegador, via Pyodide carregado sob demanda — sem servidor e sem instalar Python na máquina.
+
+**E se o Caco não responder?**
+Sem chave, o Caco depende de provedores gratuitos instáveis e com limite diário. Quando eles caem, restam as respostas locais a partir dos seus próprios dados de estudo — o app continua utilizável.
+
+**O Doom aqui é o jogo completo?**
+Não: é o episódio shareware (v1.9), liberado pela id Software para redistribuição, rodando no navegador via js-dos só quando você clica em JOGAR DOOM. Sem WAD registrado e sem afiliação com a id Software.
+
+**O app respeita movimento reduzido do aparelho?**
+Sim. Com `prefers-reduced-motion` ativo, animações e transições são desligadas no CSS (inclusive os pops de XP/conclusão e o shake de erro), e o som de seleção pode ser silenciado.
+
+**O Caco atrapalha a leitura no celular?**
+Ele é um botão flutuante arrastável: arraste para mover, toque para abrir o painel e minimize ou feche quando terminar — o estado aberto/fechado é anunciado (`aria-expanded`) para leitores de tela.
+
+**Funciona sem internet?**
+Depois da primeira abertura servido por HTTPS ou servidor local, sim: o service worker guarda o app, os dados da trilha e os assets essenciais para estudar offline. Ele nunca guarda respostas de API/conta nem o bundle do Doom, que continua sob demanda. Uma versão nova não assume sozinha no meio do estudo — ela espera e só é aplicada quando você aceita atualizar. Abrindo o arquivo direto (`file://`) ou num navegador sem service worker, o app segue funcionando online, só sem o modo offline.
+
+**Como fecho o painel do Caco pelo teclado? E ele lembra onde deixei?**
+Com o painel aberto, **Esc** fecha. A bolinha do Caco gruda na borda ao soltar o arrasto e a posição fica salva no navegador — na abertura seguinte ela volta pro mesmo canto, e ao redimensionar a janela ela se reajusta pra não sair da tela.
+
+**Dá pra ajustar tema, fonte e movimento?**
+Sim, nas configurações: tema preto, branco ou automático (segue o aparelho), tamanho de fonte normal, grande ou extra, movimento reduzido e até o HUD/brilho do Doom. As escolhas ficam salvas no próprio navegador (`localStorage`) e já valem na abertura seguinte, sem conta e sem enviar nada pra servidor.
+
+**A ofensiva zera se eu ainda não estudei hoje?**
+Não. Se hoje ainda não tem atividade registrada, a contagem de dias seguidos começa de ontem — ela só quebra quando ontem também ficou sem estudo. Cada ação de estudo registra o dia no histórico local, e é esse histórico que alimenta a ofensiva e a evolução no Perfil.
+
+**Como ganho XP e subo de nível?**
+Cada ação vale XP: tópico concluído 50, exercício feito 10, desafio resolvido 60 e revisão 2. O nível sobe em degraus cada vez maiores — nível 2 aos 100 XP, nível 3 aos 400, nível 4 aos 900 (o próximo nível sempre pede o quadrado do nível atual × 100 XP no total). Tudo calculado no seu aparelho, a partir do seu progresso local.
+
+**Quais são as conquistas e onde vejo?**
+São 15, na aba Conquistas do Perfil: tópicos concluídos (1, 10, 50, 100 e os 151 da trilha), exercícios (25 e 100), 100 revisões de flashcards, desafios (10 e todos), ofensiva de 3 e de 7 dias, um bloco inteiro fechado, confiança média 8+ num bloco e 20 dias ativos de estudo. Elas são calculadas do seu progresso local — nada sai do aparelho.
+
+**Como o app aparece na aba do navegador e ao compartilhar o link?**
+A página se declara em português (`lang="pt-BR"`), com título "Covil Dev — estudos de programação" e descrição da trilha para buscadores. A cor da barra do navegador acompanha o tema escolhido: preta (`#000000`) no tema preto e clara (`#f7f3ee`) no tema branco. Ainda não há Open Graph, então ao colar o link num chat a prévia pode vir só com título e descrição, sem imagem grande.
 
 ## 🤝 Contribuindo
 
