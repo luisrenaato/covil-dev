@@ -158,6 +158,28 @@ O app declara `manifest.webmanifest` e os ícones do Caco (`assets/icone-180.png
 
 HTML, CSS e JavaScript puro, sem build e sem dependências. Python na prática roda no navegador via Pyodide, carregado sob demanda. O backend opcional é Node puro, também sem dependências.
 
+## ⏱️ Roteiro de 1 minuto
+
+1. Abra o app e escolha um bloco (Base, Faculdade ou Concurso).
+2. Entre numa área e abra a primeira aula ainda não concluída.
+3. Faça a atividade dentro do app antes de marcar qualquer coisa como feita.
+4. Avalie sua confiança de 0 a 10 com honestidade — é ela que alimenta a revisão.
+5. Feche com cinco minutos de flashcards do dia.
+
+## ≋ Movimento, sem exagero
+
+A interface tem um momento de movimento por página — o resto fica calmo, para o estudo mandar na tela. Quem ativa **reduzir movimento** no aparelho (`prefers-reduced-motion`) recebe a versão parada: animações e transições desligadas no CSS e respeitadas também no JavaScript.
+
+## ♿ Acessibilidade
+
+Navegação principal e seções têm rótulos (`aria-label`), a tela de carregamento anuncia o estado (`role="status"`, `aria-live`), ícones decorativos são escondidos de leitores de tela (`aria-hidden`) e o som de seleção pode ser silenciado. Movimento reduzido é respeitado como descrito acima.
+
+## ⚠️ Limites honestos
+
+- No GitHub Pages (página estática) não há login nem sincronização: o progresso fica no navegador do aparelho, e limpar os dados do navegador apaga esse progresso local.
+- O Caco sem chave depende de provedores gratuitos instáveis e com limite diário; sem eles, restam as respostas locais a partir dos seus dados.
+- A trilha organiza recursos gratuitos de terceiros — ela não substitui a documentação oficial nem o edital do seu concurso, que continuam sendo a fonte final.
+
 ## 🤝 Contribuindo
 
 Achou um recurso gratuito melhor, um link quebrado ou um tópico faltando? Abra uma issue ou um pull request. A trilha foi feita para ser usada e melhorada por qualquer pessoa que esteja construindo a própria base.
