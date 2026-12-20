@@ -188,6 +188,9 @@ Não. O Covil Dev é HTML, CSS e JavaScript puro, sem build: abra a página e es
 **Meu progresso sincroniza entre celular e computador?**
 Na versão pública, não: cada aparelho guarda o seu progresso local, e limpar os dados do navegador apaga esse progresso. Sincronização só existe com o backend opcional rodando.
 
+**Como faço backup do progresso ou levo para outro aparelho?**
+Nas configurações, em "Backup do progresso", **Exportar progresso** baixa um arquivo JSON com o seu estado; em outro aparelho, **Importar progresso** lê esse arquivo e substitui o progresso local depois da sua confirmação. Guarde o arquivo em lugar seguro: ele é a sua cópia, já que a versão pública não sincroniza sozinha.
+
 **O Python roda de verdade ou é só texto?**
 Roda de verdade, dentro do navegador, via Pyodide carregado sob demanda — sem servidor e sem instalar Python na máquina.
 
