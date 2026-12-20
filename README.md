@@ -215,6 +215,9 @@ Com o painel aberto, **Esc** fecha. A bolinha do Caco gruda na borda ao soltar o
 **Dá pra ajustar tema, fonte e movimento?**
 Sim, nas configurações: tema preto, branco ou automático (segue o aparelho), tamanho de fonte normal, grande ou extra, movimento reduzido e até o HUD/brilho do Doom. As escolhas ficam salvas no próprio navegador (`localStorage`) e já valem na abertura seguinte, sem conta e sem enviar nada pra servidor.
 
+**A ofensiva zera se eu ainda não estudei hoje?**
+Não. Se hoje ainda não tem atividade registrada, a contagem de dias seguidos começa de ontem — ela só quebra quando ontem também ficou sem estudo. Cada ação de estudo registra o dia no histórico local, e é esse histórico que alimenta a ofensiva e a evolução no Perfil.
+
 ## 🤝 Contribuindo
 
 Achou um recurso gratuito melhor, um link quebrado ou um tópico faltando? Abra uma issue ou um pull request. A trilha foi feita para ser usada e melhorada por qualquer pessoa que esteja construindo a própria base.
