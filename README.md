@@ -180,6 +180,23 @@ Navegação principal e seções têm rótulos (`aria-label`), a tela de carrega
 - O Caco sem chave depende de provedores gratuitos instáveis e com limite diário; sem eles, restam as respostas locais a partir dos seus dados.
 - A trilha organiza recursos gratuitos de terceiros — ela não substitui a documentação oficial nem o edital do seu concurso, que continuam sendo a fonte final.
 
+## ❓ Perguntas frequentes
+
+**Preciso instalar alguma coisa ou criar conta?**
+Não. O Covil Dev é HTML, CSS e JavaScript puro, sem build: abra a página e estude. No GitHub Pages não há login — o progresso fica salvo no navegador do seu aparelho.
+
+**Meu progresso sincroniza entre celular e computador?**
+Na versão pública, não: cada aparelho guarda o seu progresso local, e limpar os dados do navegador apaga esse progresso. Sincronização só existe com o backend opcional rodando.
+
+**O Python roda de verdade ou é só texto?**
+Roda de verdade, dentro do navegador, via Pyodide carregado sob demanda — sem servidor e sem instalar Python na máquina.
+
+**E se o Caco não responder?**
+Sem chave, o Caco depende de provedores gratuitos instáveis e com limite diário. Quando eles caem, restam as respostas locais a partir dos seus próprios dados de estudo — o app continua utilizável.
+
+**O Doom aqui é o jogo completo?**
+Não: é o episódio shareware (v1.9), liberado pela id Software para redistribuição, rodando no navegador via js-dos só quando você clica em JOGAR DOOM. Sem WAD registrado e sem afiliação com a id Software.
+
 ## 🤝 Contribuindo
 
 Achou um recurso gratuito melhor, um link quebrado ou um tópico faltando? Abra uma issue ou um pull request. A trilha foi feita para ser usada e melhorada por qualquer pessoa que esteja construindo a própria base.
